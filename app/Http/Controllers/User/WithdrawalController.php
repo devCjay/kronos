@@ -218,6 +218,7 @@ class WithdrawalController extends Controller
     {
         $request->validate([
             'blockchain_id' => 'required|exists:blockchains,id',
+            'token_id' => 'required|exists:blockchain_tokens,id',
             'amount' => 'required|numeric|min:0.01',
             'wallet_address' => 'required|string',
         ]);
@@ -233,8 +234,7 @@ class WithdrawalController extends Controller
         $tokenId = $request->blockchain_token_id ?? $request->token_id;
         $token = \App\Models\BlockchainToken::where('blockchain_id', $blockchain->id)
             ->where('status', 'enabled')
-            ->find($tokenId)
-            ?? \App\Models\BlockchainToken::where('status', 'enabled')->find($tokenId);
+            ->find($tokenId);
 
         if (!$token) {
             return response()->json([
