@@ -1,414 +1,188 @@
-@extends('templates.' . config('site.template') . '.blades.layouts.user')
+@extends('templates.york.blades.layouts.user')
 
 @section('content')
-<div class="min-h-screen relative space-y-12 pb-24">
+    @php
+        $currency = getSetting('currency');
+        $currencySymbol = getSetting('currency_symbol', '$');
+        $decimalPlaces = (int) getSetting('decimal_places', 2);
+        $balance = (float) auth()->user()->balance;
+        $botPayload = $bots->getCollection()->map(fn ($bot) => [
+            'id' => $bot->id,
+            'name' => $bot->name,
+            'type' => $bot->type,
+            'min_amount' => (float) $bot->min_amount,
+            'max_amount' => (float) $bot->max_amount,
+            'daily_return_min' => (float) $bot->daily_return_min,
+            'daily_return_max' => (float) $bot->daily_return_max,
+            'duration' => $bot->duration,
+            'duration_type' => $bot->duration_type,
+            'pairs' => array_values($bot->traded_pairs ?? []),
+            'exchanges' => array_values($bot->exchanges ?? []),
+            'capital_returned' => (bool) $bot->is_capital_returned,
+        ])->values();
+        $types = $bots->getCollection()->pluck('type')->filter()->unique()->values();
+    @endphp
 
-    {{-- Global Ethereal Ambient Mesh Gradients --}}
-    <div class="fixed top-0 right-0 w-[50rem] h-[50rem] bg-gradient-to-br from-accent-primary/10 via-orange-600/5 to-transparent rounded-full blur-[160px] pointer-events-none -z-0 -translate-y-1/3 translate-x-1/3"></div>
-    <div class="fixed bottom-0 left-0 w-[40rem] h-[40rem] bg-gradient-to-tr from-emerald-500/5 via-amber-500/5 to-transparent rounded-full blur-[140px] pointer-events-none -z-0 translate-y-1/3 -translate-x-1/3"></div>
+    <div class="relative min-h-screen pb-12">
+        <div class="pointer-events-none fixed right-0 top-0 -z-0 h-[38rem] w-[38rem] -translate-y-1/3 translate-x-1/3 rounded-full bg-amber-500/[0.04] blur-[140px]"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto space-y-12">
-
-        {{-- ══ MACRO HERO DECK & FLOATING ISLAND NAV ════════════════════════════ --}}
-        <div class="relative rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/10 shadow-[0_0_80px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
-            <div class="rounded-[calc(2.5rem-0.375rem)] p-8 sm:p-12 overflow-hidden relative"
-                 style="background: linear-gradient(135deg, rgba(8,9,14,0.98) 0%, rgba(3,4,7,0.99) 100%);">
-                
-                {{-- Radial Ambient Glow Node --}}
-                <div class="absolute -top-24 -right-24 w-96 h-96 bg-accent-primary/10 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                    <div class="max-w-2xl space-y-4">
-                        <div class="inline-flex items-center gap-2 rounded-full border border-accent-primary/30 bg-accent-primary/10 px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-accent-primary shadow-[0_0_15px_rgba(226,177,60,0.2)]">
-                            <span class="w-1.5 h-1.5 rounded-full bg-accent-primary animate-pulse"></span>
-                            <span>{{ __('Automated Trading') }}</span>
-                        </div>
-
-                        <h1 class="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400 tracking-tight leading-none">
-                            {{ __('Trading Bots') }}
-                        </h1>
-
-                        <p class="text-slate-400 text-sm sm:text-base font-normal leading-relaxed max-w-xl">
-                            {{ __('Automated trading bots for yield generation. Choose and activate bots tailored to your risk level and budget.') }}
-                        </p>
+        <div class="relative z-10 mx-auto max-w-7xl space-y-4">
+            <header class="rounded-2xl border border-white/[0.08] bg-[#111318] p-5 sm:p-6">
+                <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                        <div class="mb-2 flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-amber-400"><span class="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(247,166,0,.75)]"></span>{{ __('Automated strategies') }}</div>
+                        <h1 class="font-heading text-2xl font-black tracking-tight text-white sm:text-3xl">{{ __('Trading Bot Marketplace') }}</h1>
+                        <p class="mt-1.5 max-w-2xl text-xs leading-5 text-slate-400">{{ __('Compare strategy terms, allocation limits, trading schedules, and estimated daily return ranges before activating a bot.') }}</p>
                     </div>
+                    <div class="rounded-xl border border-amber-400/15 bg-amber-400/[0.06] px-4 py-3 lg:min-w-60"><p class="text-[9px] font-bold uppercase tracking-wider text-amber-400">{{ __('Available Balance') }}</p><p class="mt-1 break-all font-mono text-xl font-black text-white">{{ number_format($balance, $decimalPlaces) }} <span class="text-[9px] text-slate-500">{{ $currency }}</span></p></div>
+                </div>
+            </header>
 
-                    {{-- Floating Island Navigation Sub-Pills --}}
-                    <div class="flex flex-wrap items-center gap-2.5 p-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-xl shrink-0">
-                        <a href="{{ route('user.trading-bots.index') }}"
-                           class="px-5 py-2.5 rounded-full bg-accent-primary text-black font-black text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(226,177,60,0.3)] transition-all flex items-center gap-2">
-                            <span>{{ __('Marketplace') }}</span>
-                        </a>
+            <nav class="flex max-w-full overflow-x-auto rounded-xl border border-white/[0.07] bg-[#111318] p-1" aria-label="{{ __('Trading bot sections') }}">
+                <a href="{{ route('user.trading-bots.index') }}" class="shrink-0 rounded-lg bg-white/[0.08] px-4 py-2 text-[10px] font-bold text-white">{{ __('Marketplace') }}</a>
+                <a href="{{ route('user.trading-bots.activations') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('My Bots') }} <span class="ml-1 rounded-full bg-amber-400/[0.1] px-1.5 py-0.5 text-[8px] text-amber-400">{{ $total_activations }}</span></a>
+                <a href="{{ route('user.trading-bots.daily-summary') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('Daily Summary') }}</a>
+                <a href="{{ route('user.trading-bots.logs') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('Trade Logs') }}</a>
+            </nav>
 
-                        <a href="{{ route('user.trading-bots.activations') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-orange-400"></span>
-                            <span>{{ __('Active Bots') }}</span>
-                            <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[10px] font-black">{{ $total_activations }}</span>
-                        </a>
-
-                        <a href="{{ route('user.trading-bots.daily-summary') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span>{{ __('Daily Summary') }}</span>
-                        </a>
-
-                        <a href="{{ route('user.trading-bots.logs') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span>{{ __('Logs') }}</span>
-                        </a>
+            <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318]">
+                <div class="flex flex-col gap-4 border-b border-white/[0.07] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
+                    <div><div class="flex items-center gap-2"><h2 class="text-sm font-black text-white">{{ __('Available Strategies') }}</h2><span class="rounded-full border border-white/[0.08] px-2 py-0.5 text-[9px] font-bold text-slate-500">{{ $bots->total() }}</span></div><p class="mt-1 text-[10px] text-slate-500">{{ __('Estimated returns are ranges and are not guaranteed.') }}</p></div>
+                    <div class="flex w-full gap-2 sm:w-auto">
+                        <div class="relative min-w-0 flex-1 sm:w-60"><label for="bot-search" class="sr-only">{{ __('Search bots') }}</label><svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg><input id="bot-search" type="search" placeholder="{{ __('Search strategies') }}" class="h-10 w-full rounded-lg border border-white/[0.09] bg-[#0b0e11] pl-9 pr-3 text-xs text-white outline-none placeholder:text-slate-600 focus:border-amber-400/60"></div>
+                        @if ($types->count() > 1)<label for="bot-type" class="sr-only">{{ __('Strategy type') }}</label><select id="bot-type" class="h-10 rounded-lg border border-white/[0.09] bg-[#0b0e11] px-3 text-xs text-slate-400 outline-none focus:border-amber-400/60"><option value="">{{ __('All types') }}</option>@foreach ($types as $type)<option value="{{ strtolower($type) }}">{{ __(ucwords(str_replace('_', ' ', $type))) }}</option>@endforeach</select>@endif
                     </div>
                 </div>
-            </div>
-        </div>
 
-        {{-- ══ FEATURED SPOTLIGHT + ASYMMETRICAL GRID ═════════════════════════ --}}
-        @if($bots->isEmpty())
-            <div class="relative rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/10 max-w-lg mx-auto text-center p-12">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mb-4">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                </div>
-                <h3 class="text-lg font-bold text-white mb-2">{{ __('No Bots Active') }}</h3>
-                <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                    {{ __('Trading bots are undergoing automated updates. Check back shortly.') }}
-                </p>
-            </div>
-        @else
-            @php
-                $featuredBot = $bots->first();
-                $remainingBots = $bots->slice(1);
-            @endphp
-
-            {{-- Featured Hero Strategy Node (Col-Span-12 Spotlight) --}}
-            @if ($featuredBot)
-                <div class="group relative rounded-[2.5rem] p-1.5 bg-gradient-to-b from-white/15 via-white/5 to-white/0 border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.9)] transition-all duration-500 hover:border-accent-primary/50">
-                    <div class="rounded-[calc(2.5rem-0.375rem)] p-8 sm:p-12 overflow-hidden relative flex flex-col lg:flex-row lg:items-center justify-between gap-10"
-                         style="background: radial-gradient(circle at 80% 20%, rgba(226,177,60,0.08) 0%, rgba(6,8,12,0.98) 60%);">
-                        
-                        <div class="space-y-6 max-w-xl">
-                            <div class="flex items-center gap-3">
-                                <span class="px-3 py-1 rounded-full bg-accent-primary/20 border border-accent-primary/30 text-[10px] font-black uppercase tracking-[0.2em] text-accent-primary shadow-[0_0_15px_rgba(226,177,60,0.2)]">
-                                    {{ __('Featured Trading Bot') }}
-                                </span>
-                                <span class="text-xs font-mono font-bold text-slate-400 uppercase">
-                                    {{ strtoupper($featuredBot->type) }}
-                                </span>
-                            </div>
-
-                            <div class="flex items-center gap-5">
-                                <div class="relative shrink-0">
-                                    <div class="absolute -inset-2 bg-gradient-to-tr from-accent-primary to-orange-600 rounded-3xl blur-md opacity-40 group-hover:opacity-80 transition-opacity"></div>
-                                    <img src="{{ asset('assets/images/bots/' . $featuredBot->logo) }}"
-                                         alt="{{ $featuredBot->name }}"
-                                         class="relative w-20 h-20 rounded-3xl object-cover border border-white/20 shadow-2xl">
+                @if ($bots->isEmpty())
+                    <div class="p-14 text-center"><div class="text-sm font-semibold text-slate-400">{{ __('No trading bots are currently available') }}</div><p class="mt-1 text-[10px] text-slate-600">{{ __('New automated strategies will appear here when enabled.') }}</p></div>
+                @else
+                    <div id="bot-marketplace-grid" class="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 sm:p-5 xl:grid-cols-3">
+                        @foreach ($bots as $bot)
+                            @php
+                                $days = array_map(fn ($day) => substr($day, 0, 3), $bot->trading_days ?? []);
+                                $durationLabel = $bot->duration . ' ' . __($bot->duration_type) . ($bot->duration > 1 ? 's' : '');
+                                $searchTerms = strtolower($bot->name . ' ' . $bot->type . ' ' . implode(' ', $bot->traded_pairs ?? []) . ' ' . implode(' ', $bot->exchanges ?? []));
+                            @endphp
+                            <article class="bot-marketplace-card flex min-w-0 flex-col rounded-xl border border-white/[0.07] bg-white/[0.02] transition hover:border-amber-400/25 hover:bg-amber-400/[0.02]" data-search="{{ $searchTerms }}" data-type="{{ strtolower($bot->type) }}">
+                                <div class="flex items-start gap-3 p-4">
+                                    <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0e11]"><img src="{{ asset('assets/images/bots/' . $bot->logo) }}" alt="" class="h-full w-full object-cover" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden')"><span class="hidden text-xs font-black text-amber-400">{{ strtoupper(substr($bot->name, 0, 2)) }}</span></div>
+                                    <div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><h3 class="truncate text-sm font-black text-white">{{ $bot->name }}</h3><p class="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-600">{{ __(ucwords(str_replace('_', ' ', $bot->type))) }} · {{ $durationLabel }}</p></div><span class="shrink-0 rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-1 font-mono text-[9px] font-black text-emerald-400">+{{ number_format($bot->daily_return_min, 2) }}–{{ number_format($bot->daily_return_max, 2) }}%</span></div></div>
                                 </div>
 
-                                <div>
-                                    <h2 class="text-2xl sm:text-4xl font-black text-white group-hover:text-accent-primary transition-colors tracking-tight">
-                                         {{ $featuredBot->name }}
-                                     </h2>
-                                     <p class="text-xs text-slate-400 mt-1 font-medium">
-                                         {{ $featuredBot->duration }} {{ __($featuredBot->duration_type) }}{{ $featuredBot->duration > 1 ? 's' : '' }} {{ __('Duration') }}
-                                     </p>
-                                 </div>
-                             </div>
+                                <div class="grid grid-cols-2 gap-px border-y border-white/[0.06] bg-white/[0.06]"><div class="bg-[#111318] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Minimum') }}</p><p class="mt-1 font-mono text-xs font-bold text-white">{{ number_format($bot->min_amount, $decimalPlaces) }} {{ $currency }}</p></div><div class="bg-[#111318] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Maximum') }}</p><p class="mt-1 font-mono text-xs font-bold text-white">{{ number_format($bot->max_amount, $decimalPlaces) }} {{ $currency }}</p></div></div>
 
-                             {{-- Quantitative Metrics Row --}}
-                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
-                                 <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/8 space-y-1">
-                                     <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500">{{ __('Estimated Daily Return') }}</span>
-                                     <div class="text-xl font-black text-emerald-400 font-mono">+{{ $featuredBot->daily_return_min }}% - {{ $featuredBot->daily_return_max }}%</div>
-                                 </div>
+                                <div class="flex-1 space-y-3 p-4">
+                                    <div><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Trading Schedule') }}</p><div class="mt-2 flex gap-1">@foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $day)<span class="flex h-6 flex-1 items-center justify-center rounded text-[8px] font-bold {{ in_array($day, $days) ? 'bg-amber-400/[0.1] text-amber-400' : 'bg-white/[0.02] text-slate-700' }}">{{ substr($day, 0, 1) }}</span>@endforeach</div></div>
+                                    <div class="flex min-w-0 items-center justify-between gap-3 text-[9px]"><span class="text-slate-600">{{ __('Pairs') }}</span><span class="truncate font-mono text-slate-400" title="{{ implode(', ', $bot->traded_pairs ?? []) }}">{{ implode(' · ', array_slice($bot->traded_pairs ?? [], 0, 4)) ?: __('Not specified') }}</span></div>
+                                    <div class="flex min-w-0 items-center justify-between gap-3 text-[9px]"><span class="text-slate-600">{{ __('Capital') }}</span><span class="font-bold {{ $bot->is_capital_returned ? 'text-emerald-400' : 'text-amber-400' }}">{{ $bot->is_capital_returned ? __('Returned at maturity') : __('Included in strategy terms') }}</span></div>
+                                </div>
 
-                                 <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/8 space-y-1">
-                                     <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500">{{ __('Min Investment') }}</span>
-                                     <div class="text-xl font-black text-white font-mono">{{ showAmount($featuredBot->min_amount) }}</div>
-                                 </div>
+                                <div class="border-t border-white/[0.06] p-3"><button type="button" data-bot-id="{{ $bot->id }}" class="open-bot-modal flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-amber-400 text-[10px] font-black uppercase tracking-wider text-black transition hover:bg-amber-300">{{ __('Activate Bot') }}</button></div>
+                            </article>
+                        @endforeach
+                    </div>
 
-                                 <div class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-white/[0.03] border border-white/8 space-y-1">
-                                     <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500">{{ __('Max Investment') }}</span>
-                                     <div class="text-xl font-black text-accent-primary font-mono">{{ showAmount($featuredBot->max_amount) }}</div>
-                                 </div>
-                             </div>
-                         </div>
+                    <div id="bot-search-empty" class="hidden p-14 text-center"><div class="text-sm font-semibold text-slate-400">{{ __('No matching strategies') }}</div><p class="mt-1 text-[10px] text-slate-600">{{ __('Try a different bot, pair, exchange, or strategy type.') }}</p></div>
 
-                         {{-- Action Card & Button-in-Button CTA --}}
-                         <div class="flex flex-col justify-between items-start lg:items-end gap-6 border-t lg:border-t-0 lg:border-l border-white/10 pt-6 lg:pt-0 lg:pl-10 shrink-0">
-                             <div class="space-y-2 text-left lg:text-right">
-                                 <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 block">{{ __('Trading Days') }}</span>
-                                 <div class="flex flex-wrap lg:justify-end gap-1.5">
-                                     @php
-                                         $allDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-                                         $botDays = array_map(fn($day) => substr($day, 0, 3), $featuredBot->trading_days ?? []);
-                                     @endphp
-                                     @foreach ($allDays as $day)
-                                         <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold {{ in_array($day, $botDays) ? 'bg-accent-primary/20 text-accent-primary border border-accent-primary/30' : 'bg-white/[0.02] text-slate-600 border border-white/5' }}">
-                                             {{ $day }}
-                                         </span>
-                                     @endforeach
-                                 </div>
-                             </div>
+                    @if ($bots->hasPages())<div class="border-t border-white/[0.07] p-4 sm:p-5">{{ $bots->links('templates.york.blades.partials.pagination') }}</div>@endif
+                @endif
+            </section>
+        </div>
+    </div>
 
-                             <button type="button"
-                                     onclick="openActivationModal({{ $featuredBot->id }}, '{{ addslashes($featuredBot->name) }}', {{ $featuredBot->min_amount }}, {{ $featuredBot->max_amount }}, '{{ $featuredBot->daily_return_min }}% - {{ $featuredBot->daily_return_max }}%', '{{ $featuredBot->duration }} {{ __($featuredBot->duration_type) }}', '{{ implode(', ', array_slice($featuredBot->traded_pairs ?? [], 0, 5)) }}')"
-                                     class="group/btn relative inline-flex items-center gap-4 px-8 py-4 rounded-full bg-accent-primary hover:bg-accent-primary/90 text-black font-black text-xs uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(226,177,60,0.35)] active:scale-[0.97] cursor-pointer">
-                                 <span>{{ __('Start Bot') }}</span>
-                                 <div class="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center group-hover/btn:translate-x-1 group-hover/btn:-translate-y-[1px] transition-transform">
-                                     <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                 </div>
-                             </button>
-                         </div>
+    <div id="activation-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="activation-modal-title">
+        <div class="flex max-h-[94vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-white/[0.1] bg-[#111318] shadow-2xl sm:rounded-2xl">
+            <div class="flex items-center justify-between border-b border-white/[0.07] p-4 sm:p-5"><div><p class="text-[9px] font-bold uppercase tracking-wider text-amber-400">{{ __('Activate Strategy') }}</p><h2 id="activation-modal-title" class="mt-1 text-lg font-black text-white">{{ __('Trading Bot') }}</h2></div><button id="activation-modal-close" type="button" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/[0.08] text-slate-500 transition hover:bg-white/[0.05] hover:text-white" aria-label="{{ __('Close') }}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
-                     </div>
-                 </div>
-             @endif
+            <form id="activation-form" class="overflow-y-auto p-4 sm:p-5">
+                @csrf
+                <input type="hidden" name="bot_id" id="activation-bot-id">
+                <div class="grid grid-cols-2 gap-2"><div class="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Daily Return Range') }}</p><p id="activation-return" class="mt-1 font-mono text-xs font-black text-emerald-400">--</p></div><div class="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Duration') }}</p><p id="activation-duration" class="mt-1 text-xs font-black text-white">--</p></div></div>
+                <div class="mt-2 rounded-lg border border-white/[0.06] bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Trading Pairs') }}</p><p id="activation-pairs" class="mt-1 truncate font-mono text-[10px] text-slate-300">--</p></div>
 
-             {{-- Remaining Strategy Nodes (Grid Layout) --}}
-             @if ($remainingBots->isNotEmpty())
-                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                     @foreach ($remainingBots as $bot)
-                         <div class="group relative rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/8 transition-all duration-300 hover:border-white/20 hover:shadow-[0_20px_40px_rgba(0,0,0,0.8)] flex flex-col justify-between">
-                             <div class="rounded-[calc(2.5rem-0.375rem)] p-7 space-y-6"
-                                  style="background: linear-gradient(145deg, rgba(10,12,18,0.96) 0%, rgba(5,6,10,0.99) 100%);">
-                                 
-                                 <div class="flex items-start justify-between gap-4">
-                                     <div class="flex items-center gap-4 min-w-0">
-                                         <div class="relative shrink-0">
-                                             <div class="absolute -inset-1 bg-gradient-to-tr from-accent-primary to-orange-500 rounded-2xl blur opacity-20 group-hover:opacity-60 transition-opacity"></div>
-                                             <img src="{{ asset('assets/images/bots/' . $bot->logo) }}"
-                                                  alt="{{ $bot->name }}"
-                                                  class="relative w-14 h-14 rounded-2xl object-cover border border-white/10 shadow-lg">
-                                         </div>
-                                         <div class="min-w-0">
-                                             <h3 class="text-lg font-black text-white group-hover:text-accent-primary transition-colors tracking-tight truncate">
-                                                 {{ $bot->name }}
-                                             </h3>
-                                             <div class="flex items-center gap-2 mt-1">
-                                                 <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">
-                                                     {{ strtoupper($bot->type) }}
-                                                 </span>
-                                                 <span class="text-[9px] font-bold text-slate-500 font-mono">• {{ $bot->duration }} {{ __($bot->duration_type) }}{{ $bot->duration > 1 ? 's' : '' }}</span>
-                                             </div>
-                                         </div>
-                                     </div>
+                <div class="mt-5"><div class="flex items-center justify-between gap-3"><label for="activation-amount" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Investment Amount') }}</label><span class="text-[9px] text-slate-500">{{ __('Available') }}: <strong class="font-mono text-slate-300">{{ number_format($balance, $decimalPlaces) }} {{ $currency }}</strong></span></div><div class="relative mt-2"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-amber-400">{{ $currencySymbol }}</span><input id="activation-amount" type="number" name="amount" min="0" step="any" required inputmode="decimal" placeholder="0.00" class="h-12 w-full rounded-xl border border-white/[0.09] bg-[#0b0e11] pl-9 pr-16 font-mono text-base font-bold text-white outline-none placeholder:text-slate-700 focus:border-amber-400/60"><button id="activation-max" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md bg-amber-400/[0.1] px-2 py-1 text-[9px] font-black text-amber-400">{{ __('MAX') }}</button></div><div class="mt-2 flex justify-between text-[9px] text-slate-600"><span>{{ __('Minimum') }} <strong id="activation-min" class="text-slate-400">--</strong></span><span>{{ __('Maximum') }} <strong id="activation-max-label" class="text-slate-400">--</strong></span></div></div>
 
-                                     <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-black text-emerald-400 shrink-0">
-                                         +{{ $bot->daily_return_min }}% - {{ $bot->daily_return_max }}%
-                                     </span>
-                                 </div>
+                <div class="mt-5 rounded-xl border border-amber-400/10 bg-amber-400/[0.04] p-3"><p class="text-[10px] leading-5 text-slate-400">{{ __('Activating a bot allocates the entered balance for its configured term. Returns shown are estimates and actual results may vary.') }}</p><p id="activation-capital-policy" class="mt-2 text-[9px] font-bold text-amber-400"></p></div>
 
-                                 <div class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-black/40 border border-white/5">
-                                     <div>
-                                         <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block mb-0.5">{{ __('Min Investment') }}</span>
-                                         <span class="text-sm font-black text-white font-mono">{{ showAmount($bot->min_amount) }}</span>
-                                     </div>
-                                     <div>
-                                         <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block mb-0.5">{{ __('Max Investment') }}</span>
-                                         <span class="text-sm font-black text-accent-primary font-mono">{{ showAmount($bot->max_amount) }}</span>
-                                     </div>
-                                 </div>
-
-                                 <div class="flex items-center justify-between gap-4 pt-2">
-                                     <div class="flex items-center gap-1">
-                                         @php
-                                             $allDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-                                             $botDays = array_map(fn($day) => substr($day, 0, 3), $bot->trading_days ?? []);
-                                             $dayKeys = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-                                         @endphp
-                                         @foreach ($dayKeys as $idx => $dayKey)
-                                             <span class="w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-bold {{ in_array($dayKey, $botDays) ? 'bg-accent-primary/20 text-accent-primary border border-accent-primary/30' : 'bg-white/[0.02] text-slate-700' }}">
-                                                 {{ $allDays[$idx] }}
-                                             </span>
-                                         @endforeach
-                                     </div>
-
-                                     <button type="button"
-                                             onclick="openActivationModal({{ $bot->id }}, '{{ addslashes($bot->name) }}', {{ $bot->min_amount }}, {{ $bot->max_amount }}, '{{ $bot->daily_return_min }}% - {{ $bot->daily_return_max }}%', '{{ $bot->duration }} {{ __($bot->duration_type) }}', '{{ implode(', ', array_slice($bot->traded_pairs ?? [], 0, 5)) }}')"
-                                             class="px-5 py-2.5 rounded-full bg-white/5 hover:bg-accent-primary text-white hover:text-black font-black text-xs uppercase tracking-wider transition-all border border-white/10 hover:border-accent-primary cursor-pointer active:scale-95">
-                                         {{ __('Start') }}
-                                     </button>
-                                 </div>
-
-                             </div>
-                         </div>
-                     @endforeach
-                 </div>
-             @endif
-
-             {{-- Pagination --}}
-             <div class="mt-8">
-                 {{ $bots->links() }}
-             </div>
-         @endif
-
-     </div>
- </div>
-
- {{-- ══ DEPLOYMENT MODAL ═════════════════════════════════════════════════════ --}}
- <div id="activationModal"
-      class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
-     <div class="relative w-full max-w-md rounded-[2.5rem] p-1.5 bg-white/10 border border-white/15 shadow-2xl overflow-hidden">
-         <div class="rounded-[calc(2.5rem-0.375rem)] p-7 space-y-6"
-              style="background: linear-gradient(145deg, rgba(12,14,20,0.98) 0%, rgba(6,7,12,0.99) 100%);">
-             
-             {{-- Modal Header --}}
-             <div class="flex items-center justify-between pb-4 border-b border-white/5">
-                 <div>
-                     <span class="text-[9px] font-bold uppercase tracking-widest text-accent-primary">{{ __('Start Trading Bot') }}</span>
-                     <h3 class="text-xl font-black text-white tracking-tight" id="modalBotName"></h3>
-                 </div>
-                 <button type="button" onclick="closeActivationModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-all">
-                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                 </button>
-             </div>
-
-             {{-- Summary Badges --}}
-             <div class="grid grid-cols-2 gap-3">
-                 <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
-                     <span class="block text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-1">{{ __('Estimated Daily Return') }}</span>
-                     <span id="modalReturns" class="text-sm font-black text-emerald-400">--</span>
-                 </div>
-                 <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
-                     <span class="block text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-1">{{ __('Duration') }}</span>
-                     <span id="modalDuration" class="text-sm font-black text-white">--</span>
-                 </div>
-                 <div class="col-span-2 p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
-                     <span class="block text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-1">{{ __('Trading Pairs') }}</span>
-                     <span id="modalPairs" class="text-xs font-mono font-medium text-amber-400 block truncate">--</span>
-                 </div>
-             </div>
-
-             {{-- Allocation Form --}}
-             <form id="activationForm" class="space-y-5">
-                 @csrf
-                 <input type="hidden" name="bot_id" id="modalBotId">
-
-                 <div class="space-y-2">
-                     <div class="flex items-center justify-between">
-                         <label class="text-[10px] text-slate-400 uppercase font-black tracking-widest">{{ __('Investment Amount') }}</label>
-                         <div class="flex items-center gap-1.5 bg-accent-primary/10 border border-accent-primary/20 px-3 py-1 rounded-full">
-                             <span class="text-[9px] text-accent-primary font-bold uppercase tracking-tighter">{{ __('Available Balance:') }}</span>
-                             <span class="text-xs text-white font-black">{{ showAmount(auth()->user()->balance) }}</span>
-                         </div>
-                     </div>
-
-                     <div class="relative">
-                         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                             <span class="text-accent-primary font-black text-base">{{ getSetting('currency_symbol', '$') }}</span>
-                         </div>
-                         <input type="number" name="amount" id="modalAmount" step="any" required
-                                class="w-full bg-black/50 border border-white/10 rounded-2xl py-3.5 pl-10 pr-4 text-white text-lg font-bold focus:border-accent-primary outline-none transition-all placeholder:text-slate-600"
-                                placeholder="0.00">
-                     </div>
-
-                     <div class="flex justify-between text-[10px] text-slate-500 font-bold uppercase pt-1">
-                         <span>{{ __('Min:') }} <strong id="modalMinAmount" class="text-slate-300"></strong></span>
-                         <span>{{ __('Max:') }} <strong id="modalMaxAmount" class="text-slate-300"></strong></span>
-                     </div>
-                 </div>
-
-                 <div class="p-4 bg-accent-primary/5 rounded-2xl border border-accent-primary/10">
-                     <p class="text-[11px] text-slate-300 leading-relaxed font-medium">
-                         {{ __('Your funds will be allocated to this bot for the chosen duration. Daily profits are automatically added to your account balance.') }}
-                     </p>
-                 </div>
-
-                 <button type="submit" id="activationSubmit"
-                         class="w-full py-4 rounded-full bg-accent-primary hover:bg-accent-primary/90 text-black font-black text-xs uppercase tracking-wider transition-all shadow-[0_4px_20px_rgba(226,177,60,0.3)] active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
-                     <span id="submitSpan">{{ __('Start Bot') }}</span>
-                     <div id="submitSpinner" class="hidden w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin"></div>
-                 </button>
-             </form>
-
-         </div>
-     </div>
- </div>
+                <button id="activation-submit" type="submit" class="mt-5 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-xs font-black uppercase tracking-wider text-black transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"><span>{{ __('Confirm Activation') }}</span><span class="activation-spinner hidden h-4 w-4 animate-spin rounded-full border-2 border-black/30 border-t-black"></span></button>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
-<script>
-function openActivationModal(id, name, min, max, returns, duration, pairs) {
-    document.getElementById('modalBotId').value = id;
-    document.getElementById('modalBotName').innerText = name;
-    document.getElementById('modalMinAmount').innerText = min.toLocaleString();
-    document.getElementById('modalMaxAmount').innerText = max.toLocaleString();
-    document.getElementById('modalAmount').min = min;
-    document.getElementById('modalAmount').max = max;
-    document.getElementById('modalAmount').value = min;
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bots = {{ Illuminate\Support\Js::from($botPayload) }};
+            const botMap = new Map(bots.map(bot => [String(bot.id), bot]));
+            const modal = document.getElementById('activation-modal');
+            const form = document.getElementById('activation-form');
+            const amount = document.getElementById('activation-amount');
+            const balance = {{ $balance }};
+            const currency = {{ Illuminate\Support\Js::from($currency) }};
+            let selectedBot = null;
 
-    document.getElementById('modalReturns').innerText = returns;
-    document.getElementById('modalDuration').innerText = duration;
-    document.getElementById('modalPairs').innerText = pairs;
+            function formatMoney(value) { return Number(value).toLocaleString(undefined, { minimumFractionDigits: {{ $decimalPlaces }}, maximumFractionDigits: {{ $decimalPlaces }} }) + ' ' + currency; }
+            function durationLabel(bot) { return bot.duration + ' ' + bot.duration_type + (Number(bot.duration) > 1 ? 's' : ''); }
+            function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); document.body.classList.remove('overflow-hidden'); }
+            function openModal(botId) {
+                selectedBot = botMap.get(String(botId));
+                if (!selectedBot) return;
+                document.getElementById('activation-bot-id').value = selectedBot.id;
+                document.getElementById('activation-modal-title').textContent = selectedBot.name;
+                document.getElementById('activation-return').textContent = '+' + selectedBot.daily_return_min.toFixed(2) + '% – ' + selectedBot.daily_return_max.toFixed(2) + '%';
+                document.getElementById('activation-duration').textContent = durationLabel(selectedBot);
+                document.getElementById('activation-pairs').textContent = selectedBot.pairs.length ? selectedBot.pairs.join(' · ') : {{ Illuminate\Support\Js::from(__('Not specified')) }};
+                document.getElementById('activation-min').textContent = formatMoney(selectedBot.min_amount);
+                document.getElementById('activation-max-label').textContent = formatMoney(selectedBot.max_amount);
+                document.getElementById('activation-capital-policy').textContent = selectedBot.capital_returned ? {{ Illuminate\Support\Js::from(__('Allocated capital is returned at maturity.')) }} : {{ Illuminate\Support\Js::from(__('Capital follows the configured strategy terms.')) }};
+                amount.min = selectedBot.min_amount;
+                amount.max = Math.min(selectedBot.max_amount, balance);
+                amount.value = selectedBot.min_amount;
+                modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.classList.add('overflow-hidden');
+                setTimeout(() => amount.focus(), 50);
+            }
 
-    const modal = document.getElementById('activationModal');
-    modal.classList.remove('hidden');
-}
+            document.querySelectorAll('.open-bot-modal').forEach(button => button.addEventListener('click', () => openModal(button.dataset.botId)));
+            document.getElementById('activation-modal-close').addEventListener('click', closeModal);
+            modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+            document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+            document.getElementById('activation-max').addEventListener('click', () => { if (selectedBot) amount.value = Math.min(selectedBot.max_amount, balance); });
 
-function closeActivationModal() {
-    const modal = document.getElementById('activationModal');
-    modal.classList.add('hidden');
-}
+            function filterBots() {
+                const query = document.getElementById('bot-search').value.toLowerCase().trim();
+                const typeSelect = document.getElementById('bot-type');
+                const type = typeSelect ? typeSelect.value : '';
+                let visible = 0;
+                document.querySelectorAll('.bot-marketplace-card').forEach(card => {
+                    const matches = (card.dataset.search || '').includes(query) && (!type || card.dataset.type === type);
+                    card.classList.toggle('hidden', !matches);
+                    if (matches) visible++;
+                });
+                document.getElementById('bot-marketplace-grid').classList.toggle('hidden', visible === 0);
+                document.getElementById('bot-search-empty').classList.toggle('hidden', visible > 0);
+            }
+            document.getElementById('bot-search').addEventListener('input', filterBots);
+            if (document.getElementById('bot-type')) document.getElementById('bot-type').addEventListener('change', filterBots);
 
-document.getElementById('activationForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-
-    const btn = document.getElementById('activationSubmit');
-    const span = document.getElementById('submitSpan');
-    const spinner = document.getElementById('submitSpinner');
-
-    btn.disabled = true;
-    span.innerText = "{{ __('Deploying Bot...') }}";
-    spinner.classList.remove('hidden');
-
-    const formData = new FormData(this);
-
-    fetch("{{ route('user.trading-bots.activate') }}", {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            Swal.fire({
-                icon: 'success',
-                title: '{{ __('Bot Deployed!') }}',
-                text: data.message,
-                background: '#0f1217',
-                color: '#fff'
-            }).then(() => {
-                if (data.redirect) {
-                    window.location.href = data.redirect;
-                } else {
-                    window.location.reload();
+            form.addEventListener('submit', async function(event) {
+                event.preventDefault();
+                const button = document.getElementById('activation-submit');
+                const label = button.querySelector('span:first-child');
+                const spinner = button.querySelector('.activation-spinner');
+                button.disabled = true; label.textContent = {{ Illuminate\Support\Js::from(__('Activating...')) }}; spinner.classList.remove('hidden');
+                try {
+                    const response = await fetch({{ Illuminate\Support\Js::from(route('user.trading-bots.activate')) }}, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                    const data = await response.json();
+                    if (!response.ok || !data.success) throw new Error(data.message || Object.values(data.errors || {}).flat()[0] || {{ Illuminate\Support\Js::from(__('Unable to activate this bot.')) }});
+                    if (typeof toastNotification === 'function') toastNotification(data.message, 'success');
+                    window.setTimeout(() => { window.location.href = data.redirect || {{ Illuminate\Support\Js::from(route('user.trading-bots.activations')) }}; }, 700);
+                } catch (error) {
+                    if (typeof toastNotification === 'function') toastNotification(error.message || {{ Illuminate\Support\Js::from(__('Something went wrong. Please try again.')) }}, 'error');
+                    button.disabled = false; label.textContent = {{ Illuminate\Support\Js::from(__('Confirm Activation')) }}; spinner.classList.add('hidden');
                 }
             });
-        } else {
-            Swal.fire({
-                icon: 'error',
-                title: '{{ __('Notice') }}',
-                text: data.message,
-                background: '#0f1217',
-                color: '#fff'
-            });
-            btn.disabled = false;
-            span.innerText = "{{ __('Confirm Allocation') }}";
-            spinner.classList.add('hidden');
-        }
-    })
-    .catch(error => {
-        Swal.fire({
-            icon: 'error',
-            title: '{{ __('Error') }}',
-            text: '{{ __('Something went wrong. Please try again.') }}',
-            background: '#0f1217',
-            color: '#fff'
         });
-        btn.disabled = false;
-        span.innerText = "{{ __('Confirm Allocation') }}";
-        spinner.classList.add('hidden');
-    });
-});
-</script>
+    </script>
 @endpush
