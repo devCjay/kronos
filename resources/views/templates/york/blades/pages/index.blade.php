@@ -142,7 +142,7 @@
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-[#f7a600]"></span>
                         </span>
                         <span class="text-xs font-mono font-bold text-[#f7a600] tracking-wider uppercase">
-                            {{ __('Automated Trading · 99.98% Uptime') }}
+                            {{ __('AI Trading Bots · Always-On Strategy Access') }}
                         </span>
                     </div>
 
@@ -196,17 +196,22 @@
 
                     {{-- Subheadline --}}
                     <p class="text-base sm:text-lg text-slate-400 font-body leading-relaxed max-w-[54ch]">
-                        {{ __('Start smart automated trading bots or copy verified top traders with instant crypto deposits and withdrawals.') }}
+                        {{ __('Choose an automated trading strategy, allocate your preferred balance, and monitor recorded performance from one secure crypto dashboard.') }}
                     </p>
 
                     {{-- Action CTA Group matching Dashboard Quick Action Buttons --}}
-                    <div class="flex flex-wrap items-center gap-4 pt-2">
-                        <a href="{{ route('user.register') }}"
-                           class="group flex w-full sm:w-auto items-center justify-center gap-2.5 px-7 py-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl transition-all hover:bg-emerald-500/20 hover:border-emerald-500/30 cursor-pointer shadow-lg">
-                            <svg class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.register') }}"
+                           class="group flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-amber-400 px-7 py-3.5 text-black shadow-[0_0_28px_rgba(247,166,0,.25)] transition-all hover:bg-amber-300 hover:shadow-[0_0_36px_rgba(247,166,0,.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:w-auto">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                             </svg>
-                            <span class="text-emerald-400 text-xs font-bold tracking-widest uppercase">{{ __('Start Trading Bots') }}</span>
+                            <span class="text-xs font-black uppercase tracking-widest">{{ auth()->check() ? __('Open Bot Marketplace') : __('Create Free Account') }}</span>
+                        </a>
+                        <a href="{{ route('trading-bots') }}"
+                           class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-white/[0.03] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-slate-300 transition hover:border-amber-400/30 hover:bg-amber-400/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:w-auto">
+                            {{ __('Explore Strategies') }}
+                            <span aria-hidden="true">→</span>
                         </a>
                     </div>
 
@@ -245,43 +250,19 @@
                     </div>
                     --}}
 
-                    {{-- Micro Metric Bar with Interactive Counters --}}
-                    <div class="grid grid-cols-3 gap-2 sm:gap-4 pt-6 border-t border-white/[0.08]"
-                         x-data="{
-                            vol: 0,
-                            uptime: 0,
-                            settle: 0,
-                            init() {
-                                let duration = 2000;
-                                let step = 20;
-                                let steps = duration / step;
-                                let count = 0;
-                                let timer = setInterval(() => {
-                                    count++;
-                                    this.vol = Math.min(10, Math.floor((count / steps) * 10));
-                                    this.uptime = Math.min(99.98, parseFloat(((count / steps) * 99.98).toFixed(2)));
-                                    this.settle = Math.min(100, Math.floor((count / steps) * 100));
-                                    if (count >= steps) clearInterval(timer);
-                                }, step);
-                            }
-                         }">
-                        <div>
-                            <div class="text-xl sm:text-2xl font-heading font-black text-white font-mono flex items-center">
-                                <span>$</span><span x-text="vol">10</span><span>B+</span>
-                            </div>
-                            <div class="text-xs text-slate-400 font-medium mt-1">{{ __('Trading Volume') }}</div>
+                    {{-- Product trust signals: feature statements, not unverified performance claims --}}
+                    <div class="grid grid-cols-1 gap-2 border-t border-white/[0.08] pt-6 sm:grid-cols-3 sm:gap-3" aria-label="{{ __('Platform capabilities') }}">
+                        <div class="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                            <div class="font-mono text-[9px] font-black uppercase tracking-wider text-amber-400">{{ __('Automated') }}</div>
+                            <div class="mt-1 text-xs font-bold text-white">{{ __('Strategy execution') }}</div>
                         </div>
-                        <div>
-                            <div class="text-xl sm:text-2xl font-heading font-black text-emerald-400 font-mono flex items-center">
-                                <span x-text="uptime.toFixed(2)">99.98</span><span>%</span>
-                            </div>
-                            <div class="text-xs text-slate-400 font-medium mt-1">{{ __('Platform Uptime') }}</div>
+                        <div class="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                            <div class="font-mono text-[9px] font-black uppercase tracking-wider text-emerald-400">{{ __('On-chain') }}</div>
+                            <div class="mt-1 text-xs font-bold text-white">{{ __('Crypto settlement') }}</div>
                         </div>
-                        <div>
-                            <div class="text-xl sm:text-2xl font-heading font-black text-white font-mono flex items-center">
-                                <span x-text="settle">100</span><span>%</span>
-                            </div>
-                            <div class="text-xs text-slate-400 font-medium mt-1">{{ __('Direct Crypto Payouts') }}</div>
+                        <div class="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                            <div class="font-mono text-[9px] font-black uppercase tracking-wider text-slate-400">{{ __('Transparent') }}</div>
+                            <div class="mt-1 text-xs font-bold text-white">{{ __('Activity records') }}</div>
                         </div>
                     </div>
                 </div>
@@ -305,22 +286,22 @@
                                         <div class="w-3 h-3 rounded-full bg-rose-500/80"></div>
                                         <div class="w-3 h-3 rounded-full bg-amber-500/80"></div>
                                         <div class="w-3 h-3 rounded-full bg-emerald-500/80"></div>
-                                        <span class="hidden sm:inline text-xs font-mono text-slate-400 ml-2">TRADING_BOT_ENGINE // ACTIVE</span>
+                                        <span class="hidden sm:inline text-xs font-mono text-slate-400 ml-2">TRADING_BOT_INTERFACE // PREVIEW</span>
                                     </div>
                                     <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[9px] font-bold uppercase tracking-widest flex items-center gap-1.5">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                        {{ __('LIVE TRADING ACTIVE') }}
+                                        {{ __('INTERFACE PREVIEW') }}
                                     </span>
                                 </div>
 
                                 {{-- Upper Metric Deck --}}
                                 <div class="grid grid-cols-2 gap-3 mt-4">
                                     <div class="bg-white/[0.02] border border-white/[0.06] rounded-xl p-3">
-                                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">{{ __('Active Trading Balance') }}</span>
+                                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">{{ __('Sample Allocation') }}</span>
                                         <div class="text-base font-bold text-white tracking-wide mt-0.5">$24,850.00</div>
                                     </div>
                                     <div class="bg-white/[0.02] border border-white/[0.06] rounded-xl p-3">
-                                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">{{ __('Total Profit') }}</span>
+                                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">{{ __('Illustrative P&L') }}</span>
                                         <div class="text-base font-bold text-emerald-400 tracking-wide mt-0.5">+$3,842.10 (+15.4%)</div>
                                     </div>
                                 </div>
@@ -339,18 +320,18 @@
                                         </div>
                                         <div class="text-right">
                                             <div class="text-xs font-black font-mono text-emerald-400">+2.84%</div>
-                                            <div class="text-[9px] text-slate-400 font-mono">{{ __('24h Return') }}</div>
+                                            <div class="text-[9px] text-slate-400 font-mono">{{ __('Sample return') }}</div>
                                         </div>
                                     </div>
 
                                     {{-- Live Order Log Feed --}}
                                     <div class="p-3 rounded-xl bg-black/60 border border-white/[0.05] space-y-1.5 font-mono text-[10px]">
                                         <div class="flex items-center justify-between text-slate-400">
-                                            <span class="text-emerald-400">[ORDER_FILL] BUY BTC/USDT @ $94,280</span>
+                                            <span class="text-emerald-400">[SIMULATION] BUY BTC/USDT @ $94,280</span>
                                             <span class="text-slate-500">Just now</span>
                                         </div>
                                         <div class="flex items-center justify-between text-slate-400">
-                                            <span class="text-emerald-400">[TARGET_HIT] SOL/USDT arbitrage +2.15%</span>
+                                            <span class="text-emerald-400">[SIMULATION] SOL/USDT target +2.15%</span>
                                             <span class="text-slate-500">1m ago</span>
                                         </div>
                                     </div>
@@ -661,9 +642,9 @@
                                             <div class="flex items-center justify-between pb-2 border-b border-white/[0.08]">
                                                 <span class="text-[10px] font-mono text-slate-400 uppercase font-bold tracking-widest flex items-center gap-1.5">
                                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-                                                    {{ __('LIVE PERFORMANCE TRACKER') }}
+                                                    {{ __('STRATEGY PERFORMANCE PREVIEW') }}
                                                 </span>
-                                                <span class="text-[10px] font-mono text-emerald-400 font-bold">+99.98% Win Rate</span>
+                                                <span class="text-[10px] font-mono text-amber-400 font-bold">{{ __('Illustrative chart') }}</span>
                                             </div>
 
                                             {{-- Animated SVG Performance Curve --}}
@@ -861,9 +842,9 @@
                                     <div class="flex items-center justify-between pb-2 border-b border-white/[0.08]">
                                         <span class="text-[10px] font-mono text-slate-400 uppercase font-bold tracking-widest flex items-center gap-1.5">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-                                            {{ __('LIVE PERFORMANCE TRACKER') }}
+                                            {{ __('STRATEGY PERFORMANCE PREVIEW') }}
                                         </span>
-                                        <span class="text-[10px] font-mono text-emerald-400 font-bold">99.98% Win Rate</span>
+                                        <span class="text-[10px] font-mono text-amber-400 font-bold">{{ __('Illustrative chart') }}</span>
                                     </div>
 
                                     {{-- Animated SVG Performance Curve --}}
@@ -1614,7 +1595,7 @@
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('in 3 Simple Steps.') }}</span>
                 </h2>
                 <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                    {{ __('Start earning with automated bots or copying top traders in just a few minutes.') }}
+                    {{ __('Choose an automated bot, allocate your preferred balance, and monitor recorded activity from your dashboard.') }}
                 </p>
             </div>
 
