@@ -549,9 +549,16 @@
                 @endforeach
             </div>
 
-            {{-- Bento Grid 2.0 Architecture --}}
+            {{-- Strategy catalogue --}}
             @if ($featuredBots->count() > 0)
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+                <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                    <div>
+                        <p class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-amber-400">{{ __('Featured strategies') }}</p>
+                        <h3 class="mt-2 text-xl sm:text-2xl font-black text-white">{{ __('Compare before you activate') }}</h3>
+                    </div>
+                    <p class="max-w-md text-xs leading-relaxed text-slate-500 sm:text-right">{{ __('Displayed return ranges are configured plan parameters, not guaranteed results. Review all terms and risks before activating a bot.') }}</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6">
                     @foreach ($featuredBots as $index => $bot)
                         @php
                             $minRoi = number_format($bot->daily_return_min, 2);
@@ -573,7 +580,7 @@
                                  x-transition:enter="transition ease-out duration-300 transform" 
                                  x-transition:enter-start="opacity-0 scale-95" 
                                  x-transition:enter-end="opacity-100 scale-100"
-                                 class="lg:col-span-2 group relative flex flex-col justify-between rounded-3xl bg-[#151a21]/95 border border-white/[0.1] hover:border-amber-400/50 p-7 sm:p-9 backdrop-blur-2xl shadow-[0_10px_40px_rgba(0,0,0,0.8)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_0_50px_rgba(247,166,0,0.2)]">
+                                 class="lg:col-span-2 group relative flex flex-col justify-between rounded-2xl bg-[#151a21]/95 border border-white/[0.1] hover:border-amber-400/40 p-5 sm:p-7 backdrop-blur-2xl shadow-[0_10px_40px_rgba(0,0,0,0.55)] transition-all duration-300 hover:shadow-[0_0_36px_rgba(247,166,0,0.12)]">
                                 
                                 {{-- Cybernetic Corner Reticles --}}
                                 <div class="absolute top-3 left-3 text-slate-600 font-mono text-[9px] pointer-events-none select-none">+</div>
@@ -620,13 +627,13 @@
                                             {{-- Yield Box --}}
                                             <div class="p-5 rounded-2xl bg-gradient-to-br from-white/[0.03] to-white/[0.01] border border-white/[0.08] shadow-inner">
                                                 <span class="text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider block mb-1">
-                                                    {{ __('Target Daily Return') }}
+                                                    {{ __('Configured Daily Range') }}
                                                 </span>
                                                 <div class="flex items-baseline gap-2">
-                                                    <span class="text-4xl sm:text-5xl font-black font-mono text-emerald-400 tracking-tight drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                                                    <span class="text-3xl sm:text-4xl font-black font-mono text-white tracking-tight">
                                                         +{{ $minRoi }}% – {{ $maxRoi }}%
                                                     </span>
-                                                    <span class="text-xs font-mono text-slate-400 uppercase font-bold">{{ __('Daily Return') }}</span>
+                                                    <span class="text-xs font-mono text-slate-400 uppercase font-bold">{{ __('per day') }}</span>
                                                 </div>
                                             </div>
 
@@ -642,7 +649,7 @@
                                                 </div>
                                                 <div class="flex justify-between items-center">
                                                     <span class="text-slate-400">{{ __('Order Execution') }}</span>
-                                                    <span class="font-bold text-amber-400">{{ __('Instant Market Orders') }}</span>
+                                                    <span class="font-bold text-slate-200">{{ __('Automated by strategy rules') }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -672,15 +679,15 @@
                                                 </svg>
                                             </div>
 
-                                            {{-- Live Execution Micro-Feed --}}
+                                            {{-- Illustrative strategy activity --}}
                                             <div class="space-y-2 font-mono text-[10px] text-slate-400">
                                                 <div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                                                    <span class="text-emerald-400 font-bold">[FILL] ORDER COMPLETED</span>
-                                                    <span class="text-slate-500">0.04s ago</span>
+                                                    <span class="text-slate-300 font-bold">[SIMULATION] ENTRY CONDITION</span>
+                                                    <span class="text-slate-500">{{ __('Example') }}</span>
                                                 </div>
                                                 <div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                                                    <span class="text-amber-400 font-bold">[PROFIT] SPREAD CAPTURED</span>
-                                                    <span class="text-slate-500">1.2s ago</span>
+                                                    <span class="text-amber-400 font-bold">[SIMULATION] EXIT CONDITION</span>
+                                                    <span class="text-slate-500">{{ __('Example') }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -688,10 +695,10 @@
                                     </div>
                                 </div>
 
-                                {{-- Deploy Contract CTA Button (Button-in-Button Architecture) --}}
+                                {{-- Review CTA --}}
                                 <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.register') }}" 
                                    class="w-full pl-8 pr-2.5 py-2.5 rounded-full bg-[#f7a600] hover:bg-amber-300 text-[#0b0e11] font-black text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-between shadow-[0_0_35px_rgba(247,166,0,0.4)] hover:shadow-[0_0_50px_rgba(247,166,0,0.7)] group">
-                                    <span>{{ __('Start Featured Bot Now') }}</span>
+                                    <span>{{ __('Review Featured Strategy') }}</span>
                                     <span class="w-10 h-10 rounded-full bg-[#0b0e11]/20 flex items-center justify-center group-hover:translate-x-1 group-hover:-translate-y-[1px] transition-transform">
                                         <svg class="w-4 h-4 text-[#0b0e11]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -705,7 +712,7 @@
                                  x-transition:enter="transition ease-out duration-300 transform" 
                                  x-transition:enter-start="opacity-0 scale-95" 
                                  x-transition:enter-end="opacity-100 scale-100"
-                                 class="group relative flex flex-col justify-between rounded-3xl bg-[#151a21]/90 border border-white/[0.08] hover:border-amber-400/40 p-6 sm:p-8 backdrop-blur-xl shadow-2xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_0_35px_rgba(247,166,0,0.15)]">
+                                  class="group relative flex flex-col justify-between rounded-2xl bg-[#151a21]/90 border border-white/[0.08] hover:border-amber-400/35 p-5 sm:p-6 backdrop-blur-xl shadow-xl transition-all duration-300 hover:shadow-[0_0_28px_rgba(247,166,0,0.1)]">
                                 <div>
                                     <div class="flex items-center justify-between gap-3 mb-6">
                                         <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[9px] font-bold uppercase tracking-wider">
@@ -732,10 +739,10 @@
 
                                     <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.05] mb-6">
                                         <span class="text-[10px] font-mono font-bold uppercase text-slate-400 tracking-wider block mb-1">
-                                            {{ __('Target Daily Return') }}
+                                            {{ __('Configured Daily Range') }}
                                         </span>
                                         <div class="flex items-baseline gap-2">
-                                            <span class="text-3xl font-black font-mono text-emerald-400 tracking-tight">+{{ $minRoi }}% – {{ $maxRoi }}%</span>
+                                            <span class="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight">{{ $minRoi }}% – {{ $maxRoi }}%</span>
                                             <span class="text-xs font-mono text-slate-400">{{ __('daily') }}</span>
                                         </div>
                                     </div>
@@ -758,7 +765,7 @@
 
                                 <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.register') }}" 
                                    class="w-full py-3.5 px-4 rounded-xl bg-white/[0.03] hover:bg-[#f7a600] border border-white/[0.1] hover:border-[#f7a600] text-white hover:text-[#0b0e11] font-bold text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-2 group/btn shadow-md hover:shadow-[0_0_25px_rgba(247,166,0,0.4)]">
-                                    <span>{{ __('Start Trading Bot') }}</span>
+                                    <span>{{ __('Review Strategy') }}</span>
                                     <svg class="w-4 h-4 text-slate-400 group-hover/btn:text-[#0b0e11] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                     </svg>
@@ -768,6 +775,20 @@
                     @endforeach
                 </div>
             @else
+                <div class="rounded-2xl border border-white/[0.08] bg-[#151a21]/80 px-5 py-12 sm:px-8 sm:py-16 text-center shadow-2xl">
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-400">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19V9m5 10V5m5 14v-7m5 7V3"/>
+                        </svg>
+                    </div>
+                    <h3 class="mt-5 text-xl font-black text-white">{{ __('No public strategies are available yet') }}</h3>
+                    <p class="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-400">{{ __('New strategies will appear here after they have been configured and published by the platform team.') }}</p>
+                    <a href="{{ route('home') }}#faq" class="mt-6 inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:border-amber-500/30 hover:text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                        {{ __('Learn how trading bots work') }}
+                    </a>
+                </div>
+
+                @if (false)
                 {{-- Default Curated High-End Bento Grid 2.0 Deck --}}
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
                     
@@ -1021,6 +1042,7 @@
                     </div>
 
                 </div>
+                @endif
             @endif
 
         </div>
