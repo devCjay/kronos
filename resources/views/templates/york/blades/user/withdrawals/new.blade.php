@@ -157,6 +157,7 @@
                 group.blockchains.forEach((network, networkIndex) => {
                     const button = document.createElement('button');
                     button.type = 'button';
+                    button.className = 'rounded-lg border border-white/[0.08] bg-white/[0.02] p-3 text-left transition hover:bg-white/[0.05]';
                     const name = network.blockchain_network || network.blockchain_name || '';
                     const code = network.blockchain_code || '';
                     button.innerHTML = '<span class="block text-[10px] font-black text-white"></span><span class="mt-1 block text-[9px] text-slate-500"></span>';
@@ -164,8 +165,10 @@
                     button.children[1].textContent = code;
                     button.addEventListener('click', () => { selectNetwork(network, button); updateRate(); });
                     networkList.appendChild(button);
-                    if (networkIndex === 0) selectNetwork(network, button);
                 });
+
+                const firstNetworkButton = networkList.querySelector('button');
+                if (firstNetworkButton) selectNetwork(group.blockchains[0], firstNetworkButton);
 
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
