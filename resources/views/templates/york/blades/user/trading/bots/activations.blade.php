@@ -61,10 +61,10 @@
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:min-w-[34rem]">
-                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Capital') }}</p><p class="mt-1 font-mono text-xs font-bold text-white">{{ number_format($capital, $decimalPlaces) }} {{ $currency }}</p></div>
-                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Profit') }}</p><p class="mt-1 font-mono text-xs font-bold {{ $profit >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">{{ $profit >= 0 ? '+' : '' }}{{ number_format($profit, $decimalPlaces) }} {{ $currency }}</p></div>
-                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('ROI') }}</p><p class="mt-1 font-mono text-xs font-bold {{ $roi >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">{{ $roi >= 0 ? '+' : '' }}{{ number_format($roi, 2) }}%</p></div>
-                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Trades') }}</p><p class="mt-1 font-mono text-xs font-bold text-white">{{ number_format($activation->logs_count) }}</p></div>
+                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-600">{{ __('Capital') }}</p><p class="mt-1 font-mono text-xs font-bold text-white">{{ number_format($capital, $decimalPlaces) }} {{ $currency }}</p></div>
+                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-600">{{ __('Profit') }}</p><p class="mt-1 font-mono text-xs font-bold {{ $profit >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">{{ $profit >= 0 ? '+' : '' }}{{ number_format($profit, $decimalPlaces) }} {{ $currency }}</p></div>
+                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-600">{{ __('ROI') }}</p><p class="mt-1 font-mono text-xs font-bold {{ $roi >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">{{ $roi >= 0 ? '+' : '' }}{{ number_format($roi, 2) }}%</p></div>
+                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-600">{{ __('Trades') }}</p><p class="mt-1 font-mono text-xs font-bold text-white">{{ number_format($activation->logs_count) }}</p></div>
                                 </div>
                             </div>
 
@@ -72,7 +72,7 @@
                                 <div>
                                     <div class="flex items-center justify-between gap-3 text-[9px]"><span class="font-bold uppercase tracking-wider text-slate-600">{{ $hasTimeline ? __('Term Progress') : __('Lifecycle') }}</span><span class="font-mono text-slate-400">{{ $hasTimeline ? round($progress) . '%' : ($isActive ? __('Ongoing') : __(ucfirst($activation->status))) }}</span></div>
                                     <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.05]"><div class="h-full rounded-full {{ $isActive ? 'bg-amber-400' : 'bg-slate-500' }}" style="width: {{ $hasTimeline ? $progress : ($isActive ? 8 : 100) }}%"></div></div>
-                                    <div class="mt-2 flex justify-between text-[8px] text-slate-700"><span>{{ date('M d, Y', $activation->start_date) }}</span><span>{{ $activation->end_date > 0 ? date('M d, Y', $activation->end_date) : __('No fixed end date') }}</span></div>
+                                    <div class="mt-2 flex justify-between text-[9px] text-slate-600"><span>{{ date('M d, Y', $activation->start_date) }}</span><span>{{ $activation->end_date > 0 ? date('M d, Y', $activation->end_date) : __('No fixed end date') }}</span></div>
                                 </div>
                                 <a href="{{ route('user.trading-bots.logs') }}" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-white/[0.08] px-4 text-[9px] font-bold uppercase text-slate-400 transition hover:bg-white/[0.04] hover:text-white">{{ __('View Trade Logs') }}</a>
                             </div>

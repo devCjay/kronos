@@ -91,14 +91,15 @@
             justify-content: space-between;
             gap: 0.75rem;
             padding: 0 max(1rem, 3vw);
-            background: rgba(5, 5, 8, 0.85);
+            padding-top: env(safe-area-inset-top, 0px);
+            background: rgba(11, 14, 17, 0.9);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1);
         }
         #cmd-top-bar.scrolled {
-            background: rgba(3, 4, 7, 0.96);
+            background: rgba(11, 14, 17, 0.97);
             border-bottom-color: rgba(247, 166, 0, 0.15);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
         }
@@ -128,6 +129,20 @@
             color: #f7a600;
             background: rgba(247, 166, 0, 0.08);
             box-shadow: inset 0 0 0 1px rgba(247, 166, 0, 0.1), 0 0 18px rgba(247, 166, 0, 0.06);
+        }
+        .desktop-primary-link:focus-visible,
+        .cmd-trigger-btn:focus-visible,
+        #front-ham-btn:focus-visible,
+        .top-action-pill:focus-visible,
+        .top-cta-btn:focus-visible,
+        .sheet-nav-item:focus-visible,
+        .sheet-sub-item:focus-visible,
+        .sheet-btn-primary:focus-visible,
+        .sheet-btn-secondary:focus-visible,
+        .f-nav-link:focus-visible,
+        .f-legal-link:focus-visible {
+            outline: 2px solid rgba(247, 166, 0, 0.85);
+            outline-offset: 3px;
         }
 
         /* Desktop Command Trigger Button */
@@ -241,7 +256,7 @@
         }
         .top-cta-btn:hover {
             transform: scale(1.03);
-            background: #33f7ff;
+            background: #fbbf24;
             box-shadow: 0 0 25px rgba(247, 166, 0, 0.45);
             color: #000;
         }
@@ -258,7 +273,7 @@
         #mobile-sheet-backdrop.open { opacity: 1; pointer-events: all; }
 
         .mobile-sheet-card {
-            position: fixed; top: 4.5rem; left: 1rem; right: 1rem;
+            position: fixed; top: calc(4.5rem + env(safe-area-inset-top, 0px)); left: 1rem; right: 1rem;
             z-index: 61;
             background: rgba(10, 14, 24, 0.94);
             backdrop-filter: blur(32px);
@@ -266,7 +281,7 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 1.5rem;
             padding: 1.25rem;
-            max-height: calc(100vh - 5.5rem);
+            max-height: calc(100dvh - 5.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
             overflow-y: auto;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             opacity: 0; transform: translateY(-0.75rem) scale(0.98);
@@ -411,7 +426,7 @@
         }
         .f-orb-2 {
             width: 550px; height: 440px;
-            background: radial-gradient(ellipse, rgba(99,102,241,0.05), transparent 70%);
+            background: radial-gradient(ellipse, rgba(247,166,0,0.035), transparent 70%);
             bottom: 0; right: -4%;
         }
 
@@ -520,6 +535,17 @@
             border: 1px solid rgba(255,255,255,0.08);
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 20px 40px rgba(0,0,0,0.4);
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .ticker-track { transform: none !important; }
+        }
     </style>
 
     {!! getSetting('header_scripts') !!}
@@ -534,17 +560,19 @@
     ════════════════════════════════════════════════════════════════════ --}}
     <header id="cmd-top-bar">
         {{-- Brand Logo --}}
-        <a href="{{ route('home') }}" style="display:flex; align-items:center; gap:0.5rem; text-decoration:none; flex-shrink:0;">
-            <img src="{{ $logoRect }}" alt="{{ $siteName }}" style="max-height:115px; max-width:115px; object-fit:contain;">
+        <a href="{{ route('home') }}" aria-label="{{ __(':site home', ['site' => $siteName]) }}" style="display:flex; align-items:center; gap:0.5rem; text-decoration:none; flex-shrink:0;">
+            <img src="{{ $logoRect }}" alt="{{ $siteName }}" style="height:32px; width:auto; max-width:132px; object-fit:contain;">
         </a>
 
         {{-- Desktop and tablet navigation (mobile drawer remains unchanged) --}}
         <nav class="desktop-primary-nav" aria-label="{{ __('Primary navigation') }}">
             <a href="{{ route('home') }}"
+               @if (request()->routeIs('home')) aria-current="page" @endif
                class="desktop-primary-link {{ request()->routeIs('home') ? 'active' : '' }}">
                 {{ __('Home') }}
             </a>
             <a href="{{ route('trading-bots') }}"
+               @if (request()->routeIs('trading-bots')) aria-current="page" @endif
                class="desktop-primary-link {{ request()->routeIs('trading-bots') ? 'active' : '' }}">
                 {{ __('AI Trading Bots') }}
             </a>
@@ -572,6 +600,7 @@
             {{-- Language Switcher Dropdown --}}
             <div class="pointer-events-auto relative group" id="lang-switcher">
                 <button id="lang-btn"
+                    type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"
                     class="flex items-center gap-2 text-slate-400 hover:text-white transition-all bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-500/30 rounded-full px-3.5 py-1.5 backdrop-blur-xl cursor-pointer text-xs font-mono shadow-lg"
                     onclick="toggleLanguageMenu(event)">
                     <img src="{{ asset('assets/flags/' . $currentLang['flag'] . '.svg') }}"
@@ -607,14 +636,14 @@
     {{-- ════════════════════════════════════════════════════════════════════
          ELEGANT FLOATING SHEET DRAWER FOR MOBILE
     ════════════════════════════════════════════════════════════════════ --}}
-    <div id="mobile-sheet-backdrop" role="dialog" aria-modal="true">
+    <div id="mobile-sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="{{ __('Mobile navigation') }}">
         <div class="mobile-sheet-card">
             <div class="sheet-nav-group">
-                <a href="{{ route('home') }}" class="sheet-nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
+                <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif class="sheet-nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
                     <span>{{ __('Home') }}</span>
                     <svg style="width:14px; height:14px; stroke:currentColor; fill:none;" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
-                <a href="{{ route('trading-bots') }}" class="sheet-nav-item {{ request()->routeIs('trading-bots') ? 'active' : '' }}">
+                <a href="{{ route('trading-bots') }}" @if (request()->routeIs('trading-bots')) aria-current="page" @endif class="sheet-nav-item {{ request()->routeIs('trading-bots') ? 'active' : '' }}">
                     <span>{{ __('AI Trading Bots') }}</span>
                     <svg style="width:14px; height:14px; stroke:currentColor; fill:none;" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
@@ -675,8 +704,9 @@
     {{-- ════════════════════════════════════════════════════════════════════
          COMMAND-K SEARCH & NAVIGATION MODAL (DESKTOP)
     ════════════════════════════════════════════════════════════════════ --}}
-    <div id="cmd-modal-backdrop" role="dialog" aria-modal="true">
+    <div id="cmd-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cmd-dialog-title">
         <div class="cmd-card-dialog">
+            <h2 id="cmd-dialog-title" class="sr-only">{{ __('Search and navigate') }}</h2>
             <div class="cmd-search-header">
                 <svg style="width:18px; height:18px; stroke:rgba(247,166,0,0.9); fill:none; flex-shrink:0;" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -827,6 +857,8 @@
         </div>
     </footer>
 
+    @include('templates.york.blades.partials.cookie-consent')
+
     {{-- ════════════════════════════════════════════════════════════════════
          SCRIPTS
     ════════════════════════════════════════════════════════════════════ --}}
@@ -865,7 +897,15 @@
             var isOpen = sheetBackdrop.classList.contains('open');
             sheetBackdrop.classList.toggle('open', !isOpen);
             hamBtn.classList.toggle('open', !isOpen);
+            hamBtn.setAttribute('aria-expanded', String(!isOpen));
+            sheetBackdrop.setAttribute('aria-hidden', String(isOpen));
             document.body.style.overflow = !isOpen ? 'hidden' : '';
+            if (!isOpen) {
+                var firstSheetLink = sheetBackdrop.querySelector('a');
+                if (firstSheetLink) setTimeout(function () { firstSheetLink.focus(); }, 50);
+            } else {
+                hamBtn.focus();
+            }
         }
 
         if (hamBtn && sheetBackdrop) {
@@ -881,14 +921,17 @@
         // Desktop Command Modal functions
         function openCmd() {
             backdrop.classList.add('open');
+            backdrop.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
             setTimeout(function() { input.focus(); }, 50);
         }
         function closeCmd() {
             backdrop.classList.remove('open');
+            backdrop.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
             input.value = '';
             filterResults('');
+            if (openBtn) openBtn.focus();
         }
 
         if (openBtn) openBtn.addEventListener('click', openCmd);
@@ -937,11 +980,14 @@
         function toggleLanguageMenu(event) {
             if (event) event.stopPropagation();
             const menu = document.getElementById('lang-menu');
+            const btn = document.getElementById('lang-btn');
             if (!menu) return;
             if (menu.classList.contains('invisible')) {
                 menu.classList.remove('invisible', 'opacity-0');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
             } else {
                 menu.classList.add('invisible', 'opacity-0');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
             }
         }
 
@@ -950,6 +996,7 @@
             const btn = document.getElementById('lang-btn');
             if (menu && !menu.classList.contains('invisible') && btn && !btn.contains(event.target) && !menu.contains(event.target)) {
                 menu.classList.add('invisible', 'opacity-0');
+                btn.setAttribute('aria-expanded', 'false');
             }
         });
     </script>

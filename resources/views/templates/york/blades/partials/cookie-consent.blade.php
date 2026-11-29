@@ -1,37 +1,37 @@
-<div id="cookie-consent-banner"
-    class="fixed bottom-6 left-6 right-6 lg:left-auto lg:right-8 lg:max-w-md z-[100] transform translate-y-24 opacity-0 transition-all duration-700 ease-out hidden">
+<div id="cookie-consent-banner" role="region" aria-label="{{ __('Cookie preferences') }}" aria-live="polite"
+    class="fixed bottom-3 left-3 right-3 z-[100] hidden translate-y-24 transform opacity-0 transition-all duration-500 ease-out sm:bottom-5 sm:left-5 sm:right-5 lg:left-auto lg:right-8 lg:max-w-md">
     <div
-        class="relative p-6 rounded-[2rem] bg-[#0B0F17]/80 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden group">
+        class="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#111318]/95 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
         {{-- Atmospheric Glow --}}
         <div
-            class="absolute -top-12 -right-12 w-32 h-32 bg-accent-primary/10 rounded-full blur-2xl group-hover:bg-accent-primary/20 transition-all duration-500">
+            class="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-amber-400/10 blur-2xl transition-all duration-500 group-hover:bg-amber-400/20">
         </div>
 
         <div class="relative z-10">
-            <div class="flex items-center gap-4 mb-4">
+            <div class="mb-3 flex items-center gap-3">
                 <div
-                    class="w-10 h-10 rounded-xl bg-accent-primary/20 flex items-center justify-center text-accent-primary">
+                    class="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/15 bg-amber-400/10 text-amber-400">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
-                <h3 class="text-lg font-black text-white leading-tight uppercase tracking-tight">
-                    {{ __('Cookie') }} <span class="text-accent-primary">{{ __('Preferences') }}</span>
+                <h3 class="text-sm font-black uppercase leading-tight tracking-tight text-white sm:text-base">
+                    {{ __('Cookie') }} <span class="text-amber-400">{{ __('Preferences') }}</span>
                 </h3>
             </div>
 
-            <p class="text-sm text-text-secondary leading-relaxed mb-6">
+            <p class="mb-4 text-xs leading-5 text-slate-400 sm:text-sm">
                 {{ __('We use cookies to improve your experience, personalize content, and analyze platform traffic. By continuing to use our website, you agree to our use of cookies.') }}
             </p>
 
-            <div class="flex flex-col sm:flex-row gap-3">
+            <div class="flex flex-col gap-2 sm:flex-row">
                 <button id="accept-cookies"
-                    class="flex-1 px-6 py-3 bg-accent-primary text-black rounded-xl font-bold text-sm hover:bg-accent-primary/90 transition-all shadow-lg shadow-accent-primary/20 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                    class="min-h-11 flex-1 cursor-pointer rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-black uppercase text-black shadow-lg shadow-amber-400/15 transition-all hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:translate-y-0">
                     {{ __('Accept All') }}
                 </button>
                 <a href="{{ route('privacy-policy') }}"
-                    class="flex-1 px-6 py-3 bg-white/5 border border-white/10 text-white rounded-xl font-bold text-sm text-center hover:bg-white/10 transition-all">
+                    class="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 py-2.5 text-center text-xs font-bold text-slate-300 transition-all hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
                     {{ __('Privacy Policy') }}
                 </a>
             </div>

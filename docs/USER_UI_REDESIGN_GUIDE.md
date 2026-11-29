@@ -229,7 +229,7 @@ Each item is an independent approval phase:
 12. **Deposit status scopes** — `user/deposits/scope.blade.php`
 13. **New deposit** — `user/deposits/new-d.blade.php` and required shared partials
 14. **Deposit details and receipt** — `user/deposits/view.blade.php`
-15. **Deposit shared/general states** — `user/deposits/general.blade.php`
+15. **Deposit shared/general states** — retired after route/controller audit; the superseded `user/deposits/general.blade.php` view was unused and removed during UI cleanup
 
 Network selection, wallet generation, QR/address display, copy actions, expiry, status, and receipt download must remain intact.
 
@@ -307,4 +307,3 @@ The first implementation phase is the Login page only. Before changing it:
 3. Implement the approved login redesign.
 4. Verify every login path and responsive state.
 5. Stop for approval before editing Registration.
-
