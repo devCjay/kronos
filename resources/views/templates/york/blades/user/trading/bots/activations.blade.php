@@ -1,237 +1,89 @@
-@extends('templates.' . config('site.template') . '.blades.layouts.user')
+@extends('templates.york.blades.layouts.user')
 
 @section('content')
-<style>
-@keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
-}
-.animate-shimmer {
-    animation: shimmer 3s infinite linear;
-}
-</style>
+    @php
+        $currency = getSetting('currency');
+        $decimalPlaces = (int) getSetting('decimal_places', 2);
+        $totalCapital = (float) ($activation_stats->total_capital ?? 0);
+        $totalProfit = (float) ($activation_stats->total_profit ?? 0);
+        $portfolioRoi = $totalCapital > 0 ? ($totalProfit / $totalCapital) * 100 : 0;
+    @endphp
 
-<div class="min-h-screen relative space-y-12 pb-24">
+    <div class="relative min-h-screen pb-12">
+        <div class="pointer-events-none fixed right-0 top-0 -z-0 h-[38rem] w-[38rem] -translate-y-1/3 translate-x-1/3 rounded-full bg-amber-500/[0.04] blur-[140px]"></div>
 
-    {{-- Global Ambient Mesh Gradients --}}
-    <div class="fixed top-0 right-0 w-[50rem] h-[50rem] bg-gradient-to-br from-orange-600/10 via-accent-primary/5 to-transparent rounded-full blur-[160px] pointer-events-none -z-0 -translate-y-1/3 translate-x-1/3"></div>
-    <div class="fixed bottom-0 left-0 w-[40rem] h-[40rem] bg-gradient-to-tr from-amber-500/5 via-emerald-500/5 to-transparent rounded-full blur-[140px] pointer-events-none -z-0 translate-y-1/3 -translate-x-1/3"></div>
-
-    <div class="relative z-10 max-w-7xl mx-auto space-y-12">
-
-        {{-- ══ HEADER HERO & FLOATING ISLAND NAV DECK ══════════════════════════ --}}
-        <div class="relative rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/10 shadow-[0_0_80px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
-            <div class="rounded-[calc(2.5rem-0.375rem)] p-8 sm:p-12 overflow-hidden relative"
-                 style="background: linear-gradient(135deg, rgba(8,9,14,0.98) 0%, rgba(3,4,7,0.99) 100%);">
-                
-                {{-- Ambient Glow --}}
-                <div class="absolute -top-24 -right-24 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                    <div class="max-w-2xl space-y-4">
-                        <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-orange-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
-                            <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
-                            <span>{{ __('Active Bots') }}</span>
-                        </div>
-
-                        <h1 class="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400 tracking-tight leading-none">
-                            {{ __('Active Bots') }}
-                        </h1>
-
-                        <p class="text-slate-400 text-sm sm:text-base font-normal leading-relaxed max-w-xl">
-                            {{ __('Track your active bots, profits, and trade executions in real time.') }}
-                        </p>
-                    </div>
-
-                    {{-- Floating Island Navigation Sub-Pills --}}
-                    <div class="flex flex-wrap items-center gap-2.5 p-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-xl shrink-0">
-                        <a href="{{ route('user.trading-bots.index') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span>{{ __('Marketplace') }}</span>
-                        </a>
-
-                        <a href="{{ route('user.trading-bots.activations') }}"
-                           class="px-5 py-2.5 rounded-full bg-orange-500/20 text-white font-black text-xs uppercase tracking-wider border border-orange-500/30 shadow-[0_0_20px_rgba(168,85,247,0.25)] transition-all flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-orange-400"></span>
-                            <span>{{ __('Active') }}</span>
-                            <span class="px-2 py-0.5 rounded-full bg-orange-400 text-black text-[10px] font-black">{{ $activations->total() }}</span>
-                        </a>
-
-                        <a href="{{ route('user.trading-bots.daily-summary') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span>{{ __('Daily Summary') }}</span>
-                        </a>
-
-                        <a href="{{ route('user.trading-bots.logs') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span>{{ __('Logs') }}</span>
-                        </a>
-                    </div>
+        <div class="relative z-10 mx-auto max-w-7xl space-y-4">
+            <header class="rounded-2xl border border-white/[0.08] bg-[#111318] p-5 sm:p-6">
+                <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+                    <div><div class="mb-2 flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-amber-400"><span class="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(247,166,0,.75)]"></span>{{ __('Strategy portfolio') }}</div><h1 class="font-heading text-2xl font-black tracking-tight text-white sm:text-3xl">{{ __('My Trading Bots') }}</h1><p class="mt-1.5 max-w-2xl text-xs leading-5 text-slate-400">{{ __('Monitor allocated capital, returned profit, trade activity, and the lifecycle of every activated strategy.') }}</p></div>
+                    <a href="{{ route('user.trading-bots.index') }}" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-xs font-black uppercase tracking-wider text-black transition hover:bg-amber-300 sm:w-auto"><span class="text-base">+</span>{{ __('Activate Bot') }}</a>
                 </div>
-            </div>
+            </header>
+
+            <nav class="flex max-w-full overflow-x-auto rounded-xl border border-white/[0.07] bg-[#111318] p-1" aria-label="{{ __('Trading bot sections') }}">
+                <a href="{{ route('user.trading-bots.index') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('Marketplace') }}</a>
+                <a href="{{ route('user.trading-bots.activations') }}" class="shrink-0 rounded-lg bg-white/[0.08] px-4 py-2 text-[10px] font-bold text-white">{{ __('My Bots') }} <span class="ml-1 rounded-full bg-amber-400/[0.1] px-1.5 py-0.5 text-[8px] text-amber-400">{{ $activation_stats->total_count ?? 0 }}</span></a>
+                <a href="{{ route('user.trading-bots.daily-summary') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('Daily Summary') }}</a>
+                <a href="{{ route('user.trading-bots.logs') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('Trade Logs') }}</a>
+            </nav>
+
+            <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Bot portfolio summary') }}">
+                @foreach ([
+                    [__('Total Capital'), $totalCapital, 'text-white', __('across all activations')],
+                    [__('Returned Profit'), $totalProfit, 'text-emerald-400', __('credited profit')],
+                ] as [$label, $value, $color, $caption])
+                    <article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-500">{{ $label }}</p><p class="mt-2 break-all font-mono text-xl font-black {{ $color }}">{{ number_format($value, $decimalPlaces) }} <span class="text-[9px] text-slate-600">{{ $currency }}</span></p><p class="mt-1 text-[10px] text-slate-600">{{ $caption }}</p></article>
+                @endforeach
+                <article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-500">{{ __('Portfolio ROI') }}</p><p class="mt-2 font-mono text-xl font-black {{ $portfolioRoi >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">{{ $portfolioRoi >= 0 ? '+' : '' }}{{ number_format($portfolioRoi, 2) }}%</p><p class="mt-1 text-[10px] text-slate-600">{{ __('returned profit versus capital') }}</p></article>
+                <article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-500">{{ __('Active Strategies') }}</p><p class="mt-2 font-mono text-xl font-black text-amber-400">{{ (int) ($activation_stats->active_count ?? 0) }}</p><p class="mt-1 text-[10px] text-slate-600">{{ __('currently running') }}</p></article>
+            </section>
+
+            <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318]">
+                <div class="flex items-center justify-between border-b border-white/[0.07] p-4 sm:p-5"><div><div class="flex items-center gap-2"><h2 class="text-sm font-black text-white">{{ __('Activation History') }}</h2><span class="rounded-full border border-white/[0.08] px-2 py-0.5 text-[9px] font-bold text-slate-500">{{ $activations->total() }}</span></div><p class="mt-1 text-[10px] text-slate-500">{{ __('Strategy performance values reflect recorded platform activity.') }}</p></div><a href="{{ route('user.trading-bots.logs') }}" class="hidden rounded-lg border border-white/[0.08] px-3 py-2 text-[9px] font-bold uppercase text-slate-400 transition hover:text-white sm:inline-flex">{{ __('All Logs') }}</a></div>
+
+                <div class="divide-y divide-white/[0.06]">
+                    @forelse ($activations as $activation)
+                        @php
+                            $bot = $activation->bot;
+                            $profit = (float) $activation->returned_profit;
+                            $capital = (float) $activation->amount;
+                            $roi = $capital > 0 ? ($profit / $capital) * 100 : 0;
+                            $isActive = $activation->status === 'active';
+                            $hasTimeline = $activation->start_date > 0 && $activation->end_date > $activation->start_date;
+                            $progress = $hasTimeline ? min(100, max(0, ((time() - $activation->start_date) / max(1, $activation->end_date - $activation->start_date)) * 100)) : ($isActive ? 0 : 100);
+                            $statusStyle = match ($activation->status) { 'active' => 'border-emerald-400/15 bg-emerald-400/[0.07] text-emerald-400', 'completed' => 'border-blue-400/15 bg-blue-400/[0.07] text-blue-400', 'cancelled', 'failed' => 'border-rose-400/15 bg-rose-400/[0.07] text-rose-400', default => 'border-white/[0.08] bg-white/[0.03] text-slate-400' };
+                        @endphp
+                        <article class="p-4 sm:p-5">
+                            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0e11]">@if ($bot)<img src="{{ asset('assets/images/bots/' . $bot->logo) }}" alt="" class="h-full w-full object-cover" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden')"><span class="hidden text-xs font-black text-amber-400">{{ strtoupper(substr($bot->name, 0, 2)) }}</span>@else<span class="text-xs font-black text-slate-500">--</span>@endif</div>
+                                    <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h3 class="truncate text-sm font-black text-white">{{ $bot?->name ?? __('Unavailable Strategy') }}</h3><span class="rounded-full border px-2 py-0.5 text-[8px] font-black uppercase tracking-wider {{ $statusStyle }}">{{ __(ucfirst($activation->status)) }}</span></div><p class="mt-1 text-[9px] text-slate-600">{{ $bot ? __(ucwords(str_replace('_', ' ', $bot->type))) : __('Archived') }} · {{ __('Started') }} {{ date('M d, Y - H:i', $activation->start_date) }}</p></div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:min-w-[34rem]">
+                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Capital') }}</p><p class="mt-1 font-mono text-xs font-bold text-white">{{ number_format($capital, $decimalPlaces) }} {{ $currency }}</p></div>
+                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Profit') }}</p><p class="mt-1 font-mono text-xs font-bold {{ $profit >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">{{ $profit >= 0 ? '+' : '' }}{{ number_format($profit, $decimalPlaces) }} {{ $currency }}</p></div>
+                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('ROI') }}</p><p class="mt-1 font-mono text-xs font-bold {{ $roi >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">{{ $roi >= 0 ? '+' : '' }}{{ number_format($roi, 2) }}%</p></div>
+                                    <div class="rounded-lg bg-white/[0.02] p-3"><p class="text-[8px] font-bold uppercase tracking-wider text-slate-600">{{ __('Trades') }}</p><p class="mt-1 font-mono text-xs font-bold text-white">{{ number_format($activation->logs_count) }}</p></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+                                <div>
+                                    <div class="flex items-center justify-between gap-3 text-[9px]"><span class="font-bold uppercase tracking-wider text-slate-600">{{ $hasTimeline ? __('Term Progress') : __('Lifecycle') }}</span><span class="font-mono text-slate-400">{{ $hasTimeline ? round($progress) . '%' : ($isActive ? __('Ongoing') : __(ucfirst($activation->status))) }}</span></div>
+                                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.05]"><div class="h-full rounded-full {{ $isActive ? 'bg-amber-400' : 'bg-slate-500' }}" style="width: {{ $hasTimeline ? $progress : ($isActive ? 8 : 100) }}%"></div></div>
+                                    <div class="mt-2 flex justify-between text-[8px] text-slate-700"><span>{{ date('M d, Y', $activation->start_date) }}</span><span>{{ $activation->end_date > 0 ? date('M d, Y', $activation->end_date) : __('No fixed end date') }}</span></div>
+                                </div>
+                                <a href="{{ route('user.trading-bots.logs') }}" class="inline-flex min-h-9 items-center justify-center rounded-lg border border-white/[0.08] px-4 text-[9px] font-bold uppercase text-slate-400 transition hover:bg-white/[0.04] hover:text-white">{{ __('View Trade Logs') }}</a>
+                            </div>
+                        </article>
+                    @empty
+                        <div class="p-14 text-center"><div class="text-sm font-semibold text-slate-400">{{ __('No bot activations yet') }}</div><p class="mt-1 text-[10px] text-slate-600">{{ __('Choose a strategy from the marketplace to begin.') }}</p><a href="{{ route('user.trading-bots.index') }}" class="mt-4 inline-flex rounded-lg bg-amber-400 px-4 py-2 text-[10px] font-black uppercase text-black">{{ __('Browse Marketplace') }}</a></div>
+                    @endforelse
+                </div>
+
+                @if ($activations->hasPages())<div class="border-t border-white/[0.07] p-4 sm:p-5">{{ $activations->links('templates.york.blades.partials.pagination') }}</div>@endif
+            </section>
         </div>
-
-        {{-- ══ FLEET METRIC HUD (TOP ROW) ═══════════════════════════════════════ --}}
-        @php
-            $totalActiveCapital = $activations->sum('amount');
-            $totalAccruedProfit = $activations->sum('returned_profit');
-            $activeCount = $activations->where('status', 'active')->count();
-        @endphp
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div class="rounded-[2rem] p-1 bg-white/[0.03] border border-white/8">
-                <div class="rounded-[calc(2rem-0.25rem)] p-6 space-y-1" style="background: rgba(8,10,15,0.95);">
-                    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block">{{ __('Total Invested') }}</span>
-                    <div class="text-3xl font-black text-white font-mono tracking-tight">{{ showAmount($totalActiveCapital) }}</div>
-                </div>
-            </div>
-
-            <div class="rounded-[2rem] p-1 bg-white/[0.03] border border-white/8">
-                <div class="rounded-[calc(2rem-0.25rem)] p-6 space-y-1" style="background: rgba(8,10,15,0.95);">
-                    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block">{{ __('Total Profit') }}</span>
-                    <div class="text-3xl font-black text-emerald-400 font-mono tracking-tight">+{{ showAmount($totalAccruedProfit) }}</div>
-                </div>
-            </div>
-
-            <div class="rounded-[2rem] p-1 bg-white/[0.03] border border-white/8">
-                <div class="rounded-[calc(2rem-0.25rem)] p-6 space-y-1" style="background: rgba(8,10,15,0.95);">
-                    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block">{{ __('Active Bots') }}</span>
-                    <div class="text-3xl font-black text-orange-400 font-mono tracking-tight">{{ $activeCount }} {{ __('Active') }}</div>
-                </div>
-            </div>
-        </div>
-
-        {{-- ══ ACTIVATION DEPLOYMENTS LIST ══════════════════════════════════════ --}}
-        <div class="space-y-6">
-            @forelse ($activations as $activation)
-                <div class="group relative rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/8 transition-all duration-500 hover:border-orange-500/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.9)]">
-                    <div class="rounded-[calc(2.5rem-0.375rem)] p-8 sm:p-10 space-y-8 overflow-hidden relative"
-                         style="background: radial-gradient(circle at 90% 10%, rgba(168,85,247,0.06) 0%, rgba(6,8,12,0.99) 70%);">
-                        
-                        {{-- Top Header Row: Strategy Identity & Status --}}
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-white/5">
-                            <div class="flex items-center gap-5 min-w-0">
-                                <div class="relative shrink-0">
-                                    <div class="absolute -inset-1.5 bg-gradient-to-tr from-orange-500 to-accent-primary rounded-2xl blur opacity-25 group-hover:opacity-75 transition-opacity"></div>
-                                    <img src="{{ asset('assets/images/bots/' . $activation->bot->logo) }}"
-                                         alt="{{ $activation->bot->name }}"
-                                         class="relative w-16 h-16 rounded-2xl object-cover border border-white/10 shadow-2xl">
-                                </div>
-
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-3">
-                                        <h3 class="text-2xl font-black text-white group-hover:text-orange-400 transition-colors tracking-tight truncate">
-                                            {{ $activation->bot->name }}
-                                        </h3>
-                                        <span class="px-3 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-[9px] font-bold text-orange-400 uppercase tracking-widest shrink-0">
-                                            {{ strtoupper($activation->bot->type) }}
-                                        </span>
-                                    </div>
-
-                                    <div class="flex flex-wrap items-center gap-4 mt-2">
-                                        <span class="inline-flex items-center gap-1.5 text-xs font-bold {{ $activation->status === 'active' ? 'text-emerald-400' : 'text-slate-400' }}">
-                                            <span class="w-2 h-2 rounded-full {{ $activation->status === 'active' ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] animate-pulse' : 'bg-slate-500' }}"></span>
-                                            {{ ucfirst($activation->status) }}
-                                        </span>
-                                        <span class="text-xs text-slate-500 font-medium">
-                                            {{ __('Started:') }} <strong class="text-white font-bold">{{ date('M d, Y H:i', $activation->start_date) }}</strong>
-                                        </span>
-                                        <div class="hidden sm:block h-1 w-1 rounded-full bg-white/20"></div>
-                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.03] border border-white/8 text-[10px] font-black text-slate-300">
-                                            <svg class="w-3.5 h-3.5 text-accent-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                            <span>{{ number_format($activation->logs_count) }} {{ __('Trades') }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center gap-3 shrink-0">
-                                <a href="{{ route('user.trading-bots.logs') }}"
-                                   class="px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    <span>{{ __('View Logs') }}</span>
-                                </a>
-                            </div>
-                        </div>
-
-                        {{-- Middle Financial Stats Grid --}}
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div class="p-5 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-                                <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">{{ __('Invested Amount') }}</span>
-                                <div class="text-2xl font-black text-white font-mono tracking-tight">{{ showAmount($activation->amount) }}</div>
-                            </div>
-
-                            <div class="p-5 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-                                <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">{{ __('Total Profit') }}</span>
-                                <div class="flex items-baseline gap-2">
-                                    <div class="text-2xl font-black text-emerald-400 font-mono tracking-tight">+{{ showAmount($activation->returned_profit) }}</div>
-                                    @if ($activation->amount > 0)
-                                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold font-mono">
-                                            +{{ number_format(($activation->returned_profit / $activation->amount) * 100, 2) }}%
-                                        </span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="p-5 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-                                <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">{{ __('End Date') }}</span>
-                                <div class="text-xl font-black text-white tracking-tight">
-                                    @if ($activation->end_date > 0)
-                                        {{ date('M d, Y', $activation->end_date) }}
-                                    @else
-                                        <span class="text-orange-400">{{ __('Ongoing') }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Progress Timeline Meter --}}
-                        @if ($activation->status === 'active' && $activation->end_date > 0)
-                            @php
-                                $total = $activation->end_date - $activation->start_date;
-                                $elapsed = time() - $activation->start_date;
-                                $percent = min(100, max(0, ($elapsed / max(1, $total)) * 100));
-                            @endphp
-                            <div class="pt-4 border-t border-white/5 space-y-2">
-                                <div class="flex justify-between items-center text-xs font-bold">
-                                    <span class="text-slate-400 uppercase tracking-wider text-[10px]">{{ __('Duration Progress') }}</span>
-                                    <span class="text-orange-400 font-mono">{{ round($percent) }}%</span>
-                                </div>
-                                <div class="h-2.5 w-full bg-black/50 rounded-full overflow-hidden border border-white/5">
-                                    <div class="h-full bg-gradient-to-r from-accent-primary via-orange-500 to-emerald-400 bg-[length:200%_100%] animate-shimmer rounded-full transition-all duration-1000"
-                                         style="width: {{ $percent }}%"></div>
-                                </div>
-                                <div class="flex justify-between text-[10px] font-mono text-slate-500">
-                                    <span>{{ date('M d, Y', $activation->start_date) }}</span>
-                                    <span>{{ date('M d, Y', $activation->end_date) }}</span>
-                                </div>
-                            </div>
-                        @endif
-
-                    </div>
-                </div>
-            @empty
-                <div class="relative rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/10 max-w-lg mx-auto text-center p-12">
-                    <div class="w-16 h-16 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mb-4">
-                        <svg class="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-2">{{ __('No Active Bots') }}</h3>
-                    <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed mb-6">
-                        {{ __('You do not have any active bots running. Visit the marketplace to start your first trading bot.') }}
-                    </p>
-                    <a href="{{ route('user.trading-bots.index') }}"
-                       class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent-primary hover:bg-accent-primary/90 text-black font-black text-xs uppercase tracking-wider transition-all shadow-[0_4px_20px_rgba(226,177,60,0.3)]">
-                        {{ __('View Bots') }}
-                    </a>
-                </div>
-            @endforelse
-        </div>
-
-        {{-- Pagination --}}
-        <div class="mt-8">
-            {{ $activations->links() }}
-        </div>
-
     </div>
-</div>
 @endsection

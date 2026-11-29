@@ -132,13 +132,21 @@ class TradingBotController extends Controller
     public function activations()
     {
         $page_title = __('My Trading Bot Activations');
+        $userId = Auth::id();
         $activations = TradingBotActivation::with('bot')
             ->withCount('logs')
-            ->where('user_id', Auth::id())
+            ->where('user_id', $userId)
             ->latest()
             ->paginate(getSetting('pagination', 15));
 
-        return view('templates.' . config('site.template') . '.blades.user.trading.bots.activations', compact('page_title', 'activations'));
+        $activation_stats = TradingBotActivation::where('user_id', $userId)
+            ->selectRaw('COUNT(*) as total_count')
+            ->selectRaw("SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_count")
+            ->selectRaw('COALESCE(SUM(amount), 0) as total_capital')
+            ->selectRaw('COALESCE(SUM(returned_profit), 0) as total_profit')
+            ->first();
+
+        return view('templates.' . config('site.template') . '.blades.user.trading.bots.activations', compact('page_title', 'activations', 'activation_stats'));
     }
 
     /**
