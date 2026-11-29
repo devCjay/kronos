@@ -1,137 +1,65 @@
-@push('scripts')
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
-@endpush
-@extends('templates.' . config('site.template') . '.blades.layouts.user')
+@extends('templates.york.blades.layouts.user')
 
 @section('content')
-<div class="min-h-screen relative space-y-12 pb-24">
+    @php
+        $currencyCode = $currency['code'] ?? getSetting('currency');
+        $decimalPlaces = (int) getSetting('decimal_places', 2);
+    @endphp
 
-    {{-- Global Ethereal Ambient Mesh Gradients --}}
-    <div class="fixed top-0 right-0 w-[50rem] h-[50rem] bg-gradient-to-br from-amber-500/10 via-orange-600/5 to-transparent rounded-full blur-[160px] pointer-events-none -z-0 -translate-y-1/3 translate-x-1/3"></div>
-    <div class="fixed bottom-0 left-0 w-[40rem] h-[40rem] bg-gradient-to-tr from-accent-primary/5 via-emerald-500/5 to-transparent rounded-full blur-[140px] pointer-events-none -z-0 translate-y-1/3 -translate-x-1/3"></div>
+    <div class="relative min-h-screen pb-12">
+        <div class="pointer-events-none fixed right-0 top-0 -z-0 h-[38rem] w-[38rem] -translate-y-1/3 translate-x-1/3 rounded-full bg-amber-500/[0.04] blur-[140px]"></div>
+        <div class="relative z-10 mx-auto max-w-7xl space-y-4">
+            <header class="rounded-2xl border border-white/[0.08] bg-[#111318] p-5 sm:p-6"><div><div class="mb-2 flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-amber-400"><span class="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(247,166,0,.75)]"></span>{{ __('Execution history') }}</div><h1 class="font-heading text-2xl font-black tracking-tight text-white sm:text-3xl">{{ __('Bot Trade Logs') }}</h1><p class="mt-1.5 max-w-2xl text-xs leading-5 text-slate-400">{{ __('Review recorded executions, direction, leverage, capital, profit, and strategy performance across every bot.') }}</p></div></header>
 
-    <div class="relative z-10 max-w-7xl mx-auto space-y-12">
+            <nav class="flex max-w-full overflow-x-auto rounded-xl border border-white/[0.07] bg-[#111318] p-1" aria-label="{{ __('Trading bot sections') }}"><a href="{{ route('user.trading-bots.index') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('Marketplace') }}</a><a href="{{ route('user.trading-bots.activations') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('My Bots') }}</a><a href="{{ route('user.trading-bots.daily-summary') }}" class="shrink-0 rounded-lg px-4 py-2 text-[10px] font-bold text-slate-500 transition hover:text-white">{{ __('Daily Summary') }}</a><a href="{{ route('user.trading-bots.logs') }}" class="shrink-0 rounded-lg bg-white/[0.08] px-4 py-2 text-[10px] font-bold text-white">{{ __('Trade Logs') }}</a></nav>
 
-        {{-- ══ HEADER HERO & FLOATING ISLAND NAV DECK ══════════════════════════ --}}
-        <div class="relative rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/10 shadow-[0_0_80px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
-            <div class="rounded-[calc(2.5rem-0.375rem)] p-8 sm:p-12 overflow-hidden relative"
-                 style="background: linear-gradient(135deg, rgba(8,9,14,0.98) 0%, rgba(3,4,7,0.99) 100%);">
-                
-                {{-- Ambient Glow --}}
-                <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Trading performance summary') }}">
+                @foreach ([
+                    [__('Total Profit'), (float) $stats['total_profit'], 'text-emerald-400', __('all recorded executions')],
+                    [__('Today\'s Profit'), (float) $stats['today_profit'], 'text-white', __('current trading day')],
+                ] as [$label, $value, $color, $caption])
+                    <article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-500">{{ $label }}</p><p class="mt-2 break-all font-mono text-xl font-black {{ $value >= 0 ? $color : 'text-rose-400' }}">{{ $value >= 0 ? '+' : '' }}{{ number_format($value, $decimalPlaces) }} <span class="text-[9px] text-slate-600">{{ $currencyCode }}</span></p><p class="mt-1 text-[10px] text-slate-600">{{ $caption }}</p></article>
+                @endforeach
+                <article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-500">{{ __('Active Bots') }}</p><p class="mt-2 font-mono text-xl font-black text-amber-400">{{ number_format($stats['active_bots']) }}</p><p class="mt-1 text-[10px] text-slate-600">{{ __('currently running') }}</p></article>
+                <article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-500">{{ __('Total Trades') }}</p><p class="mt-2 font-mono text-xl font-black text-white">{{ number_format($stats['total_trades']) }}</p><p class="mt-1 text-[10px] text-slate-600">{{ __('recorded executions') }}</p></article>
+            </section>
 
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                    <div class="max-w-2xl space-y-4">
-                        <div class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-amber-400 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span>{{ __('Trade Logs') }}</span>
-                        </div>
+            <section class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <div class="rounded-2xl border border-white/[0.08] bg-[#111318] p-4 sm:p-5 xl:col-span-2"><div class="flex items-start justify-between gap-4"><div><h2 class="text-sm font-black text-white">{{ __('Profit Trend') }}</h2><p class="mt-1 text-[10px] text-slate-500">{{ __('Recorded profit by day') }}</p></div><div class="flex rounded-lg bg-black/25 p-1">@foreach (['7d' => '7D', '30d' => '30D', '90d' => '90D'] as $value => $label)<button type="button" data-interval="{{ $value }}" class="trend-interval rounded-md px-2.5 py-1 text-[9px] font-bold {{ $value === '7d' ? 'bg-white/[0.08] text-white' : 'text-slate-600' }}">{{ $label }}</button>@endforeach</div></div><div id="profit-trend-chart" class="mt-4 min-h-[220px]"></div></div>
+                <div class="rounded-2xl border border-white/[0.08] bg-[#111318] p-4 sm:p-5"><h2 class="text-sm font-black text-white">{{ __('Profit by Pair') }}</h2><p class="mt-1 text-[10px] text-slate-500">{{ __('Top profitable trading pairs') }}</p><div id="pair-distribution-chart" class="mt-4 min-h-[220px]"></div></div>
+            </section>
 
-                        <h1 class="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400 tracking-tight leading-none">
-                            {{ __('Trade Logs') }}
-                        </h1>
-
-                        <p class="text-slate-400 text-sm sm:text-base font-normal leading-relaxed max-w-xl">
-                            {{ __('View real-time trade executions, profit records, and performance for all your bots.') }}
-                        </p>
-                    </div>
-
-                    {{-- Floating Island Navigation Sub-Pills --}}
-                    <div class="flex flex-wrap items-center gap-2.5 p-2 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-xl shrink-0">
-                        <a href="{{ route('user.trading-bots.index') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span>{{ __('Marketplace') }}</span>
-                        </a>
-
-                        <a href="{{ route('user.trading-bots.activations') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span>{{ __('Active') }}</span>
-                        </a>
-
-                        <a href="{{ route('user.trading-bots.daily-summary') }}"
-                           class="px-5 py-2.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
-                            <span>{{ __('Daily Summary') }}</span>
-                        </a>
-
-                        <a href="{{ route('user.trading-bots.logs') }}"
-                           class="px-5 py-2.5 rounded-full bg-amber-500/20 text-white font-black text-xs uppercase tracking-wider border border-amber-500/30 shadow-[0_0_20px_rgba(6,182,212,0.25)] transition-all flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                            <span>{{ __('Logs') }}</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
+            <section id="logs-section" class="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318]">
+                <div id="logs-loading" class="absolute inset-0 z-30 hidden flex-col items-center justify-center bg-[#0b0e11]/80 backdrop-blur-sm" aria-live="polite"><div class="h-7 w-7 animate-spin rounded-full border-2 border-white/10 border-t-amber-400"></div><p class="mt-2 text-[10px] font-bold text-slate-400">{{ __('Loading trade logs...') }}</p></div>
+                <div class="flex flex-col gap-4 border-b border-white/[0.07] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5"><div><div class="flex items-center gap-2"><h2 class="text-sm font-black text-white">{{ __('Execution Records') }}</h2><span class="rounded-full border border-white/[0.08] px-2 py-0.5 text-[9px] font-bold text-slate-500">{{ $logs->total() }}</span></div><p class="mt-1 text-[10px] text-slate-500">{{ __('Search by pair, exchange, or direction.') }}</p></div><form id="log-search-form" class="flex w-full gap-2 sm:w-auto"><div class="relative min-w-0 flex-1 sm:w-64"><label for="log-search" class="sr-only">{{ __('Search trade logs') }}</label><svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg><input id="log-search" type="search" name="search" value="{{ request('search') }}" placeholder="{{ __('Pair, exchange, direction') }}" class="h-10 w-full rounded-lg border border-white/[0.09] bg-[#0b0e11] pl-9 pr-3 text-xs text-white outline-none placeholder:text-slate-600 focus:border-amber-400/60"></div><button type="submit" class="h-10 rounded-lg bg-amber-400 px-3 text-[9px] font-black uppercase text-black">{{ __('Search') }}</button></form></div>
+                <div id="logs-table-container">@include('templates.' . config('site.template') . '.blades.user.trading.bots.partials.logs_table', ['logs' => $logs])</div>
+            </section>
         </div>
-
-        {{-- ══ STATS HUD GRID ═══════════════════════════════════════════════════ --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="rounded-[2rem] p-1 bg-white/[0.03] border border-white/8">
-                <div class="rounded-[calc(2rem-0.25rem)] p-6 space-y-2" style="background: rgba(8,10,15,0.95);">
-                    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block">{{ __('Total Profit') }}</span>
-                    <div class="text-3xl font-black text-emerald-400 font-mono tracking-tight">+{{ showAmount($stats['total_profit']) }}</div>
-                </div>
-            </div>
-
-            <div class="rounded-[2rem] p-1 bg-white/[0.03] border border-white/8">
-                <div class="rounded-[calc(2rem-0.25rem)] p-6 space-y-2" style="background: rgba(8,10,15,0.95);">
-                    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block">{{ __('Today\'s Profit') }}</span>
-                    <div class="text-3xl font-black text-white font-mono tracking-tight">+{{ showAmount($stats['today_profit']) }}</div>
-                </div>
-            </div>
-
-            <div class="rounded-[2rem] p-1 bg-white/[0.03] border border-white/8">
-                <div class="rounded-[calc(2rem-0.25rem)] p-6 space-y-2" style="background: rgba(8,10,15,0.95);">
-                    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block">{{ __('Active Bots') }}</span>
-                    <div class="text-3xl font-black text-orange-400 font-mono tracking-tight">{{ $stats['active_bots'] }}</div>
-                </div>
-            </div>
-
-            <div class="rounded-[2rem] p-1 bg-white/[0.03] border border-white/8">
-                <div class="rounded-[calc(2rem-0.25rem)] p-6 space-y-2" style="background: rgba(8,10,15,0.95);">
-                    <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block">{{ __('Total Trades') }}</span>
-                    <div class="text-3xl font-black text-amber-400 font-mono tracking-tight">{{ number_format($stats['total_trades']) }}</div>
-                </div>
-            </div>
-        </div>
-
-        {{-- ══ LOGS TABLE ═══════════════════════════════════════════════════════ --}}
-        <div class="rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/8 shadow-2xl overflow-hidden">
-            <div class="rounded-[calc(2.5rem-0.375rem)] p-8 space-y-8" style="background: linear-gradient(145deg, rgba(10,12,18,0.96) 0%, rgba(5,6,10,0.99) 100%);">
-                
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/5">
-                    <div>
-                        <h3 class="text-2xl font-black text-white tracking-tight">{{ __('Trade Execution Telemetry') }}</h3>
-                        <p class="text-xs text-slate-400 font-medium mt-1">{{ __('Real-time log of all bot executions and profit distributions.') }}</p>
-                    </div>
-
-                    {{-- Search Input --}}
-                    <div class="relative w-full md:w-80">
-                        <input type="text" id="log-search"
-                            class="w-full bg-black/50 border border-white/10 rounded-full px-6 py-3 text-xs text-white focus:border-amber-400 outline-none transition-all placeholder:text-slate-500"
-                            placeholder="{{ __('Search pair, exchange...') }}">
-                    </div>
-                </div>
-
-                <div id="logs-container" class="relative">
-                    <div id="table-loading"
-                        class="absolute inset-0 z-20 bg-black/60 backdrop-blur-md flex items-center justify-center opacity-0 pointer-events-none transition-opacity">
-                        <div class="flex flex-col items-center gap-4">
-                            <div class="w-10 h-10 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
-                            <span class="text-[10px] font-black text-white uppercase tracking-widest">{{ __('Filtering Telemetry...') }}</span>
-                        </div>
-                    </div>
-                    
-                    <div id="logs-table-container">
-                        @include(
-                            'templates.' . config('site.template') . '.blades.user.trading.bots.partials.logs_table',
-                            ['logs' => $logs]
-                        )
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
     </div>
-</div>
+
+    <div id="pnl-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="pnl-modal-title"><div class="w-full max-w-md overflow-hidden rounded-t-2xl border border-white/[0.1] bg-[#111318] shadow-2xl sm:rounded-2xl"><div class="flex items-center justify-between border-b border-white/[0.07] p-4 sm:p-5"><div><p class="text-[9px] font-bold uppercase tracking-wider text-amber-400">{{ __('Execution Details') }}</p><h2 id="pnl-modal-title" class="mt-1 text-lg font-black text-white">--</h2></div><button id="pnl-modal-close" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] text-slate-500 hover:text-white" aria-label="{{ __('Close') }}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="p-4 sm:p-5"><div class="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4 text-center"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Realized Profit') }}</p><p id="pnl-profit" class="mt-2 font-mono text-2xl font-black text-emerald-400">--</p><p id="pnl-roi" class="mt-1 font-mono text-[10px] text-emerald-300">--</p></div><dl class="mt-4 divide-y divide-white/[0.06] rounded-xl border border-white/[0.07]">@foreach (['bot' => __('Strategy'), 'exchange' => __('Exchange'), 'direction' => __('Direction / Leverage'), 'amount' => __('Trade Amount'), 'exit' => __('Exit Price'), 'date' => __('Execution Time')] as $id => $label)<div class="flex items-center justify-between gap-4 p-3"><dt class="text-[9px] font-bold uppercase tracking-wider text-slate-600">{{ $label }}</dt><dd id="pnl-{{ $id }}" class="text-right text-[10px] font-bold text-slate-300">--</dd></div>@endforeach</dl></div></div></div>
 @endsection
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const initialTrend = {{ Illuminate\Support\Js::from($chart_trend) }};
+            const distribution = {{ Illuminate\Support\Js::from($chart_distribution) }};
+            const chartBase = { chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'inherit' }, theme: { mode: 'dark' }, dataLabels: { enabled: false }, tooltip: { theme: 'dark' } };
+            let trendChart = null;
+            if (typeof ApexCharts !== 'undefined') {
+                trendChart = new ApexCharts(document.querySelector('#profit-trend-chart'), { ...chartBase, chart: { ...chartBase.chart, type: 'area', height: 220 }, series: [{ name: {{ Illuminate\Support\Js::from(__('Profit')) }}, data: initialTrend.data }], xaxis: { categories: initialTrend.labels, labels: { style: { colors: '#64748b', fontSize: '9px' } }, axisBorder: { show: false }, axisTicks: { show: false } }, yaxis: { labels: { style: { colors: '#64748b', fontSize: '9px' } } }, stroke: { curve: 'smooth', width: 2, colors: ['#f7a600'] }, fill: { type: 'gradient', gradient: { opacityFrom: .25, opacityTo: .01 } }, grid: { borderColor: 'rgba(255,255,255,.05)' }, colors: ['#f7a600'] }); trendChart.render();
+                new ApexCharts(document.querySelector('#pair-distribution-chart'), { ...chartBase, chart: { ...chartBase.chart, type: 'donut', height: 220 }, series: Array.from(distribution.data || []).map(Number), labels: Array.from(distribution.labels || []), colors: ['#f7a600', '#10b981', '#3b82f6', '#8b5cf6', '#f43f5e'], legend: { position: 'bottom', labels: { colors: '#94a3b8' }, fontSize: '9px' }, stroke: { colors: ['#111318'], width: 2 }, noData: { text: {{ Illuminate\Support\Js::from(__('No profit data')) }}, style: { color: '#64748b' } } }).render();
+            }
+
+            document.querySelectorAll('.trend-interval').forEach(button => button.addEventListener('click', async function() { document.querySelectorAll('.trend-interval').forEach(item => item.className = 'trend-interval rounded-md px-2.5 py-1 text-[9px] font-bold text-slate-600'); this.className = 'trend-interval rounded-md bg-white/[0.08] px-2.5 py-1 text-[9px] font-bold text-white'; try { const url = new URL({{ Illuminate\Support\Js::from(route('user.trading-bots.logs')) }}, window.location.origin); url.searchParams.set('interval', this.dataset.interval); url.searchParams.set('type', 'chart'); const response = await fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }); const data = await response.json(); if (trendChart) trendChart.updateOptions({ xaxis: { categories: data.labels } }).then(() => trendChart.updateSeries([{ name: {{ Illuminate\Support\Js::from(__('Profit')) }}, data: data.data }])); } catch (error) { if (typeof toastNotification === 'function') toastNotification({{ Illuminate\Support\Js::from(__('Unable to update the chart.')) }}, 'error'); } }));
+
+            async function loadLogs(url) { const loading = document.getElementById('logs-loading'); loading.classList.remove('hidden'); loading.classList.add('flex'); try { const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } }); if (!response.ok) throw new Error(); document.getElementById('logs-table-container').innerHTML = await response.text(); window.history.replaceState({}, '', url); } catch (error) { if (typeof toastNotification === 'function') toastNotification({{ Illuminate\Support\Js::from(__('Unable to load trade logs.')) }}, 'error'); } finally { loading.classList.add('hidden'); loading.classList.remove('flex'); } }
+            document.getElementById('log-search-form').addEventListener('submit', event => { event.preventDefault(); const url = new URL({{ Illuminate\Support\Js::from(route('user.trading-bots.logs')) }}, window.location.origin); const search = document.getElementById('log-search').value.trim(); if (search) url.searchParams.set('search', search); loadLogs(url); });
+            document.addEventListener('click', event => { const link = event.target.closest('.logs-pagination a'); if (link) { event.preventDefault(); loadLogs(link.href); } const button = event.target.closest('.view-pnl-btn'); if (button) { event.preventDefault(); const modal = document.getElementById('pnl-modal'); document.getElementById('pnl-modal-title').textContent = button.dataset.pair; ['profit','roi','bot','exchange','amount','exit','date'].forEach(key => document.getElementById('pnl-' + key).textContent = button.dataset[key] || '--'); document.getElementById('pnl-direction').textContent = (button.dataset.direction || '--').toUpperCase() + ' · ' + (button.dataset.leverage || '1') + 'x'; modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.classList.add('overflow-hidden'); } });
+            function closePnl() { const modal = document.getElementById('pnl-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); document.body.classList.remove('overflow-hidden'); }
+            document.getElementById('pnl-modal-close').addEventListener('click', closePnl); document.getElementById('pnl-modal').addEventListener('click', event => { if (event.target.id === 'pnl-modal') closePnl(); }); document.addEventListener('keydown', event => { if (event.key === 'Escape') closePnl(); });
+        });
+    </script>
+@endpush

@@ -1,135 +1,23 @@
-<div class="overflow-x-auto">
-    <table class="w-full text-left border-separate border-spacing-y-4">
-        <thead>
-            <tr class="text-[10px] text-text-secondary uppercase tracking-[0.2em] font-black">
-                <th class="px-6 py-4 text-left">{{ __('Trade Details') }}</th>
-                <th class="px-6 py-4 text-left">{{ __('Execution') }}</th>
-                <th class="px-6 py-4 text-left">{{ __('Financials') }}</th>
-                <th class="px-6 py-4 text-right">{{ __('Action') }}</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($logs as $log)
-                <tr class="group bg-secondary/50 hover:bg-secondary border border-white/5 transition-all">
-                    {{-- Trade Details --}}
-                    <td class="px-6 py-5 first:rounded-l-2xl border-y border-l border-white/5">
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="w-10 h-10 rounded-xl bg-accent-primary/10 flex items-center justify-center border border-accent-primary/20 transition-all group-hover:bg-accent-primary/20 group-hover:border-accent-primary/40">
-                                <span class="text-xs font-black text-accent-primary leading-none">
-                                    {{ strtoupper(substr($log->trading_pair, 0, 2)) }}
-                                </span>
-                            </div>
-                            <div>
-                                <div
-                                    class="text-sm font-black text-white group-hover:text-accent-primary transition-colors flex items-center gap-1.5">
-                                    {{ $log->trading_pair }}
-                                    <span
-                                        class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-tighter {{ $log->type == 'forex' ? 'bg-amber-400/10 text-amber-400 border border-amber-400/20' : 'bg-orange-400/10 text-orange-400 border border-orange-400/20' }}">
-                                        {{ $log->type }}
-                                    </span>
-                                </div>
-                                <div
-                                    class="text-[10px] text-text-secondary font-bold uppercase tracking-wider flex items-center gap-2 mt-0.5">
-                                    @if ($log->exchange)
-                                        <div
-                                            class="flex items-center gap-1.5 bg-white/5 px-1.5 py-0.5 rounded-md border border-white/10 transition-colors group-hover:bg-white/10">
-                                            <img src="{{ asset('assets/images/exchanges/' . strtolower($log->exchange) . '.svg') }}"
-                                                class="w-3 h-3 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all"
-                                                onerror="this.style.display='none'" alt="{{ $log->exchange }}">
-                                            <span>{{ $log->exchange }}</span>
-                                        </div>
-                                    @endif
-                                    @if ($log->exchange)
-                                        <span class="w-1 h-1 rounded-full bg-white/10"></span>
-                                    @endif
-                                    {{ date('M d, H:i', $log->exit_time) }}
-                                </div>
-                            </div>
-                        </div>
-                    </td>
-
-                    {{-- Execution Details --}}
-                    <td class="px-6 py-5 border-y border-white/5">
-                        <div class="flex items-center gap-6">
-                            <div>
-                                <div
-                                    class="text-[10px] text-text-secondary uppercase tracking-widest font-black mb-1.5 opacity-50">
-                                    {{ __('Direction') }}</div>
-                                <span
-                                    class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest {{ in_array($log->direction, ['long', 'buy']) ? 'bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 shadow-[0_0_10px_-2px_rgba(52,211,153,0.1)]' : 'bg-rose-400/10 text-rose-400 border border-rose-400/20 shadow-[0_0_10px_-2px_rgba(251,113,133,0.1)]' }}">
-                                    {{ $log->direction }}
-                                </span>
-                            </div>
-                            <div>
-                                <div
-                                    class="text-[10px] text-text-secondary uppercase tracking-widest font-black mb-1.5 opacity-50">
-                                    {{ __('Leverage') }}</div>
-                                <span
-                                    class="text-xs font-black text-white italic tracking-tighter">{{ $log->leverage }}x</span>
-                            </div>
-                        </div>
-                    </td>
-
-                    {{-- Financials --}}
-                    <td class="px-6 py-5 border-y border-white/5">
-                        <div class="flex items-center gap-8">
-                            <div>
-                                <div
-                                    class="text-[10px] text-text-secondary uppercase tracking-widest font-black mb-1.5 opacity-50">
-                                    {{ __('Entry') }}</div>
-                                <div class="text-xs font-black text-white tracking-tight">
-                                    {{ showAmount($log->amount) }}</div>
-                            </div>
-                            <div>
-                                <div
-                                    class="text-[10px] text-text-secondary uppercase tracking-widest font-black mb-1.5 opacity-50">
-                                    {{ __('Profit') }}</div>
-                                <div class="text-sm font-black text-emerald-400 tracking-tight italic">
-                                    +{{ showAmount($log->profit) }}</div>
-                            </div>
-                        </div>
-                    </td>
-
-                    {{-- Action --}}
-                    <td class="px-6 py-5 last:rounded-r-2xl border-y border-r border-white/5 text-right">
-                        <a href="#"
-                            class="view-pnl-btn inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-xs font-black text-white uppercase tracking-widest transition-all hover:bg-accent-primary hover:text-white hover:border-accent-primary hover:shadow-[0_0_20px_-5px_rgba(59,130,246,0.5)] cursor-pointer"
-                            data-pair="{{ $log->trading_pair }}"
-                            data-bot-name="{{ $log->activation->bot->name ?? 'AI Bot' }}"
-                            data-bot-image="{{ asset('assets/images/bots/' . ($log->activation->bot->logo ?? 'default.png')) }}"
-                            data-type="{{ $log->type }}" data-direction="{{ $log->direction }}"
-                            data-leverage="{{ $log->leverage }}" data-pnl="{{ showAmount($log->profit) }}"
-                            data-pnl-raw="{{ (float) $log->profit }}"
-                            data-amount="{{ showAmount($log->amount) }}"
-                            data-amount-raw="{{ (float) $log->amount }}"
-                            data-activation-amount="{{ showAmount($log->activation->amount) }}"
-                            data-activation-amount-raw="{{ (float) $log->activation->amount }}"
-                            data-roi="{{ number_format($log->profit_percentage * $log->leverage, 2) }}%"
-                            data-exit="{{ showAmount($log->exit_price) }}"
-                            data-exchange="{{ $log->exchange ?? config('app.name') }}"
-                            data-exchange-logo="{{ asset('assets/images/exchanges/' . strtolower($log->exchange ?? 'platform') . '.svg') }}"
-                            data-is-custom-exchange="{{ $log->exchange ? 'false' : 'true' }}"
-                            data-date="{{ date('Y-m-d H:i', $log->exit_time) }}">
-                            {{ __('View') }}
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                            </svg>
-                        </a>
-                    </td>
-                </tr>
+<div class="hidden overflow-x-auto md:block">
+    <table class="w-full min-w-[900px] text-left"><thead class="border-b border-white/[0.05] bg-black/10 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600"><tr><th class="px-5 py-3">{{ __('Market') }}</th><th class="px-4 py-3">{{ __('Execution') }}</th><th class="px-4 py-3">{{ __('Capital') }}</th><th class="px-4 py-3">{{ __('Profit') }}</th><th class="px-4 py-3">{{ __('Time') }}</th><th class="px-5 py-3 text-right">{{ __('Action') }}</th></tr></thead>
+        <tbody class="divide-y divide-white/[0.05]">
+            @forelse ($logs as $log)
+                @php $positive = (float) $log->profit >= 0; $activation = $log->activation; $bot = $activation?->bot; @endphp
+                <tr class="transition hover:bg-white/[0.025]"><td class="px-5 py-3.5"><div class="flex items-center gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-400/[0.07] text-[9px] font-black text-amber-400">{{ strtoupper(substr($log->trading_pair, 0, 2)) }}</span><div><p class="text-xs font-bold text-white">{{ $log->trading_pair }}</p><p class="mt-0.5 text-[9px] uppercase text-slate-600">{{ $log->exchange ?: config('app.name') }} · {{ $log->type }}</p></div></div></td><td class="px-4 py-3.5"><span class="rounded-full border px-2 py-1 text-[8px] font-black uppercase {{ in_array(strtolower($log->direction), ['long', 'buy']) ? 'border-emerald-400/15 bg-emerald-400/[0.07] text-emerald-400' : 'border-rose-400/15 bg-rose-400/[0.07] text-rose-400' }}">{{ $log->direction }}</span><span class="ml-2 font-mono text-[10px] text-slate-400">{{ $log->leverage }}x</span></td><td class="px-4 py-3.5 font-mono text-xs font-bold text-white">{{ showAmount($log->amount) }}</td><td class="px-4 py-3.5"><p class="font-mono text-xs font-black {{ $positive ? 'text-emerald-400' : 'text-rose-400' }}">{{ $positive ? '+' : '' }}{{ showAmount($log->profit) }}</p><p class="mt-0.5 font-mono text-[9px] text-slate-600">{{ number_format($log->profit_percentage * $log->leverage, 2) }}%</p></td><td class="px-4 py-3.5 text-[10px] text-slate-500"><span class="block text-slate-300">{{ date('M d, Y', $log->exit_time) }}</span>{{ date('H:i', $log->exit_time) }}</td><td class="px-5 py-3.5 text-right"><button type="button" class="view-pnl-btn rounded-lg border border-white/[0.08] px-3 py-2 text-[9px] font-bold uppercase text-slate-400 transition hover:text-white" data-pair="{{ $log->trading_pair }}" data-bot="{{ $bot?->name ?? __('AI Bot') }}" data-direction="{{ $log->direction }}" data-leverage="{{ $log->leverage }}" data-profit="{{ ($positive ? '+' : '') . showAmount($log->profit) }}" data-roi="{{ number_format($log->profit_percentage * $log->leverage, 2) }}%" data-amount="{{ showAmount($log->amount) }}" data-exit="{{ showAmount($log->exit_price) }}" data-exchange="{{ $log->exchange ?: config('app.name') }}" data-date="{{ date('M d, Y - H:i', $log->exit_time) }}">{{ __('View') }}</button></td></tr>
             @empty
-                <tr>
-                    <td colspan="4" class="px-6 py-12 text-center text-text-secondary italic font-bold">
-                        {{ __('No trading logs found matching your criteria.') }}
-                    </td>
-                </tr>
+                <tr><td colspan="6" class="px-5 py-14 text-center"><div class="text-sm font-semibold text-slate-400">{{ __('No trade logs found') }}</div><p class="mt-1 text-[10px] text-slate-600">{{ request()->filled('search') ? __('Try a different search term.') : __('Bot executions will appear here when recorded.') }}</p></td></tr>
             @endforelse
         </tbody>
     </table>
 </div>
 
-<div class="mt-8 flex justify-center logs-pagination">
-    {{ $logs->links() }}
+<div class="divide-y divide-white/[0.06] md:hidden">
+    @forelse ($logs as $log)
+        @php $positive = (float) $log->profit >= 0; $activation = $log->activation; $bot = $activation?->bot; @endphp
+        <button type="button" class="view-pnl-btn block w-full p-4 text-left transition hover:bg-white/[0.025]" data-pair="{{ $log->trading_pair }}" data-bot="{{ $bot?->name ?? __('AI Bot') }}" data-direction="{{ $log->direction }}" data-leverage="{{ $log->leverage }}" data-profit="{{ ($positive ? '+' : '') . showAmount($log->profit) }}" data-roi="{{ number_format($log->profit_percentage * $log->leverage, 2) }}%" data-amount="{{ showAmount($log->amount) }}" data-exit="{{ showAmount($log->exit_price) }}" data-exchange="{{ $log->exchange ?: config('app.name') }}" data-date="{{ date('M d, Y - H:i', $log->exit_time) }}"><div class="flex items-start justify-between gap-4"><div class="min-w-0"><p class="truncate text-xs font-bold text-white">{{ $log->trading_pair }} <span class="ml-1 text-[8px] uppercase text-slate-600">{{ $log->type }}</span></p><p class="mt-1 truncate text-[9px] text-slate-600">{{ $log->exchange ?: config('app.name') }} · {{ strtoupper($log->direction) }} · {{ $log->leverage }}x</p></div><div class="shrink-0 text-right"><p class="font-mono text-xs font-black {{ $positive ? 'text-emerald-400' : 'text-rose-400' }}">{{ $positive ? '+' : '' }}{{ showAmount($log->profit) }}</p><p class="mt-1 font-mono text-[9px] text-slate-600">{{ number_format($log->profit_percentage * $log->leverage, 2) }}%</p></div></div><div class="mt-3 flex justify-between border-t border-white/[0.05] pt-2 text-[9px] text-slate-600"><span>{{ showAmount($log->amount) }}</span><time>{{ date('M d, Y - H:i', $log->exit_time) }}</time></div></button>
+    @empty
+        <div class="p-12 text-center"><div class="text-sm font-semibold text-slate-400">{{ __('No trade logs found') }}</div><p class="mt-1 text-[10px] text-slate-600">{{ request()->filled('search') ? __('Try a different search term.') : __('Bot executions will appear here when recorded.') }}</p></div>
+    @endforelse
 </div>
+
+@if ($logs->hasPages())<div class="logs-pagination border-t border-white/[0.07] p-4 sm:p-5">{{ $logs->withQueryString()->links('templates.york.blades.partials.pagination') }}</div>@endif

@@ -255,6 +255,11 @@ class TradingBotController extends Controller
      */
     public function dailySummary(Request $request)
     {
+        $request->validate([
+            'start_date' => 'nullable|date_format:Y-m-d',
+            'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:start_date',
+        ]);
+
         $page_title = __('Daily Performance Summary');
         $user = Auth::user();
 
