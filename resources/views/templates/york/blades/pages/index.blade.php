@@ -348,14 +348,15 @@
     </section>
 
     {{-- ==================================================================================== --}}
-    {{-- CONNECTED EXCHANGES & LIQUIDITY VENUES: INFINITE MARQUEE RAIL --}}
+    {{-- SUPPORTED STRATEGY VENUES --}}
     {{-- ==================================================================================== --}}
-    <section class="relative py-12 sm:py-16 border-y border-white/[0.06] bg-gradient-to-b from-[#0b0e11] via-[#12161c] to-[#0b0e11] overflow-hidden isolate">
+    <section aria-labelledby="strategy-venues-title" class="relative py-14 sm:py-20 border-y border-white/[0.06] bg-gradient-to-b from-[#0b0e11] via-[#12161c] to-[#0b0e11] overflow-hidden isolate">
         {{-- Ambient Corner Glows --}}
         <div class="absolute -top-24 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
         <div class="absolute -bottom-24 right-1/4 w-80 h-80 bg-[#f7a600]/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
-        <div class="max-w-7xl mx-auto px-4 lg:px-8 mb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-10">
+            <h2 id="strategy-venues-title" class="sr-only">{{ __('Supported strategy venues') }}</h2>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-xl">
@@ -364,23 +365,23 @@
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
                         </span>
                         <span class="text-[10px] font-mono font-bold text-slate-300 uppercase tracking-[0.2em]">
-                            {{ __('CONNECTED VENUES') }}
+                            {{ __('STRATEGY MARKET COVERAGE') }}
                         </span>
                     </div>
                     <span class="text-xs font-mono font-bold text-slate-500">
-                        {{ count($botTrading['exchanges'] ?? []) }}+ {{ __('Institutional Liquidity Feeds') }}
+                        {{ count($botTrading['exchanges'] ?? []) }} {{ __('venues represented') }}
                     </span>
                 </div>
 
                 <div class="hidden sm:flex items-center gap-2 text-[11px] font-mono text-slate-400">
-                    <span class="text-emerald-400 font-bold">●</span> {{ __('Sub-Millisecond Order Routing & Arbitrage Execution') }}
+                    <span class="text-amber-400 font-bold">●</span> {{ __('Availability varies by strategy') }}
                 </div>
             </div>
         </div>
 
         {{-- Marquee Track with Left/Right Fading Masks --}}
-        <div class="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] york-marquee-wrapper group/marquee">
-            <div class="flex gap-4 sm:gap-6 items-center whitespace-nowrap animate-york-marquee py-2">
+        <div class="relative w-full overflow-x-auto sm:overflow-hidden sm:[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] york-marquee-wrapper group/marquee scrollbar-none" tabindex="0" aria-label="{{ __('Supported strategy venues') }}">
+            <div class="flex gap-3 sm:gap-5 items-center whitespace-nowrap sm:animate-york-marquee py-2 px-4 sm:px-0">
                 @php
                     $exchangesList = !empty($botTrading['exchanges']) ? $botTrading['exchanges'] : [
                         'Binance', 'Bybit', 'OKX', 'Kraken', 'KuCoin', 'Bitget', 'Gate.io', 'Deribit', 'Huobi'
@@ -401,7 +402,7 @@
                         $hasLogo = file_exists($logoPath);
                     @endphp
 
-                    <div class="inline-flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] hover:border-amber-500/40 backdrop-blur-xl shadow-lg hover:shadow-[0_0_25px_rgba(247,166,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 shrink-0 select-none group cursor-pointer">
+                    <div class="{{ $index >= count($exchangesList) ? 'hidden sm:inline-flex' : 'inline-flex' }} items-center gap-3 min-w-[180px] px-4 sm:px-5 py-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.07] hover:border-amber-500/30 backdrop-blur-xl shadow-lg hover:shadow-[0_0_22px_rgba(247,166,0,0.1)] transition-all duration-300 shrink-0 select-none group">
                         <div class="w-8 h-8 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center p-1.5 overflow-hidden group-hover:border-amber-500/30 group-hover:bg-amber-500/10 transition-colors">
                             @if ($hasLogo)
                                 <img src="{{ asset('assets/images/exchanges/' . $logoFile) }}" 
@@ -419,10 +420,9 @@
                                 <span class="text-xs font-bold text-white group-hover:text-amber-300 tracking-wide transition-colors">
                                     {{ $exchange }}
                                 </span>
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/60 group-hover:bg-emerald-400 group-hover:shadow-[0_0_8px_#10b981] transition-all"></span>
                             </div>
                             <span class="text-[9px] font-mono text-slate-500 group-hover:text-slate-400 transition-colors">
-                                {{ __('Spot & Derivatives') }}
+                                {{ __('Strategy venue') }}
                             </span>
                         </div>
                     </div>
@@ -444,6 +444,12 @@
             .animate-york-marquee:hover {
                 animation-play-state: paused !important;
             }
+            @media (max-width: 639px) {
+                .animate-york-marquee { animation: none; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .animate-york-marquee { animation: none; }
+            }
         </style>
     </section>
 
@@ -456,7 +462,7 @@
         <div class="absolute bottom-10 right-0 w-[500px] h-[500px] bg-orange-600/15 rounded-full blur-[140px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 12s;"></div>
         <div class="absolute top-1/2 right-1/3 w-[350px] h-[350px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none -z-10"></div>
 
-        <div class="max-w-7xl mx-auto px-4 lg:px-8 w-full" x-data="{ activeFilter: 'all' }">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full" x-data="{ activeFilter: 'all' }">
             
             {{-- Section Header & Filter Tabs --}}
             <div class="max-w-4xl mx-auto text-center mb-16 sm:mb-20">
@@ -465,14 +471,14 @@
                     {{ __('AUTOMATED TRADING BOTS') }}
                 </div>
                 <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08] mb-6">
-                    {{ __('Smart Automated Trading Bots Running 24/7') }}
+                    {{ __('Automation built around your strategy') }}
                 </h2>
                 <p class="text-base sm:text-lg text-slate-400 font-body leading-relaxed max-w-2xl mx-auto mb-10">
-                    {{ __('No emotional decisions. No manual chart watching. Our automated trading bots analyze market movements in real time to capture profitable trades across crypto pairs.') }}
+                    {{ __('Explore rule-based bot strategies, compare their market focus and choose an approach that fits your goals. Trading involves risk, and strategy results can vary with market conditions.') }}
                 </p>
 
                 {{-- Interactive Filter Pill Bar --}}
-                <div class="inline-flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-2xl bg-[#151a21] border border-white/[0.08] backdrop-blur-xl shadow-2xl">
+                <div class="grid grid-cols-1 sm:inline-flex w-full sm:w-auto items-center justify-center gap-2 p-1.5 rounded-2xl bg-[#151a21] border border-white/[0.08] backdrop-blur-xl shadow-2xl">
                     <button @click="activeFilter = 'all'" 
                             :class="activeFilter === 'all' ? 'bg-[#f7a600] text-[#0b0e11] font-black shadow-[0_0_20px_rgba(247,166,0,0.4)]' : 'text-slate-400 hover:text-white font-bold'"
                             class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all duration-300">
@@ -491,8 +497,12 @@
                 </div>
             </div>
 
-            {{-- Live Mini-Chart Sparklines Deck Widget (Live Market Data with 45s Cache) --}}
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+            {{-- Market snapshot cards; controller data may fall back to illustrative values --}}
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 mb-4">
+                <p class="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.18em] text-slate-500">{{ __('Market snapshot') }}</p>
+                <p class="text-[10px] text-slate-600">{{ __('Reference data · prices may be delayed') }}</p>
+            </div>
+            <div class="grid grid-cols-1 min-[430px]:grid-cols-2 md:grid-cols-4 gap-4 mb-12">
                 @php
                     $displayCards = !empty($marketStats) ? $marketStats : [
                         'BTCUSDT' => ['symbol' => 'BTCUSDT', 'base' => 'BTC', 'name' => 'BTC/USDT', 'price' => 96450.00, 'formatted_price' => '$96,450.00', 'change' => 3.42, 'formatted_change' => '+3.42%', 'is_positive' => true, 'volume' => '$28.4B', 'logo' => asset('assets/images/tokens/btc.png')],
