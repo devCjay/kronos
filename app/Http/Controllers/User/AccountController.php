@@ -100,7 +100,7 @@ class AccountController extends Controller
             ->orderBy('last_activity', 'desc')
             ->get()
             ->filter(function ($session) use ($guardName) {
-                $payload = unserialize(base64_decode($session->payload));
+                $payload = unserialize(base64_decode($session->payload), ['allowed_classes' => false]);
                 return isset($payload[$guardName]);
             })
             ->map(function ($session) use ($geoLocationService) {
@@ -161,7 +161,7 @@ class AccountController extends Controller
             ->get();
 
         foreach ($otherSessions as $session) {
-            $payload = unserialize(base64_decode($session->payload));
+            $payload = unserialize(base64_decode($session->payload), ['allowed_classes' => false]);
             if (isset($payload[$guardName])) {
                 DB::table('sessions')->where('id', $session->id)->delete();
             }

@@ -1,246 +1,49 @@
-@extends('templates.' . config('site.template') . '.blades.layouts.user')
+@extends('templates.york.blades.layouts.user')
 
 @section('content')
-<div class="min-h-screen relative space-y-12 pb-24">
+    @php
+        $provider = $user->provider_name ?: __('Email and Password');
+        $locationLabel = is_array($current_location) ? implode(', ', array_filter($current_location)) : ($current_location ?: __('Unknown location'));
+    @endphp
 
-    {{-- Global Ethereal Ambient Mesh Gradients --}}
-    <div class="fixed top-0 right-0 w-[50rem] h-[50rem] bg-gradient-to-br from-accent-primary/10 via-orange-600/5 to-transparent rounded-full blur-[160px] pointer-events-none -z-0 -translate-y-1/3 translate-x-1/3"></div>
-    <div class="fixed bottom-0 left-0 w-[40rem] h-[40rem] bg-gradient-to-tr from-emerald-500/5 via-amber-500/5 to-transparent rounded-full blur-[140px] pointer-events-none -z-0 translate-y-1/3 -translate-x-1/3"></div>
+    <div class="relative min-h-screen pb-12">
+        <div class="pointer-events-none fixed right-0 top-0 -z-0 h-[38rem] w-[38rem] -translate-y-1/3 translate-x-1/3 rounded-full bg-amber-500/[0.04] blur-[140px]"></div>
+        <div class="relative z-10 mx-auto max-w-7xl space-y-4">
+            <header class="rounded-2xl border border-white/[0.08] bg-[#111318] p-5 sm:p-6"><div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div><div class="mb-2 flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-amber-400"><span class="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(247,166,0,.75)]"></span>{{ __('Account protection') }}</div><h1 class="font-heading text-2xl font-black tracking-tight text-white sm:text-3xl">{{ __('Security Settings') }}</h1><p class="mt-1.5 max-w-2xl text-xs leading-5 text-slate-400">{{ __('Update your password and review devices currently authenticated with your account.') }}</p></div>@include('templates.york.blades.user.account.partials.sidebar')</div></header>
 
-    <div class="relative z-10 max-w-7xl mx-auto space-y-10">
+            <section class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="{{ __('Security overview') }}"><article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Sign-in Method') }}</p><p class="mt-2 truncate text-xs font-black text-white">{{ $provider }}</p><p class="mt-1 text-[9px] text-slate-600">{{ __('primary authentication') }}</p></article><article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Authenticated Devices') }}</p><p class="mt-2 font-mono text-xl font-black text-amber-400">{{ $sessions->count() + 1 }}</p><p class="mt-1 text-[9px] text-slate-600">{{ __('including this device') }}</p></article><article class="rounded-xl border border-white/[0.07] bg-[#111318] p-4"><p class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Current Location') }}</p><p class="mt-2 truncate text-xs font-black text-white" title="{{ $locationLabel }}">{{ $locationLabel }}</p><p class="mt-1 font-mono text-[9px] text-slate-600">{{ request()->ip() }}</p></article></section>
 
-        {{-- ══ HEADER HERO DECK WITH INTEGRATED TAB SWITCHER ═══════════════════ --}}
-        <div class="relative rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/10 shadow-[0_0_80px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
-            <div class="rounded-[calc(2.5rem-0.375rem)] p-8 sm:p-12 overflow-hidden relative"
-                 style="background: linear-gradient(135deg, rgba(8,9,14,0.98) 0%, rgba(3,4,7,0.99) 100%);">
-                
-                <div class="absolute -top-24 -right-24 w-96 h-96 bg-accent-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+                <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318] lg:col-span-3"><div class="border-b border-white/[0.07] p-4 sm:p-5"><h2 class="text-sm font-black text-white">{{ __('Change Password') }}</h2><p class="mt-1 text-[10px] text-slate-500">{{ __('Use at least eight characters and avoid passwords used on other services.') }}</p></div>
+                    <form action="{{ route('user.account.password.update') }}" method="POST" class="ajax-form p-4 sm:p-5" data-action="reload">@csrf
+                        <div><label for="current-password" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Current Password') }}</label><div class="relative mt-2"><input id="current-password" type="password" name="current_password" required autocomplete="current-password" placeholder="••••••••" class="h-11 w-full rounded-xl border border-white/[0.09] bg-[#0b0e11] px-3 pr-11 text-xs text-white outline-none focus:border-amber-400/60"><button type="button" class="password-toggle absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 hover:text-white" aria-label="{{ __('Show password') }}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+                        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"><div><label for="new-password" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('New Password') }}</label><div class="relative mt-2"><input id="new-password" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" class="h-11 w-full rounded-xl border border-white/[0.09] bg-[#0b0e11] px-3 pr-11 text-xs text-white outline-none focus:border-amber-400/60"><button type="button" class="password-toggle absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 hover:text-white" aria-label="{{ __('Show password') }}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div><div><label for="confirm-password" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Confirm New Password') }}</label><div class="relative mt-2"><input id="confirm-password" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="••••••••" class="h-11 w-full rounded-xl border border-white/[0.09] bg-[#0b0e11] px-3 pr-11 text-xs text-white outline-none focus:border-amber-400/60"><button type="button" class="password-toggle absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 hover:text-white" aria-label="{{ __('Show password') }}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div></div>
+                        <div class="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3"><div class="grid grid-cols-2 gap-2 text-[9px] text-slate-500"><span id="rule-length">○ {{ __('At least 8 characters') }}</span><span id="rule-match">○ {{ __('Passwords match') }}</span></div></div>
+                        <div class="mt-5 flex justify-end"><button type="submit" data-loading-text="{{ __('Updating...') }}" class="min-h-11 w-full rounded-xl bg-amber-400 px-6 text-[10px] font-black uppercase tracking-wider text-black hover:bg-amber-300 sm:w-auto">{{ __('Update Password') }}</button></div>
+                    </form>
+                </section>
 
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                    <div class="max-w-2xl space-y-4">
-                        <div class="inline-flex items-center gap-2 rounded-full border border-accent-primary/30 bg-accent-primary/10 px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-accent-primary shadow-[0_0_15px_rgba(226,177,60,0.2)]">
-                            <span class="w-1.5 h-1.5 rounded-full bg-accent-primary animate-pulse"></span>
-                            <span>{{ __('Account Security') }}</span>
-                        </div>
-
-                        <h1 class="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400 tracking-tight leading-none">
-                            {{ __('Security Settings') }}
-                        </h1>
-
-                        <p class="text-slate-400 text-sm sm:text-base font-normal leading-relaxed">
-                            {{ __('Manage your password, active sessions, and account protection.') }}
-                        </p>
+                <section class="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111318] lg:col-span-2"><div class="flex items-start justify-between gap-4 border-b border-white/[0.07] p-4 sm:p-5"><div><h2 class="text-sm font-black text-white">{{ __('Active Sessions') }}</h2><p class="mt-1 text-[10px] text-slate-500">{{ __('Devices with an authenticated session.') }}</p></div>@if ($sessions->isNotEmpty())<button type="button" id="open-session-modal" class="shrink-0 rounded-lg border border-rose-400/20 bg-rose-400/[0.06] px-3 py-2 text-[8px] font-black uppercase text-rose-400">{{ __('Log Out Others') }}</button>@endif</div>
+                    <div class="divide-y divide-white/[0.06]"><article class="p-4 sm:p-5"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><p class="font-mono text-xs font-bold text-white">{{ request()->ip() }}</p><span class="rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-0.5 text-[7px] font-black uppercase text-emerald-400">{{ __('This Device') }}</span></div><p class="mt-1 truncate text-[9px] text-slate-600" title="{{ request()->userAgent() }}">{{ request()->userAgent() }}</p><p class="mt-2 text-[9px] text-slate-500">{{ $locationLabel }}</p></div><span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"></span></div></article>
+                        @forelse ($sessions as $session)<article class="p-4 sm:p-5"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="font-mono text-xs font-bold text-slate-300">{{ $session->ip_address }}</p><p class="mt-1 truncate text-[9px] text-slate-600" title="{{ $session->user_agent }}">{{ $session->user_agent }}</p><p class="mt-2 text-[9px] text-slate-500">{{ is_array($session->location) ? implode(', ', array_filter($session->location)) : ($session->location ?: __('Unknown location')) }}</p></div><time class="shrink-0 text-[8px] text-slate-600" datetime="{{ $session->last_activity->toIso8601String() }}">{{ $session->last_activity->diffForHumans() }}</time></div></article>@empty<div class="p-10 text-center"><p class="text-xs font-semibold text-slate-400">{{ __('No other active sessions') }}</p><p class="mt-1 text-[9px] text-slate-600">{{ __('Only this device is currently authenticated.') }}</p></div>@endforelse
                     </div>
-
-                    {{-- Top Segmented Navigation Bar --}}
-                    <div class="shrink-0">
-                        @include('templates.york.blades.user.account.partials.sidebar')
-                    </div>
-                </div>
+                </section>
             </div>
-        </div>
-
-        {{-- ══ FULL-WIDTH SECURITY CARDS ═════════════════════════════════════ --}}
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            {{-- Left Column: Change Password Vault (7 Cols) --}}
-            <div class="lg:col-span-7">
-                <div class="rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/8 shadow-2xl overflow-hidden h-full">
-                    <div class="rounded-[calc(2.5rem-0.375rem)] p-8 sm:p-10 space-y-8 flex flex-col justify-between h-full" style="background: linear-gradient(145deg, rgba(10,12,18,0.96) 0%, rgba(5,6,10,0.99) 100%);">
-                        
-                        <div class="space-y-6">
-                            <div class="flex items-center gap-4 pb-4 border-b border-white/5">
-                                <div class="w-12 h-12 rounded-2xl bg-accent-primary/10 border border-accent-primary/20 flex items-center justify-center text-accent-primary shrink-0">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-xl font-black text-white tracking-tight">{{ __('Change Password') }}</h3>
-                                    <p class="text-xs text-slate-400 font-medium mt-0.5">{{ __('Choose a strong password to keep your account safe.') }}</p>
-                                </div>
-                            </div>
-
-                            {{-- SSO Provider Badge --}}
-                            <div class="p-4 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
-                                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">{{ __('Sign-in Method:') }}</span>
-                                <span class="text-xs font-black text-white capitalize font-mono">{{ $user->provider_name ?? 'Email & Password' }}</span>
-                            </div>
-
-                            <form id="password-update-form" action="{{ route('user.account.password.update') }}" method="POST" class="space-y-6">
-                                @csrf
-
-                                <div class="space-y-2">
-                                    <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 block">{{ __('Current Password') }}</label>
-                                    <div class="relative">
-                                        <input type="password" name="current_password" required
-                                               class="w-full bg-black/50 border border-white/10 rounded-full pl-6 pr-12 py-3.5 text-xs text-white outline-none focus:border-accent-primary transition-all font-mono"
-                                               placeholder="••••••••">
-                                        <button type="button" class="password-toggle absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors">
-                                            <svg class="w-4 h-4 eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                            <svg class="w-4 h-4 eye-off-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div class="space-y-2">
-                                        <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 block">{{ __('New Password') }}</label>
-                                        <div class="relative">
-                                            <input type="password" name="password" required
-                                                   class="w-full bg-black/50 border border-white/10 rounded-full pl-6 pr-12 py-3.5 text-xs text-white outline-none focus:border-accent-primary transition-all font-mono"
-                                                   placeholder="••••••••">
-                                            <button type="button" class="password-toggle absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors">
-                                                <svg class="w-4 h-4 eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                                <svg class="w-4 h-4 eye-off-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div class="space-y-2">
-                                        <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 block">{{ __('Confirm Password') }}</label>
-                                        <div class="relative">
-                                            <input type="password" name="password_confirmation" required
-                                                   class="w-full bg-black/50 border border-white/10 rounded-full pl-6 pr-12 py-3.5 text-xs text-white outline-none focus:border-accent-primary transition-all font-mono"
-                                                   placeholder="••••••••">
-                                            <button type="button" class="password-toggle absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors">
-                                                <svg class="w-4 h-4 eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                                <svg class="w-4 h-4 eye-off-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="pt-4 border-t border-white/5 flex justify-end">
-                                    <button type="submit" class="px-8 py-3.5 rounded-full bg-accent-primary hover:bg-accent-primary/90 text-black font-black text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(226,177,60,0.3)] active:scale-[0.98] cursor-pointer">
-                                        {{ __('Update Password') }}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-            {{-- Right Column: Active Sessions HUD (5 Cols) --}}
-            <div class="lg:col-span-5">
-                <div class="rounded-[2.5rem] p-1.5 bg-white/[0.03] border border-white/8 shadow-2xl overflow-hidden h-full">
-                    <div class="rounded-[calc(2.5rem-0.375rem)] p-8 sm:p-10 space-y-6 flex flex-col justify-between h-full" style="background: linear-gradient(145deg, rgba(10,12,18,0.96) 0%, rgba(5,6,10,0.99) 100%);">
-                        
-                        <div class="space-y-6">
-                            <div class="flex items-center justify-between pb-4 border-b border-white/5">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-accent-primary/10 border border-accent-primary/20 flex items-center justify-center text-accent-primary shrink-0">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                        </svg>
-                                    </div>
-                                    <h3 class="text-lg font-black text-white tracking-tight">{{ __('Active Sessions') }}</h3>
-                                </div>
-
-                                <button type="button" onclick="document.getElementById('logout-others-modal').classList.remove('hidden')"
-                                        class="px-4 py-2 rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-400 font-black text-[10px] uppercase tracking-wider border border-red-500/20 transition-all cursor-pointer">
-                                    {{ __('Log Out Other Devices') }}
-                                </button>
-                            </div>
-
-                            {{-- Current Active Device Item --}}
-                            <div class="p-5 rounded-2xl bg-accent-primary/5 border border-accent-primary/20 space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-black font-mono text-white">{{ request()->ip() }}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-accent-primary/20 text-accent-primary text-[9px] font-black uppercase tracking-widest border border-accent-primary/30">
-                                        {{ __('This Device') }}
-                                    </span>
-                                </div>
-                                <p class="text-[10px] font-mono text-slate-400 truncate">{{ request()->userAgent() }}</p>
-                            </div>
-
-                            {{-- Other Active Sessions --}}
-                            <div class="space-y-3">
-                                @forelse($sessions as $session)
-                                    <div class="p-4 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                                        <div>
-                                            <span class="block text-xs font-black font-mono text-white">{{ $session->ip_address }}</span>
-                                            <span class="text-[9px] font-mono text-slate-500 truncate max-w-[180px] block">{{ $session->user_agent }}</span>
-                                        </div>
-                                        <span class="text-[9px] font-mono text-slate-400">{{ $session->last_activity->diffForHumans() }}</span>
-                                    </div>
-                                @empty
-                                    <div class="py-6 text-center text-slate-500 text-xs italic font-medium">
-                                        {{ __('No other devices are currently logged in.') }}
-                                    </div>
-                                @endforelse
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-    </div>
-</div>
-
-{{-- Logout Others Modal --}}
-<div id="logout-others-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-    <div class="absolute inset-0 bg-black/80 backdrop-blur-md" onclick="document.getElementById('logout-others-modal').classList.add('hidden')"></div>
-    
-    <div class="relative w-full max-w-md p-1.5 rounded-[2.5rem] bg-white/[0.05] border border-white/10 shadow-2xl z-10">
-        <div class="rounded-[calc(2.5rem-0.375rem)] p-8 space-y-6" style="background: linear-gradient(145deg, rgba(12,14,22,0.98) 0%, rgba(6,7,12,0.99) 100%);">
-            
-            <div class="text-center space-y-2">
-                <div class="w-16 h-16 mx-auto rounded-3xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                </div>
-                <h3 class="text-xl font-black text-white">{{ __('Log Out Other Devices') }}</h3>
-                <p class="text-xs text-slate-400">{{ __('Enter your current password to log out from all other devices.') }}</p>
-            </div>
-
-            <form id="logout-others-form" action="{{ route('user.account.sessions.logout-other') }}" method="POST" class="space-y-4">
-                @csrf
-                <div class="space-y-2">
-                    <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 block">{{ __('Current Password') }}</label>
-                    <input type="password" name="password" required
-                           class="w-full bg-black/60 border border-white/10 rounded-full px-6 py-3.5 text-xs text-white outline-none focus:border-accent-primary transition-all font-mono"
-                           placeholder="••••••••">
-                </div>
-
-                <div class="flex items-center gap-3 pt-2">
-                    <button type="button" onclick="document.getElementById('logout-others-modal').classList.add('hidden')"
-                            class="flex-1 py-3 rounded-full bg-white/5 hover:bg-white/10 text-white font-bold text-xs uppercase tracking-wider border border-white/10 transition-all cursor-pointer">
-                        {{ __('Cancel') }}
-                    </button>
-                    <button type="submit"
-                            class="flex-1 py-3 rounded-full bg-red-500 hover:bg-red-600 text-white font-black text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(239,68,68,0.3)] cursor-pointer">
-                        {{ __('Log Out Other Devices') }}
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
-</div>
+
+    <div id="session-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="session-modal-title"><div class="w-full max-w-md overflow-hidden rounded-t-2xl border border-white/[0.1] bg-[#111318] shadow-2xl sm:rounded-2xl"><div class="flex items-center justify-between border-b border-white/[0.07] p-4 sm:p-5"><div><p class="text-[9px] font-bold uppercase tracking-wider text-rose-400">{{ __('Security Action') }}</p><h2 id="session-modal-title" class="mt-1 text-lg font-black text-white">{{ __('Log Out Other Devices') }}</h2></div><button id="close-session-modal" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] text-slate-500 hover:text-white" aria-label="{{ __('Close') }}"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button></div><form action="{{ route('user.account.sessions.logout-other') }}" method="POST" class="ajax-form p-4 sm:p-5" data-action="reload">@csrf<p class="text-[10px] leading-5 text-slate-400">{{ __('This immediately invalidates every other authenticated session. Enter your current password to continue.') }}</p><div class="mt-4"><label for="session-password" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Current Password') }}</label><input id="session-password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" class="mt-2 h-11 w-full rounded-xl border border-white/[0.09] bg-[#0b0e11] px-3 text-xs text-white outline-none focus:border-rose-400/60"></div><div class="mt-5 flex gap-2"><button id="cancel-session-modal" type="button" class="min-h-11 flex-1 rounded-xl border border-white/[0.09] text-[9px] font-bold uppercase text-slate-400">{{ __('Cancel') }}</button><button type="submit" data-loading-text="{{ __('Logging out...') }}" class="min-h-11 flex-1 rounded-xl bg-rose-500 text-[9px] font-black uppercase text-white hover:bg-rose-400">{{ __('Log Out Others') }}</button></div></form></div></div>
 @endsection
 
 @push('scripts')
-<script>
-$(document).ready(function() {
-    $('.password-toggle').on('click', function() {
-        const input = $(this).siblings('input');
-        const eye = $(this).find('.eye-icon');
-        const eyeOff = $(this).find('.eye-off-icon');
-
-        if (input.attr('type') === 'password') {
-            input.attr('type', 'text');
-            eye.addClass('hidden');
-            eyeOff.removeClass('hidden');
-        } else {
-            input.attr('type', 'password');
-            eye.removeClass('hidden');
-            eyeOff.addClass('hidden');
-        }
-    });
-});
-</script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.password-toggle').forEach(button => button.addEventListener('click', function() { const input = this.parentElement.querySelector('input'); const showing = input.type === 'text'; input.type = showing ? 'password' : 'text'; this.setAttribute('aria-label', showing ? {{ Illuminate\Support\Js::from(__('Show password')) }} : {{ Illuminate\Support\Js::from(__('Hide password')) }}); }));
+            const password = document.getElementById('new-password'); const confirmation = document.getElementById('confirm-password');
+            function updateRules() { const longEnough = password.value.length >= 8; const matches = password.value.length > 0 && password.value === confirmation.value; const lengthRule = document.getElementById('rule-length'); const matchRule = document.getElementById('rule-match'); lengthRule.textContent = (longEnough ? '✓ ' : '○ ') + {{ Illuminate\Support\Js::from(__('At least 8 characters')) }}; matchRule.textContent = (matches ? '✓ ' : '○ ') + {{ Illuminate\Support\Js::from(__('Passwords match')) }}; lengthRule.className = longEnough ? 'text-emerald-400' : 'text-slate-500'; matchRule.className = matches ? 'text-emerald-400' : 'text-slate-500'; }
+            password.addEventListener('input', updateRules); confirmation.addEventListener('input', updateRules);
+            const modal = document.getElementById('session-modal'); function openModal() { modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.classList.add('overflow-hidden'); setTimeout(() => document.getElementById('session-password').focus(), 50); } function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); document.body.classList.remove('overflow-hidden'); }
+            document.getElementById('open-session-modal')?.addEventListener('click', openModal); document.getElementById('close-session-modal').addEventListener('click', closeModal); document.getElementById('cancel-session-modal').addEventListener('click', closeModal); modal.addEventListener('click', event => { if (event.target === modal) closeModal(); }); document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+        });
+    </script>
 @endpush
