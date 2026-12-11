@@ -21,7 +21,7 @@
 
     $socialTitle = $page_title ?? __(getSetting('social_title', ':site_name | Automated AI Trading Bot Platform'), ['site_name' => $siteName]);
     $socialDescription = $page_description ?? __(getSetting('social_description',
-        'Deploy automated AI trading bots on :site_name. Institutional-grade execution built for modern digital asset traders.'
+        'Explore automated trading bot tools on :site_name, review configured strategies, and manage your account from one platform.'
     ), ['site_name' => $siteName]);
 @endphp
 <!DOCTYPE html>
@@ -527,6 +527,33 @@
         }
         .f-legal-link:hover { color: rgba(148,163,184,0.88); }
 
+        :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+            outline: 2px solid rgba(247, 166, 0, 0.9);
+            outline-offset: 3px;
+        }
+        :where(button, input, select, textarea):disabled,
+        [aria-disabled="true"] {
+            cursor: not-allowed;
+            opacity: 0.62;
+        }
+        .skip-to-content {
+            position: fixed;
+            top: 0.75rem;
+            left: 0.75rem;
+            z-index: 200;
+            transform: translateY(-180%);
+            border-radius: 0.75rem;
+            background: #f7a600;
+            color: #0b0e11;
+            padding: 0.7rem 1rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 0.18s ease;
+        }
+        .skip-to-content:focus { transform: translateY(0); }
+
         /* Utility */
         .glass-panel {
             background: rgba(9,12,20,0.88);
@@ -552,6 +579,7 @@
     @stack('css')
 </head>
 <body class="bg-[#0b0e11] text-slate-100 antialiased" style="selection-color:#fff; selection-background:rgba(247,166,0,0.2);">
+    <a href="#main-content" class="skip-to-content">{{ __('Skip to main content') }}</a>
     {{-- Animated Preloader --}}
     @include('templates.york.blades.partials.dashoard-preloader')
 
@@ -638,6 +666,11 @@
     ════════════════════════════════════════════════════════════════════ --}}
     <div id="mobile-sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="{{ __('Mobile navigation') }}">
         <div class="mobile-sheet-card">
+            <div class="mb-2 flex justify-end">
+                <button type="button" id="close-mobile-sheet" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300 hover:border-amber-400/30 hover:text-white" aria-label="{{ __('Close menu') }}">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
             <div class="sheet-nav-group">
                 <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif class="sheet-nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
                     <span>{{ __('Home') }}</span>
@@ -711,8 +744,8 @@
                 <svg style="width:18px; height:18px; stroke:rgba(247,166,0,0.9); fill:none; flex-shrink:0;" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
-                <input type="text" id="cmd-input" class="cmd-search-input" placeholder="{{ __('Search pages or explore features...') }}" autofocus autocomplete="off">
-                <span class="cmd-key-badge" style="cursor:pointer;" id="close-cmd-btn">ESC</span>
+                <input type="text" id="cmd-input" class="cmd-search-input" aria-label="{{ __('Search pages or features') }}" placeholder="{{ __('Search pages or explore features...') }}" autofocus autocomplete="off">
+                <button type="button" class="cmd-key-badge" style="cursor:pointer;" id="close-cmd-btn" aria-label="{{ __('Close search') }}">ESC</button>
             </div>
 
             <div class="cmd-results-list" id="cmd-list">
@@ -737,7 +770,7 @@
                 </a>
                 <a href="{{ route('contact') }}" class="cmd-item-link">
                     <span>{{ __('Contact Us') }}</span>
-                    <span class="cmd-item-desc">{{ __('24/7 Customer Support') }}</span>
+                    <span class="cmd-item-desc">{{ __('Contact and support information') }}</span>
                 </a>
 
                 <div class="cmd-group-label">{{ __('Account') }}</div>
@@ -756,6 +789,9 @@
                         <span class="cmd-item-desc">{{ __('Create Free Account') }}</span>
                     </a>
                 @endauth
+                <p id="cmd-empty-state" class="hidden px-4 py-8 text-center text-sm text-slate-400" role="status">
+                    {{ __('No matching pages found.') }}
+                </p>
             </div>
 
             <div class="cmd-footer-hints">
@@ -768,7 +804,7 @@
     {{-- ════════════════════════════════════════════════════════════════════
          MAIN CONTENT
     ════════════════════════════════════════════════════════════════════ --}}
-    <main class="min-h-[100dvh]">
+    <main id="main-content" class="min-h-[100dvh]" tabindex="-1">
         @yield('content')
     </main>
 
@@ -878,6 +914,13 @@
     (function () {
         'use strict';
 
+        var pageLocks = window.__frontPageLocks || new Set();
+        window.__frontPageLocks = pageLocks;
+        window.frontPageLock = function (key, locked) {
+            locked ? pageLocks.add(key) : pageLocks.delete(key);
+            document.body.style.overflow = pageLocks.size ? 'hidden' : '';
+        };
+
         var topBar   = document.getElementById('cmd-top-bar');
         var backdrop = document.getElementById('cmd-modal-backdrop');
         var openBtn  = document.getElementById('open-cmd-btn');
@@ -886,6 +929,29 @@
         var links    = document.querySelectorAll('.cmd-item-link');
         var hamBtn   = document.getElementById('front-ham-btn');
         var sheetBackdrop = document.getElementById('mobile-sheet-backdrop');
+        var closeSheetBtn = document.getElementById('close-mobile-sheet');
+        var emptyState = document.getElementById('cmd-empty-state');
+        var lastCmdFocus = null;
+
+        function focusableElements(container) {
+            return Array.from(container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+                .filter(function (element) { return element.offsetParent !== null; });
+        }
+
+        function keepFocusInside(event, container) {
+            if (event.key !== 'Tab') return;
+            var items = focusableElements(container);
+            if (!items.length) return;
+            var first = items[0];
+            var last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
 
         // Scroll listener for top bar
         window.addEventListener('scroll', function () {
@@ -898,8 +964,9 @@
             sheetBackdrop.classList.toggle('open', !isOpen);
             hamBtn.classList.toggle('open', !isOpen);
             hamBtn.setAttribute('aria-expanded', String(!isOpen));
+            hamBtn.setAttribute('aria-label', !isOpen ? @json(__('Close Menu')) : @json(__('Open Menu')));
             sheetBackdrop.setAttribute('aria-hidden', String(isOpen));
-            document.body.style.overflow = !isOpen ? 'hidden' : '';
+            window.frontPageLock('mobile-navigation', !isOpen);
             if (!isOpen) {
                 var firstSheetLink = sheetBackdrop.querySelector('a');
                 if (firstSheetLink) setTimeout(function () { firstSheetLink.focus(); }, 50);
@@ -910,6 +977,7 @@
 
         if (hamBtn && sheetBackdrop) {
             hamBtn.addEventListener('click', toggleSheet);
+            if (closeSheetBtn) closeSheetBtn.addEventListener('click', toggleSheet);
             sheetBackdrop.addEventListener('click', function(e) {
                 if (e.target === sheetBackdrop) toggleSheet();
             });
@@ -920,18 +988,20 @@
 
         // Desktop Command Modal functions
         function openCmd() {
+            lastCmdFocus = document.activeElement;
             backdrop.classList.add('open');
             backdrop.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
+            window.frontPageLock('command-palette', true);
             setTimeout(function() { input.focus(); }, 50);
         }
         function closeCmd() {
             backdrop.classList.remove('open');
             backdrop.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
+            window.frontPageLock('command-palette', false);
             input.value = '';
             filterResults('');
-            if (openBtn) openBtn.focus();
+            if (lastCmdFocus && typeof lastCmdFocus.focus === 'function') lastCmdFocus.focus();
+            else if (openBtn) openBtn.focus();
         }
 
         if (openBtn) openBtn.addEventListener('click', openCmd);
@@ -952,19 +1022,35 @@
                 if (backdrop.classList.contains('open')) closeCmd();
                 if (sheetBackdrop.classList.contains('open')) toggleSheet();
             }
+            if (backdrop.classList.contains('open')) keepFocusInside(e, backdrop);
+            if (sheetBackdrop.classList.contains('open')) keepFocusInside(e, sheetBackdrop);
+
+            if (backdrop.classList.contains('open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                var visibleLinks = Array.from(links).filter(function(link) { return link.style.display !== 'none'; });
+                if (!visibleLinks.length) return;
+                e.preventDefault();
+                var currentIndex = visibleLinks.indexOf(document.activeElement);
+                var nextIndex = e.key === 'ArrowDown'
+                    ? (currentIndex + 1) % visibleLinks.length
+                    : (currentIndex <= 0 ? visibleLinks.length - 1 : currentIndex - 1);
+                visibleLinks[nextIndex].focus();
+            }
         });
 
         // Real-time filtering inside command palette
         function filterResults(query) {
             var q = query.toLowerCase().trim();
+            var visibleCount = 0;
             links.forEach(function(link) {
                 var text = link.textContent.toLowerCase();
                 if (!q || text.indexOf(q) !== -1) {
                     link.style.display = 'flex';
+                    visibleCount++;
                 } else {
                     link.style.display = 'none';
                 }
             });
+            if (emptyState) emptyState.classList.toggle('hidden', visibleCount !== 0);
         }
 
         if (input) {
@@ -977,6 +1063,17 @@
     </script>
 
     <script>
+        function closeLanguageMenu(returnFocus = false) {
+            const menu = document.getElementById('lang-menu');
+            const btn = document.getElementById('lang-btn');
+            if (!menu) return;
+            menu.classList.add('invisible', 'opacity-0');
+            if (btn) {
+                btn.setAttribute('aria-expanded', 'false');
+                if (returnFocus) btn.focus();
+            }
+        }
+
         function toggleLanguageMenu(event) {
             if (event) event.stopPropagation();
             const menu = document.getElementById('lang-menu');
@@ -986,8 +1083,7 @@
                 menu.classList.remove('invisible', 'opacity-0');
                 if (btn) btn.setAttribute('aria-expanded', 'true');
             } else {
-                menu.classList.add('invisible', 'opacity-0');
-                if (btn) btn.setAttribute('aria-expanded', 'false');
+                closeLanguageMenu(false);
             }
         }
 
@@ -995,8 +1091,21 @@
             const menu = document.getElementById('lang-menu');
             const btn = document.getElementById('lang-btn');
             if (menu && !menu.classList.contains('invisible') && btn && !btn.contains(event.target) && !menu.contains(event.target)) {
-                menu.classList.add('invisible', 'opacity-0');
-                btn.setAttribute('aria-expanded', 'false');
+                closeLanguageMenu(false);
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            const menu = document.getElementById('lang-menu');
+            const btn = document.getElementById('lang-btn');
+            if (!menu || menu.classList.contains('invisible')) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeLanguageMenu(true);
+            } else if (event.key === 'ArrowDown' && document.activeElement === btn) {
+                event.preventDefault();
+                const firstLanguage = menu.querySelector('a[href]');
+                if (firstLanguage) firstLanguage.focus();
             }
         });
     </script>

@@ -12,6 +12,7 @@
 <div class="bot-card group relative rounded-3xl p-[1px] bg-gradient-to-b from-white/[0.12] via-white/[0.04] to-transparent hover:from-amber-500/40 hover:via-amber-500/10 hover:to-transparent transition-all duration-500 transform hover:-translate-y-1.5 hover:shadow-[0_20px_50px_rgba(247,166,0,0.08)] flex flex-col h-full"
     data-type="{{ strtolower($bot->type) }}" 
     data-roi="{{ $avgRoi }}"
+    data-min="{{ (float) $bot->min_amount }}"
     data-markets='{{ json_encode($pairs) }}' 
     data-name="{{ strtolower($bot->name) }}"
     data-id="{{ $bot->id }}">
@@ -38,7 +39,7 @@
 
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-mono font-bold">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    {{ __('ACTIVE') }}
+                    {{ __('PUBLISHED') }}
                 </div>
             </div>
 
@@ -59,7 +60,7 @@
                         {{ $bot->name }}
                     </h3>
                     <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                        {{ $bot->description ?? __('Automated trading bot designed to capture daily profits across crypto and forex markets 24/7.') }}
+                        {{ $bot->description ?? __('Automated strategy with published market, duration, and configured return-range parameters.') }}
                     </p>
                 </div>
             </div>
@@ -67,10 +68,10 @@
             {{-- Visual Mini Yield Trajectory Curve --}}
             <div class="mb-5 p-3 rounded-2xl bg-black/40 border border-white/[0.04] relative overflow-hidden">
                 <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1.5">
-                    <span>{{ __('Estimated Growth') }}</span>
-                    <span class="text-emerald-400 font-bold flex items-center gap-1">
+                    <span>{{ __('Illustrative Projection') }}</span>
+                    <span class="text-amber-400 font-bold flex items-center gap-1">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                        +{{ number_format($avgRoi * 7, 1) }}% {{ __('7-Day Est.') }}
+                        {{ number_format($avgRoi * 7, 1) }}% {{ __('7-day calculation') }}
                     </span>
                 </div>
                 <div class="h-9 w-full">
@@ -90,7 +91,7 @@
             {{-- Core Metrics Grid (HUD Matrix) --}}
             <div class="grid grid-cols-2 gap-2.5 mb-5 font-mono text-xs relative z-10">
                 <div class="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] group-hover:border-amber-500/20 transition-colors">
-                    <span class="text-[9px] uppercase tracking-wider text-slate-500 block mb-1">{{ __('Daily Profit') }}</span>
+                    <span class="text-[9px] uppercase tracking-wider text-slate-500 block mb-1">{{ __('Configured Daily Range') }}</span>
                     <span class="text-sm font-black text-amber-300">
                         {{ $minRoi }}% - {{ $maxRoi }}%
                     </span>
@@ -113,7 +114,7 @@
                 <div class="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06]">
                     <span class="text-[9px] uppercase tracking-wider text-slate-500 block mb-1">{{ __('Capital Return') }}</span>
                     <span class="text-xs font-bold {{ $bot->is_capital_returned ? 'text-emerald-400' : 'text-slate-400' }}">
-                        {{ $bot->is_capital_returned ? __('100% Capital Returned') : __('Included in Daily Payouts') }}
+                        {{ $bot->is_capital_returned ? __('Listed as returned at completion') : __('Included in configured range') }}
                     </span>
                 </div>
             </div>
@@ -140,7 +141,7 @@
 
                 @if ($bot->type === 'crypto' && !empty($exchanges))
                     <div>
-                        <div class="text-[9px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">{{ __('Supported Exchanges') }}</div>
+                        <div class="text-[9px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">{{ __('Configured Venues') }}</div>
                         <div class="flex items-center gap-1.5 flex-wrap">
                             @foreach (array_slice($exchanges, 0, 4) as $exch)
                                 <span class="px-2 py-0.5 rounded-md bg-amber-500/5 border border-amber-500/15 text-[9px] font-mono text-amber-400">
@@ -160,9 +161,9 @@
 
         {{-- Action CTA Bar --}}
         <div class="pt-4 border-t border-white/[0.06] relative z-10">
-            <a href="{{ route('user.trading-bots.index') }}" 
-               class="group/btn relative flex items-center justify-between w-full px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-mono font-bold text-xs uppercase tracking-widest shadow-[0_0_20px_rgba(247,166,0,0.2)] hover:shadow-[0_0_30px_rgba(247,166,0,0.4)] transition-all duration-300 active:scale-[0.98]">
-                <span>{{ __('Start Bot') }}</span>
+            <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.login') }}"
+               class="group/btn relative flex items-center justify-between w-full px-5 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono font-bold text-xs uppercase tracking-widest shadow-[0_0_20px_rgba(247,166,0,0.2)] hover:shadow-[0_0_30px_rgba(247,166,0,0.35)] transition-all duration-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-300/60">
+                <span>{{ __('Review Strategy') }}</span>
                 <span class="w-7 h-7 rounded-full bg-black/20 flex items-center justify-center transform group-hover/btn:translate-x-1 transition-transform">
                     <svg class="w-3.5 h-3.5 text-black stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>

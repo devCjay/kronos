@@ -4,11 +4,12 @@
 @section('page_title', $page_title)
 
 @section('content')
-    <div class="relative bg-[#0b0e11] py-16 sm:py-24 overflow-hidden isolate">
+    @include('templates.york.blades.pages.partials.legal_styles')
+    <div class="legal-page relative bg-[#0b0e11] pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden isolate">
         
         {{-- Ambient Glow --}}
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(239,68,68,0.08),transparent_70%)] pointer-events-none -z-10"></div>
-        <div class="fixed inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:32px_32px] opacity-[0.03] pointer-events-none -z-20"></div>
+        <div class="legal-decoration absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(239,68,68,0.08),transparent_70%)] pointer-events-none -z-10"></div>
+        <div class="legal-decoration fixed inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:32px_32px] opacity-[0.03] pointer-events-none -z-20"></div>
 
         <div class="max-w-7xl mx-auto px-4 lg:px-8 relative z-10">
             
@@ -28,6 +29,14 @@
                     {{ __('Trading cryptocurrencies involves risk. Please make sure you understand the risks involved before using automated trading bots on :site_name.', ['site_name' => getSetting('name')]) }}
                 </p>
             </div>
+
+            <nav class="legal-toc max-w-4xl mx-auto mb-8 rounded-2xl border border-white/[0.08] bg-[#151a21]/80 p-4 sm:p-5" aria-label="{{ __('Risk disclosure contents') }}">
+                <div class="flex flex-wrap gap-2 text-xs font-mono">
+                    <a href="#risk-general" class="rounded-lg border border-white/[0.08] px-3 py-2 text-slate-300 hover:border-red-400/40 hover:text-red-300">{{ __('General Trading Risk') }}</a>
+                    <a href="#risk-liquidity" class="rounded-lg border border-white/[0.08] px-3 py-2 text-slate-300 hover:border-red-400/40 hover:text-red-300">{{ __('Liquidity & Volatility') }}</a>
+                    <a href="#risk-advice" class="rounded-lg border border-white/[0.08] px-3 py-2 text-slate-300 hover:border-red-400/40 hover:text-red-300">{{ __('Not Financial Advice') }}</a>
+                </div>
+            </nav>
 
             {{-- 3 Category Cards --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
@@ -71,10 +80,10 @@
             </div>
 
             {{-- Policy Prose Container --}}
-            <div class="max-w-4xl mx-auto rounded-3xl bg-[#151a21]/95 border border-white/[0.1] backdrop-blur-2xl p-8 sm:p-14 shadow-2xl mb-20 space-y-12">
+            <article class="legal-document max-w-4xl mx-auto rounded-3xl bg-[#151a21]/95 border border-white/[0.1] backdrop-blur-2xl p-6 sm:p-14 shadow-2xl mb-20 space-y-12">
                 
                 <div class="space-y-4">
-                    <h2 class="text-2xl font-black text-white font-mono uppercase tracking-wide flex items-center gap-3">
+                    <h2 id="risk-general" class="legal-anchor text-xl sm:text-2xl font-black text-white font-mono uppercase tracking-wide flex items-start gap-3">
                         <span class="w-2 h-6 bg-red-500 rounded-full"></span>
                         {{ __('1. General Trading Risk') }}
                     </h2>
@@ -84,7 +93,7 @@
                 </div>
 
                 <div class="space-y-4">
-                    <h2 class="text-2xl font-black text-white font-mono uppercase tracking-wide flex items-center gap-3">
+                    <h2 id="risk-liquidity" class="legal-anchor text-xl sm:text-2xl font-black text-white font-mono uppercase tracking-wide flex items-start gap-3">
                         <span class="w-2 h-6 bg-red-500 rounded-full"></span>
                         {{ __('2. Market Liquidity & Volatility') }}
                     </h2>
@@ -94,7 +103,7 @@
                 </div>
 
                 <div class="space-y-4">
-                    <h2 class="text-2xl font-black text-white font-mono uppercase tracking-wide flex items-center gap-3">
+                    <h2 id="risk-advice" class="legal-anchor text-xl sm:text-2xl font-black text-white font-mono uppercase tracking-wide flex items-start gap-3">
                         <span class="w-2 h-6 bg-red-500 rounded-full"></span>
                         {{ __('3. Not Financial Advice') }}
                     </h2>
@@ -108,10 +117,10 @@
                     <span class="text-red-400 font-bold">{{ __('TRADE RESPONSIBLY') }}</span>
                 </div>
 
-            </div>
+            </article>
 
             {{-- Final Call to Action --}}
-            <div class="relative rounded-3xl bg-[#151a21]/95 border border-amber-500/30 p-10 sm:p-16 text-center overflow-hidden shadow-2xl">
+            <div class="legal-cta relative rounded-3xl bg-[#151a21]/95 border border-amber-500/30 p-8 sm:p-16 text-center overflow-hidden shadow-2xl">
                 <div class="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 blur-3xl rounded-full pointer-events-none"></div>
 
                 <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-6">

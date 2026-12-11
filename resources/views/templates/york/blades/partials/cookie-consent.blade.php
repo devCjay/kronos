@@ -26,7 +26,7 @@
             </p>
 
             <div class="flex flex-col gap-2 sm:flex-row">
-                <button id="accept-cookies"
+                <button id="accept-cookies" type="button"
                     class="min-h-11 flex-1 cursor-pointer rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-black uppercase text-black shadow-lg shadow-amber-400/15 transition-all hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:translate-y-0">
                     {{ __('Accept All') }}
                 </button>
@@ -44,8 +44,15 @@
         const banner = document.getElementById('cookie-consent-banner');
         const acceptBtn = document.getElementById('accept-cookies');
 
+        let consentGiven = false;
+        try {
+            consentGiven = localStorage.getItem('cookie-consent-given') === 'true';
+        } catch (error) {
+            consentGiven = false;
+        }
+
         // Check if consent has already been given
-        if (!localStorage.getItem('cookie-consent-given')) {
+        if (!consentGiven) {
             // Show banner with delay for cinematic feel
             setTimeout(() => {
                 banner.classList.remove('hidden');
@@ -60,7 +67,11 @@
             banner.classList.add('translate-y-24', 'opacity-0');
 
             // Save preference
-            localStorage.setItem('cookie-consent-given', 'true');
+            try {
+                localStorage.setItem('cookie-consent-given', 'true');
+            } catch (error) {
+                // The banner still dismisses when browser storage is unavailable.
+            }
 
             // Remove from DOM after transition
             setTimeout(() => {

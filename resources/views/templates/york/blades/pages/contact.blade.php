@@ -4,7 +4,7 @@
 @section('page_title', $page_title)
 
 @section('content')
-    <div class="relative bg-[#0b0e11] py-16 sm:py-24 overflow-hidden isolate">
+    <div class="relative bg-[#0b0e11] pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden isolate">
         
         {{-- Ambient Background Glows --}}
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(247,166,0,0.08),transparent_70%)] pointer-events-none -z-10"></div>
@@ -15,17 +15,17 @@
             {{-- Header Hero --}}
             <div class="max-w-4xl mx-auto text-center mb-16 sm:mb-20">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest mb-6 shadow-[0_0_20px_rgba(247,166,0,0.15)]">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    {{ __('24/7 CUSTOMER SUPPORT') }}
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    {{ __('CONTACT SUPPORT') }}
                 </div>
                 <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08] mb-6">
                     {{ __('Get in Touch with') }} <br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#f7a600] via-white to-emerald-400">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400">
                         {{ __('Our Support Team.') }}
                     </span>
                 </h1>
                 <p class="text-base sm:text-xl text-slate-400 font-body leading-relaxed max-w-2xl mx-auto">
-                    {{ $page_description }}
+                    {{ __('Send the support team a detailed message using the form below. Replies are sent to the email address you provide.') }}
                 </p>
             </div>
 
@@ -37,36 +37,39 @@
                     <div class="lg:col-span-7 p-8 sm:p-12 lg:p-14">
                         <div class="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-8">
                             <span class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                                 {{ __('SEND US A MESSAGE') }}
                             </span>
-                            <span class="text-[10px] font-mono text-emerald-400 font-bold">24/7 ACTIVE</span>
+                            <span class="text-[10px] font-mono text-slate-500 font-bold">{{ __('SUPPORT REQUEST') }}</span>
                         </div>
 
                         <form action="{{ route('contact.send') }}" method="POST" class="ajax-form space-y-6" data-action="reset">
                             @csrf
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                 <div class="space-y-2">
-                                    <label class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-300">{{ __('Full Name') }}</label>
-                                    <input type="text" name="name" placeholder="John Doe" required
+                                    <label for="contactName" class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-300">{{ __('Full Name') }}</label>
+                                    <input id="contactName" type="text" name="name" autocomplete="name" maxlength="100" placeholder="{{ __('Your name') }}" required
                                         class="w-full bg-black/60 border border-white/10 focus:border-[#f7a600] rounded-xl px-4 py-3.5 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-[#f7a600] transition-all">
                                 </div>
                                 <div class="space-y-2">
-                                    <label class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-300">{{ __('Email Address') }}</label>
-                                    <input type="email" name="email" placeholder="john@example.com" required
+                                    <label for="contactEmail" class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-300">{{ __('Email Address') }}</label>
+                                    <input id="contactEmail" type="email" name="email" autocomplete="email" maxlength="255" placeholder="name@example.com" required
                                         class="w-full bg-black/60 border border-white/10 focus:border-[#f7a600] rounded-xl px-4 py-3.5 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-[#f7a600] transition-all">
                                 </div>
                             </div>
 
                             <div class="space-y-2">
-                                <label class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-300">{{ __('Subject') }}</label>
-                                <input type="text" name="subject" placeholder="{{ __('How can we help you?') }}" required
+                                <label for="contactSubject" class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-300">{{ __('Subject') }}</label>
+                                <input id="contactSubject" type="text" name="subject" maxlength="200" placeholder="{{ __('How can we help you?') }}" required
                                     class="w-full bg-black/60 border border-white/10 focus:border-[#f7a600] rounded-xl px-4 py-3.5 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-[#f7a600] transition-all">
                             </div>
 
                             <div class="space-y-2">
-                                <label class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-300">{{ __('Message') }}</label>
-                                <textarea name="message" rows="5" placeholder="{{ __('Describe your question or issue in detail...') }}" required
+                                <div class="flex items-center justify-between gap-4">
+                                    <label for="contactMessage" class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-300">{{ __('Message') }}</label>
+                                    <span class="text-[10px] font-mono text-slate-600">{{ __('Maximum 3,000 characters') }}</span>
+                                </div>
+                                <textarea id="contactMessage" name="message" rows="6" maxlength="3000" placeholder="{{ __('Describe your question or issue in detail...') }}" required
                                     class="w-full bg-black/60 border border-white/10 focus:border-[#f7a600] rounded-xl px-4 py-3.5 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-[#f7a600] transition-all resize-none"></textarea>
                             </div>
 
@@ -92,13 +95,13 @@
                         <div class="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 blur-3xl rounded-full pointer-events-none"></div>
 
                         <div>
-                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-6">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span class="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-widest">{{ __('Online 24/7') }}</span>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 mb-6">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                <span class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">{{ __('SUPPORT DETAILS') }}</span>
                             </div>
 
                             <h3 class="text-2xl font-black text-white mb-6 leading-tight">
-                                {{ __('We Are Here to Help') }}
+                                {{ __('Contact Information') }}
                             </h3>
 
                             <div class="space-y-6">
@@ -108,6 +111,7 @@
                                     if (!is_array($offices)) {
                                         $offices = [];
                                     }
+                                    $supportEmail = getSetting('email');
                                 @endphp
 
                                 @foreach ($offices as $office)
@@ -123,13 +127,20 @@
                                             @if (!empty($office['email']))
                                                 <a href="mailto:{{ $office['email'] }}" class="text-xs font-mono text-amber-400 hover:underline block mt-1">{{ $office['email'] }}</a>
                                             @endif
+                                            @if (!empty($office['phone']))
+                                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $office['phone']) }}" class="text-xs font-mono text-slate-300 hover:text-amber-300 block mt-1">{{ $office['phone'] }}</a>
+                                            @endif
                                         </div>
                                     </div>
                                 @endforeach
 
                                 @if (empty($offices))
                                     <div class="p-4 rounded-xl border border-white/5 bg-white/[0.02] text-xs font-mono text-slate-400">
-                                        {{ __('Support Email:') }} <strong class="text-white">support@foyana.com</strong>
+                                        @if (!empty($supportEmail))
+                                            {{ __('Support Email:') }} <a href="mailto:{{ $supportEmail }}" class="font-bold text-amber-400 hover:underline">{{ $supportEmail }}</a>
+                                        @else
+                                            {{ __('No public office or support email is currently listed. Please use the contact form.') }}
+                                        @endif
                                     </div>
                                 @endif
                             </div>
@@ -138,11 +149,11 @@
                         {{-- Advisory Quote Box --}}
                         <div class="mt-12 p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08] relative group">
                             <p class="text-xs text-slate-300 font-body italic leading-relaxed">
-                                {{ __('":site_name is dedicated to providing fast, friendly, and reliable support whenever you need assistance."', ['site_name' => getSetting('name')]) }}
+                                {{ __('Include the relevant account reference and a clear description of the issue. Never send passwords, private keys, or seed phrases through this form.') }}
                             </p>
                             <div class="mt-3 flex items-center gap-2">
                                 <div class="w-2 h-2 rounded-full bg-amber-400"></div>
-                                <span class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">{{ __('Customer Support Team') }}</span>
+                                <span class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">{{ __('SECURITY REMINDER') }}</span>
                             </div>
                         </div>
 
@@ -156,7 +167,6 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @if (getSetting('google_recaptcha') == 'enabled')
         {!! NoCaptcha::renderJs() !!}
     @endif

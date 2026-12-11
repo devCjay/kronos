@@ -479,17 +479,17 @@
 
                 {{-- Interactive Filter Pill Bar --}}
                 <div class="grid grid-cols-1 sm:inline-flex w-full sm:w-auto items-center justify-center gap-2 p-1.5 rounded-2xl bg-[#151a21] border border-white/[0.08] backdrop-blur-xl shadow-2xl">
-                    <button @click="activeFilter = 'all'" 
+                    <button type="button" @click="activeFilter = 'all'" :aria-pressed="activeFilter === 'all' ? 'true' : 'false'"
                             :class="activeFilter === 'all' ? 'bg-[#f7a600] text-[#0b0e11] font-black shadow-[0_0_20px_rgba(247,166,0,0.4)]' : 'text-slate-400 hover:text-white font-bold'"
                             class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all duration-300">
                         {{ __('All Trading Bots') }}
                     </button>
-                    <button @click="activeFilter = 'crypto'" 
+                    <button type="button" @click="activeFilter = 'crypto'" :aria-pressed="activeFilter === 'crypto' ? 'true' : 'false'"
                             :class="activeFilter === 'crypto' ? 'bg-[#f7a600] text-[#0b0e11] font-black shadow-[0_0_20px_rgba(247,166,0,0.4)]' : 'text-slate-400 hover:text-white font-bold'"
                             class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all duration-300">
                         {{ __('Crypto Bots') }}
                     </button>
-                    <button @click="activeFilter = 'forex'" 
+                    <button type="button" @click="activeFilter = 'forex'" :aria-pressed="activeFilter === 'forex' ? 'true' : 'false'"
                             :class="activeFilter === 'forex' ? 'bg-[#f7a600] text-[#0b0e11] font-black shadow-[0_0_20px_rgba(247,166,0,0.4)]' : 'text-slate-400 hover:text-white font-bold'"
                             class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all duration-300">
                         {{ __('Forex & Commodities') }}
@@ -1111,7 +1111,7 @@
     </div>
 
     {{-- ==================================================================================== --}}
-    {{-- LIVE ON-CHAIN DEPOSIT & WITHDRAWAL STREAM MARQUEE --}}
+    {{-- RECENT DEPOSIT & WITHDRAWAL ACTIVITY --}}
     {{-- ==================================================================================== --}}
     <div class="relative w-full bg-[#151a21]/95 border-y border-white/[0.08] overflow-hidden py-3.5 backdrop-blur-2xl z-20 isolate">
         {{-- Marquee Track with Left/Right Fading Edge Masks --}}
@@ -1154,24 +1154,12 @@
                         }
                     }
 
-                    // 3. Realistic default simulated items to guarantee full rich marquee if DB is fresh
-                    $fallbackStream = [
-                        ['type' => 'DEPOSIT', 'color' => 'emerald', 'user' => 'sar***', 'amount' => '+$2,450.00', 'asset' => 'USDT', 'via' => 'Arbitrum One', 'time' => '38s ago'],
-                        ['type' => 'WITHDRAWAL', 'color' => 'cyan', 'user' => 'ale***', 'amount' => '-14.85', 'asset' => 'SOL', 'via' => 'Solana Network', 'time' => '1m ago'],
-                        ['type' => 'DEPOSIT', 'color' => 'emerald', 'user' => 'dav***', 'amount' => '+0.42', 'asset' => 'BTC', 'via' => 'Bitcoin Mainnet', 'time' => '2m ago'],
-                        ['type' => 'WITHDRAWAL', 'color' => 'amber', 'user' => 'mic***', 'amount' => '-$3,820.00', 'asset' => 'USDC', 'via' => 'Base Network', 'time' => '4m ago'],
-                        ['type' => 'DEPOSIT', 'color' => 'emerald', 'user' => 'ken***', 'amount' => '+$5,100.00', 'asset' => 'USDT', 'via' => 'BNB Smart Chain', 'time' => '5m ago'],
-                        ['type' => 'WITHDRAWAL', 'color' => 'cyan', 'user' => 'nat***', 'amount' => '-2.65', 'asset' => 'ETH', 'via' => 'Ethereum', 'time' => '7m ago'],
-                        ['type' => 'DEPOSIT', 'color' => 'emerald', 'user' => 'rob***', 'amount' => '+$1,200.00', 'asset' => 'USDT', 'via' => 'Polygon PoS', 'time' => '9m ago'],
-                        ['type' => 'WITHDRAWAL', 'color' => 'amber', 'user' => 'eli***', 'amount' => '-$6,400.00', 'asset' => 'USDC', 'via' => 'TRON (TRC20)', 'time' => '11m ago'],
-                    ];
-
-                    $finalStream = !empty($streamItems) ? array_merge($streamItems, $fallbackStream) : $fallbackStream;
+                    $finalStream = $streamItems;
                     // Duplicate for infinite seamless marquee loop
                     $loopStream = array_merge($finalStream, $finalStream);
                 @endphp
 
-                @foreach ($loopStream as $tx)
+                @forelse ($loopStream as $tx)
                     @if ($tx['type'] === 'DEPOSIT')
                         <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-emerald-500/[0.04] hover:bg-emerald-500/[0.1] border border-emerald-500/20 hover:border-emerald-500/40 text-emerald-400 font-mono text-xs shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.2)] transition-all duration-300 transform hover:-translate-y-0.5 shrink-0 select-none group cursor-pointer">
                             <span class="relative flex h-2 w-2 shrink-0">
@@ -1197,7 +1185,11 @@
                             <span class="text-slate-500 text-[10px]">{{ $tx['time'] }}</span>
                         </div>
                     @endif
-                @endforeach
+                @empty
+                    <div class="mx-4 flex min-h-12 w-[calc(100vw-2rem)] items-center justify-center rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 text-center text-xs text-slate-500 sm:mx-auto sm:w-auto sm:min-w-[520px]">
+                        {{ __('No recent public account activity is available.') }}
+                    </div>
+                @endforelse
             </div>
         </div>
 
@@ -1214,6 +1206,9 @@
             .tx-marquee-wrapper:hover .animate-tx-marquee,
             .animate-tx-marquee:hover {
                 animation-play-state: paused !important;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .animate-tx-marquee { animation: none; }
             }
         </style>
     </div>
@@ -1232,25 +1227,26 @@
             <div class="max-w-3xl mx-auto text-center mb-16 sm:mb-20">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest mb-4 shadow-[0_0_20px_rgba(247,166,0,0.15)]">
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    {{ __('PROFIT CALCULATOR') }}
+                    {{ __('STRATEGY PROJECTION') }}
                 </div>
                 <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.12] mb-5">
-                    {{ __('Calculate Your Estimated Trading Profits') }}
+                    {{ __('Explore a Strategy Scenario') }}
                 </h2>
                 <p class="text-base sm:text-lg text-slate-400 font-body leading-relaxed">
-                    {{ __('Choose your deposit amount and trading strategy to see your estimated daily returns and total profit upon plan completion.') }}
+                    {{ __('Adjust the amount and duration to explore a mathematical projection based on a published strategy range. Projections are illustrative and are not guaranteed results.') }}
                 </p>
             </div>
 
             @php
                 $firstBot = $featuredBots->first();
                 $defaultBotId = $firstBot ? $firstBot->id : 0;
-                $defaultDeposit = $firstBot ? (float)$firstBot->min_amount : 1000;
-                $defaultRoi = $firstBot ? round((($firstBot->daily_return_min + $firstBot->daily_return_max) / 2) / 100, 4) : 0.024;
-                $defaultName = $firstBot ? $firstBot->name : 'Apex Scalper Pro v4';
-                $defaultTerm = $firstBot ? $firstBot->duration : 30;
+                $defaultDeposit = $firstBot ? (float)$firstBot->min_amount : 0;
+                $defaultRoi = $firstBot ? round((($firstBot->daily_return_min + $firstBot->daily_return_max) / 2) / 100, 4) : 0;
+                $defaultName = $firstBot ? $firstBot->name : '';
+                $defaultTerm = $firstBot ? $firstBot->duration : 0;
             @endphp
 
+            @if ($firstBot)
             {{-- Split Simulator Console (Alpine.js State) --}}
             <div class="max-w-6xl mx-auto rounded-3xl bg-[#151a21]/95 border border-white/[0.1] backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.9)] p-6 sm:p-10 lg:p-12 relative overflow-hidden"
                  x-data="{
@@ -1272,7 +1268,7 @@
                 
                 {{-- Cybernetic Accent Reticles --}}
                 <div class="absolute top-4 left-4 text-slate-700 font-mono text-[10px] pointer-events-none select-none">+ CALCULATOR // READY</div>
-                <div class="absolute top-4 right-4 text-slate-700 font-mono text-[10px] pointer-events-none select-none">REAL-TIME DATA</div>
+                <div class="absolute top-4 right-4 text-slate-700 font-mono text-[10px] pointer-events-none select-none">ILLUSTRATIVE OUTPUT</div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     
@@ -1280,7 +1276,7 @@
                     <div class="lg:col-span-7 space-y-8">
                         
                         {{-- Crypto Market Sentiment Speedometer HUD Widget --}}
-                        <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="hidden p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex-col sm:flex-row items-center justify-between gap-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-mono font-bold text-xs">
                                     78
@@ -1307,7 +1303,7 @@
                         {{-- Control 1: Capital Allocation Slider --}}
                         <div class="space-y-4">
                             <div class="flex justify-between items-center">
-                                <label class="text-xs font-mono font-bold uppercase text-slate-300 tracking-wider flex items-center gap-2">
+                                <label for="projection-amount" class="text-xs font-mono font-bold uppercase text-slate-300 tracking-wider flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                                     {{ __('1. SELECT INVESTMENT AMOUNT') }}
                                 </label>
@@ -1316,7 +1312,7 @@
                                 </div>
                             </div>
 
-                            <input type="range" 
+                            <input type="range" id="projection-amount"
                                    min="50" 
                                    max="50000" 
                                    step="50" 
@@ -1325,11 +1321,11 @@
 
                             {{-- Preset Quick Select Buttons --}}
                             <div class="flex flex-wrap gap-2 pt-1">
-                                <button @click="depositAmount = 500" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$500</button>
-                                <button @click="depositAmount = 1000" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$1,000</button>
-                                <button @click="depositAmount = 5000" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$5,000</button>
-                                <button @click="depositAmount = 10000" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$10,000</button>
-                                <button @click="depositAmount = 25000" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$25,000</button>
+                                <button type="button" @click="depositAmount = 500" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$500</button>
+                                <button type="button" @click="depositAmount = 1000" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$1,000</button>
+                                <button type="button" @click="depositAmount = 5000" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$5,000</button>
+                                <button type="button" @click="depositAmount = 10000" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$10,000</button>
+                                <button type="button" @click="depositAmount = 25000" class="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-amber-500/20 border border-white/[0.08] hover:border-amber-500/40 text-slate-300 text-xs font-mono transition-all">$25,000</button>
                             </div>
                         </div>
 
@@ -1350,7 +1346,8 @@
                                                 ? (str_contains($bot->logo, '/') ? asset($bot->logo) : asset('assets/images/bots/' . $bot->logo)) 
                                                 : asset('assets/images/bots/bot-1.png');
                                         @endphp
-                                        <div @click="selectedBotId = {{ $bot->id }}; selectedRoi = {{ $roiDecimal }}; strategyName = '{{ addslashes($bot->name) }}'; termDays = {{ $bot->duration }}; if (depositAmount < {{ $bot->min_amount }}) depositAmount = {{ $bot->min_amount }};"
+                                        <div role="button" tabindex="0" @click="selectedBotId = {{ $bot->id }}; selectedRoi = {{ $roiDecimal }}; strategyName = '{{ addslashes($bot->name) }}'; termDays = {{ $bot->duration }}; if (depositAmount < {{ $bot->min_amount }}) depositAmount = {{ $bot->min_amount }};" @keydown.enter.prevent="$el.click()" @keydown.space.prevent="$el.click()"
+                                             :aria-pressed="selectedBotId === {{ $bot->id }} ? 'true' : 'false'"
                                              :class="selectedBotId === {{ $bot->id }} ? 'border-amber-400 bg-amber-500/10 shadow-[0_0_20px_rgba(247,166,0,0.2)]' : 'border-white/[0.08] bg-white/[0.02] hover:border-white/20'"
                                              class="p-3.5 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col justify-between group">
                                             <div class="flex items-center gap-2.5 mb-2">
@@ -1359,20 +1356,10 @@
                                             </div>
                                             <div class="flex items-center justify-between font-mono text-[10px]">
                                                 <span class="text-slate-400">{{ strtoupper($bot->type ?? 'CRYPTO') }}</span>
-                                                <span class="font-black text-emerald-400">+{{ $avgRoiPercent }}% / day</span>
+                                                <span class="font-black text-amber-400">{{ $avgRoiPercent }}% {{ __('configured avg.') }}</span>
                                             </div>
                                         </div>
                                     @endforeach
-                                @else
-                                    <div @click="selectedRoi = 0.024; strategyName = 'Apex Scalper Pro v4'; termDays = 30;"
-                                         :class="selectedRoi === 0.024 ? 'border-amber-400 bg-amber-500/10 shadow-[0_0_20px_rgba(247,166,0,0.2)]' : 'border-white/[0.08] bg-white/[0.02] hover:border-white/20'"
-                                         class="p-4 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col justify-between">
-                                        <div>
-                                            <span class="text-[9px] font-mono font-bold text-amber-400 uppercase tracking-widest block mb-1">Scalping</span>
-                                            <h4 class="text-xs font-bold text-white mb-2">Apex Scalper Pro</h4>
-                                        </div>
-                                        <div class="text-sm font-mono font-black text-emerald-400">+2.40% / day</div>
-                                    </div>
                                 @endif
                             </div>
                         </div>
@@ -1386,7 +1373,7 @@
 
                             <div class="flex flex-wrap gap-2.5">
                                 <template x-for="days in [7, 15, 30, 60, 90]">
-                                    <button @click="termDays = days" 
+                                    <button type="button" @click="termDays = days" :aria-pressed="termDays === days ? 'true' : 'false'"
                                             :class="termDays === days ? 'bg-[#f7a600] text-[#0b0e11] font-black shadow-[0_0_20px_rgba(247,166,0,0.4)]' : 'bg-white/[0.03] text-slate-300 border-white/[0.08] hover:bg-white/[0.08]'"
                                             class="px-5 py-2.5 rounded-xl border text-xs font-mono uppercase tracking-wider transition-all duration-300">
                                         <span x-text="days + ' Days'"></span>
@@ -1407,7 +1394,7 @@
                                 <span class="text-xs font-mono font-bold text-white tracking-wider uppercase">{{ __('ESTIMATED RETURNS SUMMARY') }}</span>
                             </div>
                             <span class="px-2.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[10px] font-bold">
-                                {{ __('ZERO PLATFORM FEES') }}
+                                {{ __('PROJECTION ONLY') }}
                             </span>
                         </div>
 
@@ -1430,19 +1417,19 @@
                             </div>
 
                             <div class="flex justify-between items-center pb-3 border-b border-white/[0.04]">
-                                <span class="text-slate-400">{{ __('Estimated Daily Return') }}</span>
+                                <span class="text-slate-400">{{ __('Projected Daily Change') }}</span>
                                 <span class="font-bold text-emerald-400" x-text="'+$' + Number(dailyReturn).toLocaleString('en-US', {minimumFractionDigits: 2})">+$24.00</span>
                             </div>
 
                             <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
-                                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block">{{ __('Total Estimated Profit') }}</span>
+                                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block">{{ __('Projected Change') }}</span>
                                 <div class="text-3xl font-black text-emerald-400 tracking-tight" x-text="'+$' + Number(totalProfit).toLocaleString('en-US', {minimumFractionDigits: 2})">
                                     +$720.00
                                 </div>
                             </div>
 
                             <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-1 shadow-inner">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">{{ __('Estimated Total Payout') }}</span>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">{{ __('Illustrative Ending Value') }}</span>
                                 <div class="text-4xl font-black text-white tracking-tight" x-text="'$' + Number(projectedTotal).toLocaleString('en-US', {minimumFractionDigits: 2})">
                                     $1,720.00
                                 </div>
@@ -1451,7 +1438,7 @@
                             {{-- Deploy Contract CTA Button (Button-in-Button Architecture) --}}
                             <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.register') }}" 
                                class="w-full pl-8 pr-2.5 py-2.5 rounded-full bg-[#f7a600] hover:bg-amber-300 text-[#0b0e11] font-black text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-between shadow-[0_0_35px_rgba(247,166,0,0.4)] hover:shadow-[0_0_50px_rgba(247,166,0,0.7)] group">
-                                <span>{{ __('Start Trading Bot Now') }}</span>
+                                <span>{{ __('Review Trading Strategies') }}</span>
                                 <span class="w-10 h-10 rounded-full bg-[#0b0e11]/20 flex items-center justify-center group-hover:translate-x-1 group-hover:-translate-y-[1px] transition-transform">
                                     <svg class="w-4 h-4 text-[#0b0e11]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -1481,11 +1468,11 @@
                     {{ __('SUPPORTED CRYPTO NETWORKS') }}
                 </div>
                 <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight mb-4">
-                    {{ __('Direct Crypto') }} <br class="hidden sm:inline">
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Deposits & Withdrawals.') }}</span>
+                    {{ __('Configured Crypto') }} <br class="hidden sm:inline">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Network Options.') }}</span>
                 </h2>
                 <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                    {{ __('No third-party payment middlemen or unnecessary delays. Fast deposits and automatic payouts settled directly on your chosen blockchain network.') }}
+                    {{ __('Review the blockchain networks configured for account deposits and withdrawal requests. Availability depends on the selected asset and current platform settings.') }}
                 </p>
             </div>
 
@@ -1493,45 +1480,40 @@
             <div class="relative max-w-6xl mx-auto py-5">
                 <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent pointer-events-none"></div>
                 <div class="absolute inset-x-12 top-1/2 -translate-y-1/2 h-12 bg-amber-500/5 blur-2xl pointer-events-none"></div>
-                @php
-                    $supportedChains = [
-                        ['name' => 'Bitcoin', 'symbol' => 'BTC', 'icon' => 'btc.png', 'type' => 'L1 Chain'],
-                        ['name' => 'Ethereum', 'symbol' => 'ETH', 'icon' => 'eth.png', 'type' => 'L1 Chain'],
-                        ['name' => 'Solana', 'symbol' => 'SOL', 'icon' => 'sol.png', 'type' => 'L1 Chain'],
-                        ['name' => 'BNB Chain', 'symbol' => 'BNB', 'icon' => 'bnb.png', 'type' => 'L1 Chain'],
-                        ['name' => 'Polygon', 'symbol' => 'POL', 'icon' => 'polygon.png', 'type' => 'L2 Scale'],
-                        ['name' => 'Arbitrum', 'symbol' => 'ARB', 'icon' => 'arbitrum.png', 'type' => 'L2 Rollup'],
-                        ['name' => 'Avalanche', 'symbol' => 'AVAX', 'icon' => 'avalanche.png', 'type' => 'L1 Subnet'],
-                        ['name' => 'Optimism', 'symbol' => 'OP', 'icon' => 'optimism.png', 'type' => 'L2 Rollup'],
-                        ['name' => 'Base', 'symbol' => 'BASE', 'icon' => 'base.png', 'type' => 'L2 Rollup'],
-                        ['name' => 'Tether USD', 'symbol' => 'USDT', 'icon' => 'usdt.png', 'type' => 'Stablecoin'],
-                        ['name' => 'USD Coin', 'symbol' => 'USDC', 'icon' => 'usdc.png', 'type' => 'Stablecoin'],
-                        ['name' => 'TRON Network', 'symbol' => 'TRX', 'icon' => 'trx.png', 'type' => 'TRC-20'],
-                    ];
-                @endphp
-
                 <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                    @foreach ($supportedChains as $chain)
+                    @forelse ($heroBlockchains as $chain)
+                        @php
+                            $chainLogo = !empty($chain->logo) ? asset($chain->logo) : asset('assets/images/tokens/' . strtolower($chain->code) . '.png');
+                            $chainSymbol = strtoupper($chain->symbol ?? $chain->code);
+                        @endphp
                         <div class="group relative flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-2 rounded-2xl bg-[#151a21]/95 border border-amber-500/20 hover:border-amber-400/60 hover:bg-amber-500/10 backdrop-blur-2xl shadow-[0_0_15px_rgba(247,166,0,0.1)] hover:shadow-[0_0_25px_rgba(247,166,0,0.35)] transition-all duration-300 hover:-translate-y-1 hover:scale-105 cursor-default select-none"
-                             title="{{ $chain['type'] }}">
-                            <img src="{{ asset('assets/images/tokens/' . $chain['icon']) }}"
-                                 alt="{{ $chain['name'] }}"
+                             title="{{ $chain->network ?? $chain->name }}">
+                            <img src="{{ $chainLogo }}"
+                                 alt="{{ $chain->name }}"
                                  loading="lazy"
                                  class="w-6 h-6 object-contain rounded-full shadow-[0_0_10px_rgba(247,166,0,0.3)] group-hover:scale-110 transition-transform duration-300">
                             <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] sm:text-xs font-bold text-white tracking-wide group-hover:text-amber-300 transition-colors">{{ strtoupper($chain['name']) }}</span>
-                                <span class="text-[9px] font-mono font-bold text-amber-400/90 group-hover:text-amber-300 transition-colors">({{ $chain['symbol'] }})</span>
+                                <span class="text-[10px] sm:text-xs font-bold text-white tracking-wide group-hover:text-amber-300 transition-colors">{{ strtoupper($chain->name) }}</span>
+                                <span class="text-[9px] font-mono font-bold text-amber-400/90 group-hover:text-amber-300 transition-colors">({{ $chainSymbol }})</span>
                             </div>
                             <div class="w-1.5 h-1.5 shrink-0 rounded-full bg-amber-500/40 group-hover:bg-amber-400 group-hover:shadow-[0_0_8px_#f7a600] transition-all duration-300"></div>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="rounded-xl border border-white/[0.06] bg-white/[0.02] px-5 py-4 text-sm text-slate-500">{{ __('Network options will appear here when configured.') }}</p>
+                    @endforelse
                 </div>
             </div>
+            @else
+                <div class="mx-auto max-w-3xl rounded-2xl border border-white/[0.08] bg-[#151a21]/80 px-6 py-12 text-center">
+                    <h3 class="text-xl font-black text-white">{{ __('No strategy is available for projection') }}</h3>
+                    <p class="mt-2 text-sm text-slate-400">{{ __('The projection tool will become available when a trading strategy is published.') }}</p>
+                </div>
+            @endif
         </div>
     </section>
 
     {{-- ==================================================================================== --}}
-    {{-- SECTION: INSTITUTIONAL SECURITY & CAPITAL PROTECTION --}}
+    {{-- SECTION: SECURITY & ACCOUNT CONTROLS --}}
     {{-- ==================================================================================== --}}
     <section id="security" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
         {{-- Background Glow Blobs --}}
@@ -1544,11 +1526,11 @@
                     {{ __('SECURITY & ACCOUNT PROTECTION') }}
                 </div>
                 <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight mb-4">
-                    {{ __('Built with Strong Security') }} <br class="hidden sm:inline">
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('to Protect Your Funds.') }}</span>
+                    {{ __('Clear Controls for') }} <br class="hidden sm:inline">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Account and Strategy Access.') }}</span>
                 </h2>
                 <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                    {{ __('We prioritize the safety of your funds with multi-layer security, dedicated Master Wallets, and automated risk protection.') }}
+                    {{ __('Use account authentication, transaction records, strategy limits, and withdrawal review tools to manage activity from one dashboard.') }}
                 </p>
             </div>
 
@@ -1561,8 +1543,8 @@
                             <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                             </div>
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition-colors">{{ __('Master Wallets & Safe Storage') }}</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Your funds are held securely in dedicated Master Wallets with transparent transaction tracking and direct withdrawal access.') }}</p>
+                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition-colors">{{ __('Account Access') }}</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Manage sign-in and account access through the security options available in your profile.') }}</p>
                         </div>
                     </div>
                 </div>
@@ -1574,8 +1556,8 @@
                             <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                             </div>
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition-colors">{{ __('Isolated Trading Balances') }}</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Each active bot operates with dedicated balance limits to protect the rest of your portfolio from market volatility.') }}</p>
+                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition-colors">{{ __('Strategy Allocation') }}</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Review the amount, duration, and configured parameters before activating an available strategy.') }}</p>
                         </div>
                     </div>
                 </div>
@@ -1587,8 +1569,8 @@
                             <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                             </div>
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition-colors">{{ __('Automated Risk Protection') }}</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Built-in stop-loss and safety triggers automatically protect your capital during sharp market downturns.') }}</p>
+                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition-colors">{{ __('Activity Monitoring') }}</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Follow account and strategy records from your dashboard and review changes throughout the plan term.') }}</p>
                         </div>
                     </div>
                 </div>
@@ -1600,8 +1582,8 @@
                             <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                             </div>
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition-colors">{{ __('Verified Asset Backing') }}</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Transparent transaction records verify that all user balances and returns are fully backed 24/7.') }}</p>
+                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition-colors">{{ __('Withdrawal Records') }}</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Track submitted withdrawal requests and their current processing status in your account history.') }}</p>
                         </div>
                     </div>
                 </div>
@@ -1687,11 +1669,11 @@
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </div>
                             </div>
-                            <h3 class="text-xl font-bold text-white mb-3 group-hover:text-amber-300 transition-colors">{{ __('3. Earn & Withdraw Anytime') }}</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Daily returns and profits are added directly to your balance. Request withdrawals to your crypto wallet anytime.') }}</p>
+                            <h3 class="text-xl font-bold text-white mb-3 group-hover:text-amber-300 transition-colors">{{ __('3. Monitor the Strategy') }}</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">{{ __('Follow the plan status and account records from your dashboard, then submit eligible withdrawal requests through the available workflow.') }}</p>
                         </div>
                         <div class="mt-8 pt-4 border-t border-white/[0.08] font-mono text-[10px] text-amber-400 font-bold uppercase tracking-widest">
-                            + FAST ON-CHAIN PAYOUTS
+                            + DASHBOARD ACTIVITY RECORDS
                         </div>
                     </div>
                 </div>
@@ -1703,6 +1685,36 @@
     {{-- SECTION 8: LIVE EXECUTION LEDGER & VERIFIED AUDIT STREAM --}}
     {{-- ==================================================================================== --}}
     <section id="ledger" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-12 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-mono font-bold uppercase tracking-[0.25em] mb-4">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        {{ __('ACCOUNT ACTIVITY') }}
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">{{ __('Records you can review from your dashboard.') }}</h2>
+                    <p class="mt-5 text-slate-400 text-sm sm:text-base leading-relaxed">{{ __('Your account area brings strategy status, deposit records, and withdrawal requests into one place. Displayed records reflect your own account activity—not a simulated public trade feed.') }}</p>
+                    <a href="{{ auth()->check() ? route('user.dashboard') : route('user.login') }}" class="mt-7 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#f7a600] px-5 py-3 text-xs font-black uppercase tracking-wider text-[#0b0e11] transition hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/60">
+                        {{ auth()->check() ? __('Open Dashboard') : __('Sign In to View Activity') }}
+                    </a>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    @foreach ([
+                        ['label' => __('Strategy status'), 'detail' => __('Follow active plan details and duration.')],
+                        ['label' => __('Deposit history'), 'detail' => __('Review recorded funding activity.')],
+                        ['label' => __('Withdrawal requests'), 'detail' => __('Check submitted request statuses.')],
+                    ] as $activityFeature)
+                        <div class="rounded-2xl border border-white/[0.08] bg-[#151a21]/90 p-5 shadow-xl">
+                            <span class="mb-5 block h-1 w-8 rounded-full bg-amber-400"></span>
+                            <h3 class="text-sm font-bold text-white">{{ $activityFeature['label'] }}</h3>
+                            <p class="mt-2 text-xs leading-relaxed text-slate-500">{{ $activityFeature['detail'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        @if (false)
         {{-- Background Accents --}}
         <div class="absolute bottom-0 left-1/3 w-[600px] h-[300px] bg-amber-500/5 rounded-full blur-[180px] pointer-events-none select-none -z-10"></div>
 
@@ -1776,49 +1788,11 @@
                     </div>
                 </div>
             </div>
-
-            {{-- Cross-Exchange Arbitrage Spread Matrix Widget --}}
-            <div class="mt-8 p-3 rounded-[2.5rem] bg-white/[0.02] border border-white/[0.1] backdrop-blur-2xl shadow-xl">
-                <div class="rounded-[2rem] bg-[#151a21]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] p-6">
-                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/[0.08] font-mono text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span class="text-white font-bold">{{ __('LIVE EXCHANGE PRICE DIFFERENCES') }}</span>
-                        </div>
-                        <span class="text-[#f7a600] font-bold text-[10px]">{{ __('LIVE ARBITRAGE') }}</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
-                        <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
-                            <div>
-                                <div class="text-white font-bold">BTC/USDT Spread</div>
-                                <div class="text-[10px] text-slate-500">Binance $96,450 vs OKX $96,890</div>
-                            </div>
-                            <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">+0.45% Return</span>
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
-                            <div>
-                                <div class="text-white font-bold">SOL/USDT Spread</div>
-                                <div class="text-[10px] text-slate-500">Bybit $214.80 vs Raydium $216.70</div>
-                            </div>
-                            <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">+0.88% Return</span>
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
-                            <div>
-                                <div class="text-white font-bold">ETH/USDT Spread</div>
-                                <div class="text-[10px] text-slate-500">Coinbase $3,620 vs Uniswap $3,661</div>
-                            </div>
-                            <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">+1.13% Return</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @endif
     </section>
 
     {{-- ==================================================================================== --}}
-    {{-- SECTION: REGULATORY COMPLIANCE & OFFICIAL CERTIFICATION --}}
+    {{-- SECTION: COMPLIANCE INFORMATION & PUBLIC DOCUMENTS --}}
     {{-- ==================================================================================== --}}
     @if (!empty($regulatoryCompliance))
     <section id="compliance" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
@@ -1832,26 +1806,26 @@
                 <div class="lg:col-span-7 p-2.5 rounded-[2.5rem] bg-white/[0.02] border border-white/[0.1] backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col justify-between">
                     <div class="rounded-[2rem] bg-[#151a21]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] p-8 sm:p-10 flex flex-col justify-between h-full">
                         <div>
-                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-mono font-bold uppercase tracking-[0.25em] mb-6">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                                {{ __('REGULATORY COMPLIANCE') }}
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-mono font-bold uppercase tracking-[0.25em] mb-6">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                {{ __('COMPLIANCE INFORMATION') }}
                             </div>
                             <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight mb-6">
-                                {{ __('Regulated &') }} <br class="hidden sm:inline">
-                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-200 to-amber-400">{{ __('Transparent.') }}</span>
+                                {{ __('Review Published') }} <br class="hidden sm:inline">
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400">{{ __('Compliance Details.') }}</span>
                             </h2>
                             <p class="text-slate-400 text-sm sm:text-base leading-relaxed mb-8">
-                                {{ __('We adhere to high regulatory and compliance standards to protect your account, funds, and personal data at all times.') }}
+                                {{ __('Review the regulatory references and public documents configured by the platform. Open each document for its complete scope and current status.') }}
                             </p>
                         </div>
 
                         @if (!empty($regulatoryCompliance['regulators']))
                             <div class="space-y-4 pt-6 border-t border-white/[0.08]">
-                                <h4 class="text-xs font-mono font-bold text-slate-300 uppercase tracking-widest">{{ __('LICENSED & REGISTERED') }}</h4>
+                                <h4 class="text-xs font-mono font-bold text-slate-300 uppercase tracking-widest">{{ __('PUBLISHED REGULATORY REFERENCES') }}</h4>
                                 <div class="flex flex-wrap gap-3">
                                     @foreach ($regulatoryCompliance['regulators'] as $regulator)
                                         <div class="px-5 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.1] hover:border-emerald-400/40 transition-colors flex items-center gap-3">
-                                            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]"></span>
+                                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                                             <span class="text-xs font-bold text-white">{{ __($regulator) }}</span>
                                         </div>
                                     @endforeach
@@ -1867,8 +1841,8 @@
                         <div>
                             <div class="flex items-center justify-between mb-8 pb-4 border-b border-white/[0.08]">
                                 <div>
-                                    <h3 class="text-xl font-bold text-white">{{ __('Official Certification') }}</h3>
-                                    <span class="text-xs text-slate-400 font-mono">{{ __('Official Public Documents') }}</span>
+                                    <h3 class="text-xl font-bold text-white">{{ __('Public Documents') }}</h3>
+                                    <span class="text-xs text-slate-400 font-mono">{{ __('Open and review source files') }}</span>
                                 </div>
                                 <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1881,7 +1855,8 @@
                                 <div class="space-y-3">
                                     @foreach ($regulatoryCompliance['pdf_certificates'] as $pdf)
                                         <a href="{{ asset('assets/pdf/' . $pdf['file']) }}" target="_blank"
-                                           class="group flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-emerald-400/40 hover:bg-emerald-500/5 transition-all">
+                                            rel="noopener noreferrer"
+                                            class="group flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] hover:border-amber-400/40 hover:bg-amber-500/5 transition-all focus:outline-none focus:ring-2 focus:ring-amber-400/50">
                                             <div class="flex items-center gap-3.5">
                                                 <div class="w-11 h-11 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-center text-slate-400 group-hover:text-emerald-400 group-hover:bg-emerald-500/10 transition-all shrink-0">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1890,7 +1865,7 @@
                                                 </div>
                                                 <div>
                                                     <div class="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">{{ __($pdf['name']) }}</div>
-                                                    <span class="text-[9px] font-mono text-slate-500 uppercase tracking-wider block mt-0.5">{{ __('VERIFIED PDF DOCUMENT') }}</span>
+                                                    <span class="text-[9px] font-mono text-slate-500 uppercase tracking-wider block mt-0.5">{{ __('PDF DOCUMENT · OPENS IN NEW TAB') }}</span>
                                                 </div>
                                             </div>
                                             <div class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center bg-white/5 group-hover:bg-emerald-400 group-hover:border-emerald-400 group-hover:text-[#0b0e11] text-slate-300 transition-all shrink-0">
@@ -1903,7 +1878,7 @@
                                 </div>
                             @else
                                 <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-center text-xs text-slate-500 font-mono">
-                                    {{ __('Public PDF certificates are available upon request.') }}
+                                    {{ __('No public PDF documents are currently listed.') }}
                                 </div>
                             @endif
                         </div>
@@ -1916,7 +1891,7 @@
     @endif
 
     {{-- ==================================================================================== --}}
-    {{-- SECTION: EXECUTIVE & QUANTITATIVE LEADERSHIP TEAM BENTO --}}
+    {{-- SECTION: LEADERSHIP TEAM --}}
     {{-- ==================================================================================== --}}
     @if ($management_team && $management_team->count() > 0)
     <section id="team" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
@@ -1931,12 +1906,12 @@
                         {{ __('EXECUTIVE TEAM') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
-                        {{ __('Experienced Leadership') }} <br class="hidden sm:inline">
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('& Financial Experts.') }}</span>
+                        {{ __('Meet the People') }} <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Behind the Platform.') }}</span>
                     </h2>
                 </div>
                 <p class="text-slate-400 text-sm sm:text-base max-w-md lg:text-right leading-relaxed">
-                    {{ __('Our leadership team brings together decades of experience in trading, cybersecurity, and financial technology.') }}
+                    {{ __('Learn about the leadership profiles published by the platform team.') }}
                 </p>
             </div>
 
@@ -1947,11 +1922,17 @@
                         <div class="rounded-[2rem] bg-[#151a21]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] p-6 sm:p-8 flex flex-col justify-between h-full">
                             <div>
                                 <div class="relative h-64 w-full overflow-hidden rounded-2xl mb-6 border border-white/[0.08] bg-white/[0.02]">
+                                    @if (!empty($member->image))
                                     <img src="{{ asset('assets/images/team/' . $member->image) }}" 
                                          alt="{{ $member->name }}" 
                                          loading="lazy" 
                                          onerror="this.src='{{ asset('assets/images/bots/bot-1.png') }}'"
                                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                    @else
+                                    <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-amber-500/10 to-white/[0.02] text-4xl font-black text-amber-400" aria-hidden="true">
+                                        {{ strtoupper(substr($member->name, 0, 2)) }}
+                                    </div>
+                                    @endif
                                     <div class="absolute inset-0 bg-gradient-to-t from-[#151a21] via-transparent to-transparent opacity-80"></div>
                                     <div class="absolute bottom-3 left-3">
                                         <span class="px-3 py-1 rounded-full bg-[#f7a600]/10 border border-[#f7a600]/20 text-[#f7a600] text-[10px] font-mono font-bold uppercase tracking-wider">
@@ -1967,8 +1948,8 @@
                             </div>
 
                             <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between font-mono text-[10px] text-slate-500">
-                                <span>VERIFIED TEAM</span>
-                                <span class="text-amber-400 font-bold">● ACTIVE</span>
+                                <span>{{ __('LEADERSHIP PROFILE') }}</span>
+                                <span class="text-amber-400 font-bold">{{ __('PUBLISHED') }}</span>
                             </div>
                         </div>
                     </div>
@@ -1979,7 +1960,7 @@
     @endif
 
     {{-- ==================================================================================== --}}
-    {{-- SECTION: VERIFIED CLIENT & MASTER TRADER REVIEWS CAROUSEL --}}
+    {{-- SECTION: USER REVIEWS CAROUSEL --}}
     {{-- ==================================================================================== --}}
     @if ($reviews && $reviews->count() > 0)
     <section id="reviews" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]"
@@ -2000,19 +1981,19 @@
                         {{ __('USER REVIEWS') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
-                        {{ __('Trusted by Traders') }} <br class="hidden sm:inline">
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Worldwide.') }}</span>
+                        {{ __('What Members') }} <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Have Shared.') }}</span>
                     </h2>
                 </div>
 
                 {{-- Carousel Controls (Prev/Next Buttons) --}}
                 <div class="flex items-center gap-3">
-                    <button @click="prev()" 
-                            class="w-12 h-12 rounded-full bg-white/[0.03] border border-white/[0.1] hover:border-amber-400/50 hover:bg-amber-500/10 flex items-center justify-center text-white transition-all duration-300">
+                    <button type="button" @click="prev()" aria-label="{{ __('Previous review') }}"
+                            class="w-12 h-12 rounded-full bg-white/[0.03] border border-white/[0.1] hover:border-amber-400/50 hover:bg-amber-500/10 flex items-center justify-center text-white transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                     </button>
-                    <button @click="next()" 
-                            class="w-12 h-12 rounded-full bg-white/[0.03] border border-white/[0.1] hover:border-amber-400/50 hover:bg-amber-500/10 flex items-center justify-center text-white transition-all duration-300">
+                    <button type="button" @click="next()" aria-label="{{ __('Next review') }}"
+                            class="w-12 h-12 rounded-full bg-white/[0.03] border border-white/[0.1] hover:border-amber-400/50 hover:bg-amber-500/10 flex items-center justify-center text-white transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                     </button>
                 </div>
@@ -2030,10 +2011,10 @@
                             <div class="rounded-[2rem] bg-[#151a21]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] p-6 sm:p-8 flex flex-col justify-between h-full">
                                 <div>
                                     <div class="flex items-center gap-1 text-amber-400 text-xs mb-4">
-                                        ★★★★★
+                                        <span aria-hidden="true">★★★★★</span><span class="sr-only">{{ __('Five-star review') }}</span>
                                     </div>
                                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-body mb-6">
-                                        "{{ $review->review }}"
+                                        “{{ $review->review }}”
                                     </p>
                                 </div>
                                 <div class="flex items-center gap-3 pt-4 border-t border-white/[0.08]">
@@ -2046,7 +2027,7 @@
                                     @endif
                                     <div>
                                         <h4 class="text-xs font-bold text-white">{{ $review->name }}</h4>
-                                        <span class="text-[10px] font-mono text-slate-500">{{ $review->designation ?? 'Verified Member' }}</span>
+                                        <span class="text-[10px] font-mono text-slate-500">{{ $review->designation ?? __('Platform member') }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -2058,7 +2039,7 @@
             {{-- Pagination Dot Indicators --}}
             <div class="flex items-center justify-center gap-2 mt-8">
                 @foreach ($reviews as $index => $review)
-                    <button @click="activeSlide = {{ $index }}" 
+                    <button type="button" @click="activeSlide = {{ $index }}" aria-label="{{ __('Show review') }} {{ $index + 1 }}" :aria-current="activeSlide === {{ $index }} ? 'true' : 'false'"
                             :class="activeSlide === {{ $index }} ? 'w-8 bg-[#f7a600]' : 'w-2 bg-white/20 hover:bg-white/40'"
                             class="h-2 rounded-full transition-all duration-300"></button>
                 @endforeach
@@ -2071,7 +2052,7 @@
     {{-- SECTION: INTERACTIVE FAQ ACCORDION --}}
     {{-- ==================================================================================== --}}
     @if ($faqs && $faqs->count() > 0)
-    <section id="faq" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]" x-data="{ activeFaq: 0 }">
+    <section id="faq" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]" x-data="{ activeFaq: null }">
         {{-- Background Glow Blobs --}}
         <div class="absolute top-1/2 right-10 -translate-y-1/2 w-[550px] h-[550px] bg-orange-600/10 rounded-full blur-[160px] pointer-events-none select-none -z-10"></div>
 
@@ -2095,8 +2076,11 @@
                 @foreach ($faqs as $index => $faq)
                     <div class="p-2 rounded-[2rem] bg-white/[0.02] border border-white/[0.08] hover:border-amber-400/30 transition-all duration-300 backdrop-blur-2xl">
                         <div class="rounded-[1.5rem] bg-[#151a21]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] overflow-hidden">
-                            <button @click="activeFaq = (activeFaq === {{ $index }} ? null : {{ $index }})"
-                                    class="w-full p-6 text-left flex items-center justify-between gap-4 font-bold text-white text-base sm:text-lg focus:outline-none group">
+                            <button type="button" @click="activeFaq = (activeFaq === {{ $index }} ? null : {{ $index }})"
+                                    :aria-expanded="activeFaq === {{ $index }} ? 'true' : 'false'"
+                                    aria-controls="faq-answer-{{ $index }}"
+                                    id="faq-question-{{ $index }}"
+                                    class="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white text-sm sm:text-lg focus:outline-none focus:ring-2 focus:ring-inset focus:ring-amber-400/50 group">
                                 <span class="group-hover:text-amber-300 transition-colors flex items-center gap-3">
                                     <span class="text-amber-400/50 font-mono text-xs">0{{ $index + 1 }}.</span>
                                     {{ $faq->parsed_question }}
@@ -2108,7 +2092,7 @@
                                 </span>
                             </button>
 
-                            <div x-show="activeFaq === {{ $index }}" x-collapse
+                            <div id="faq-answer-{{ $index }}" role="region" aria-labelledby="faq-question-{{ $index }}" x-show="activeFaq === {{ $index }}" x-collapse
                                  class="px-6 pb-6 pt-2 text-xs sm:text-sm text-slate-400 leading-relaxed font-body border-t border-white/[0.04]">
                                 {{ $faq->parsed_answer }}
                             </div>
@@ -2132,23 +2116,23 @@
                 <div class="rounded-[2.5rem] bg-[#151a21]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] p-8 sm:p-12 lg:p-16 text-center relative overflow-hidden">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-mono font-bold uppercase tracking-[0.25em] mb-6">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-                        {{ __('GET STARTED TODAY') }}
+                        {{ auth()->check() ? __('CONTINUE EXPLORING') : __('GET STARTED') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight mb-6">
-                        {{ __('Ready to Start Automated Trading?') }}
+                        {{ auth()->check() ? __('Review Your Trading Options') : __('Explore Automated Trading') }}
                     </h2>
                     <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-8 sm:mb-10">
-                        {{ __('Join thousands of members growing their crypto portfolio with automated trading bots.') }}
+                        {{ __('Compare available strategies, review their configured parameters, and choose whether they fit your goals and risk tolerance.') }}
                     </p>
                     <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                        <a href="{{ route('user.register') }}" class="w-full sm:w-auto pl-8 pr-2.5 py-2.5 rounded-full bg-[#f7a600] hover:bg-amber-300 text-[#0b0e11] font-black text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-4 shadow-[0_0_35px_rgba(247,166,0,0.4)] hover:shadow-[0_0_50px_rgba(247,166,0,0.7)] group">
-                            <span>{{ __('Create Free Account') }}</span>
+                        <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.register') }}" class="w-full sm:w-auto pl-8 pr-2.5 py-2.5 rounded-full bg-[#f7a600] hover:bg-amber-300 text-[#0b0e11] font-black text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-4 shadow-[0_0_35px_rgba(247,166,0,0.3)] hover:shadow-[0_0_45px_rgba(247,166,0,0.5)] group focus:outline-none focus:ring-2 focus:ring-amber-300/60">
+                            <span>{{ auth()->check() ? __('View Trading Bots') : __('Create Account') }}</span>
                             <span class="w-10 h-10 rounded-full bg-[#0b0e11]/20 flex items-center justify-center group-hover:translate-x-1 group-hover:-translate-y-[1px] transition-transform">
                                 <svg class="w-4 h-4 text-[#0b0e11]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </span>
                         </a>
-                        <a href="{{ route('user.trading-bots.index') }}" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-white font-black text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-2">
-                            <span>{{ __('View Trading Bots') }}</span>
+                        <a href="{{ route('trading-bots') }}" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] text-white font-black text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-amber-400/50">
+                            <span>{{ __('Explore Strategies') }}</span>
                         </a>
                     </div>
                 </div>
