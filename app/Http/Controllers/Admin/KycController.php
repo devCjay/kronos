@@ -40,6 +40,10 @@ class KycController extends Controller
             });
         }
 
+        // Surface pending reviews first on the unfiltered queue, then keep newest first.
+        if (!$request->filled('status') || $request->status === 'all') {
+            $query->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END");
+        }
         $query->orderBy('created_at', 'desc');
 
         // 4. Pagination
@@ -56,6 +60,17 @@ class KycController extends Controller
         $pendingCount = (clone $statsQuery)->where('status', 'pending')->count();
         $approvedCount = (clone $statsQuery)->where('status', 'approved')->count();
         $rejectedCount = (clone $statsQuery)->where('status', 'rejected')->count();
+        $overduePendingCount = (clone $statsQuery)
+            ->where('status', 'pending')
+            ->where('created_at', '<=', now()->subHours(48))
+            ->count();
+        $submittedTodayCount = (clone $statsQuery)
+            ->whereDate('created_at', today())
+            ->count();
+        $oldestPending = (clone $statsQuery)
+            ->where('status', 'pending')
+            ->oldest('created_at')
+            ->value('created_at');
 
         // 6. Graph Data: Status Distribution mapping
         $statusDistribution = [
@@ -73,6 +88,9 @@ class KycController extends Controller
             'pendingCount',
             'approvedCount',
             'rejectedCount',
+            'overduePendingCount',
+            'submittedTodayCount',
+            'oldestPending',
             'statusDistribution'
         ));
     }

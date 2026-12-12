@@ -53,6 +53,33 @@
                 </div>
             </div>
 
+            {{-- Review queue health --}}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3" aria-label="{{ __('KYC review queue health') }}">
+                <a href="{{ route('admin.kyc.index', ['status' => 'pending']) }}" class="rounded-2xl border border-amber-500/20 bg-amber-500/[0.06] p-4 flex items-center justify-between gap-4 hover:border-amber-400/40 transition-colors">
+                    <div>
+                        <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400">{{ __('Open review queue') }}</p>
+                        <p class="mt-1 text-sm text-slate-300">{{ trans_choice(':count submission|:count submissions', $pendingCount, ['count' => number_format($pendingCount)]) }}</p>
+                    </div>
+                    <span class="text-2xl font-black font-mono text-white">{{ number_format($pendingCount) }}</span>
+                </a>
+                <a href="{{ route('admin.kyc.index', ['status' => 'pending']) }}" class="rounded-2xl border border-rose-500/20 bg-rose-500/[0.06] p-4 flex items-center justify-between gap-4 hover:border-rose-400/40 transition-colors">
+                    <div>
+                        <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-400">{{ __('Waiting over 48 hours') }}</p>
+                        <p class="mt-1 text-sm text-slate-300">{{ __('Prioritize older submissions') }}</p>
+                    </div>
+                    <span class="text-2xl font-black font-mono text-white">{{ number_format($overduePendingCount) }}</span>
+                </a>
+                <div class="rounded-2xl border border-white/[0.08] bg-[#151a21]/80 p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">{{ __('Submitted today') }}</p>
+                        <p class="mt-1 text-sm text-slate-300">
+                            {{ $oldestPending ? __('Oldest pending :age', ['age' => \Carbon\Carbon::parse($oldestPending)->diffForHumans()]) : __('Queue is clear') }}
+                        </p>
+                    </div>
+                    <span class="text-2xl font-black font-mono text-white">{{ number_format($submittedTodayCount) }}</span>
+                </div>
+            </div>
+
             {{-- ==================================================================================== --}}
             {{-- 4-CARD STATS DECK --}}
             {{-- ==================================================================================== --}}
@@ -124,7 +151,7 @@
                     <div class="p-6 border-b border-white/[0.06] flex flex-col lg:flex-row justify-between items-center gap-4 text-xs">
                         <form action="{{ route('admin.kyc.index') }}" method="GET" class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
                             <input type="hidden" name="status" value="{{ request('status', 'all') }}">
-                            <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('Search by user or document...') }}" 
+                            <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('Search by user or document...') }}" aria-label="{{ __('Search KYC submissions') }}"
                                 class="bg-[#0b0e11] border border-white/[0.1] focus:border-amber-400 text-white rounded-xl px-4 py-2 text-xs focus:outline-none transition-all w-full sm:w-72">
 
                             <button type="submit" class="p-2 rounded-xl bg-amber-400 text-black hover:bg-amber-300 font-bold transition-all cursor-pointer">
@@ -132,6 +159,11 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
                             </button>
+                            @if(request()->filled('search'))
+                                <a href="{{ route('admin.kyc.index', ['status' => request('status', 'all')]) }}" class="px-3 py-2 rounded-xl border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-colors">
+                                    {{ __('Clear') }}
+                                </a>
+                            @endif
                         </form>
                     </div>
 
@@ -198,6 +230,9 @@
                                         <td class="p-5 text-right text-slate-300 text-[11px]">
                                             {{ $kyc->created_at->format('M d, Y') }}
                                             <span class="text-[10px] text-slate-500 block">{{ $kyc->created_at->format('H:i') }} UTC</span>
+                                            @if($kyc->status === 'pending' && $kyc->created_at->lte(now()->subHours(48)))
+                                                <span class="inline-flex mt-1 px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-[9px] font-bold uppercase tracking-wider text-rose-400">{{ __('Overdue review') }}</span>
+                                            @endif
                                         </td>
 
                                         {{-- Actions --}}

@@ -220,6 +220,7 @@
                         <div class="relative min-w-[200px]">
                             <input type="text" name="search" placeholder="{{ __('Search name, email, or username...') }}"
                                 value="{{ request('search') }}"
+                                aria-label="{{ __('Search users') }}"
                                 class="w-full bg-white/[0.03] border border-white/[0.1] focus:border-amber-400/60 rounded-xl px-4 py-2 text-white text-xs placeholder-slate-500 focus:outline-none transition-all">
                         </div>
 
@@ -311,11 +312,17 @@
 
                         {{-- Submit Search Button --}}
                         <button type="submit"
+                            aria-label="{{ __('Apply user filters') }}"
                             class="p-2 bg-amber-400 hover:bg-amber-300 text-[#0b0e11] rounded-xl transition-all cursor-pointer shadow-[0_0_15px_rgba(247,166,0,0.25)]">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                             </svg>
                         </button>
+                        @if(request()->hasAny(['search', 'status', 'kyc_status', 'email_verified']))
+                            <a href="{{ route('admin.users.index') }}" class="px-3 py-2 rounded-xl border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-colors">
+                                {{ __('Reset') }}
+                            </a>
+                        @endif
                     </form>
                 </div>
 
