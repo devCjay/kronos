@@ -32,6 +32,20 @@
     ];
 @endphp
 
+<style>
+    /* The settings rail uses square edges; content panels keep their own radius. */
+    div:has(> #sideBarSelector),
+    div:has(> div > #sideBarSelector) {
+        border-radius: 0 !important;
+    }
+
+    #sideBarSelector,
+    #sideBarSelector input,
+    #sideBarSelector [data-settings-item] {
+        border-radius: 0 !important;
+    }
+</style>
+
 <div class="space-y-4 font-mono text-xs" id="sideBarSelector">
     <div class="sticky top-0 z-10 bg-[#151a21] pb-2">
         <label for="settings-nav-search" class="sr-only">{{ __('Search settings') }}</label>
