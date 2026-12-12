@@ -62,6 +62,79 @@
             </div>
         @endif
 
+        {{-- Operational queue: the work that needs an administrator's attention now. --}}
+        @php
+            $operations = [
+                [
+                    'label' => 'Pending Deposits',
+                    'value' => number_format($operational_metrics['pending_deposits']['count']),
+                    'detail' => showAmount($operational_metrics['pending_deposits']['amount']),
+                    'route' => route('admin.deposits.index', ['status' => 'pending']),
+                    'tone' => 'amber',
+                    'icon' => '<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/>',
+                ],
+                [
+                    'label' => 'Pending Withdrawals',
+                    'value' => number_format($operational_metrics['pending_withdrawals']['count']),
+                    'detail' => showAmount($operational_metrics['pending_withdrawals']['amount']),
+                    'route' => route('admin.withdrawals.index', ['status' => 'pending']),
+                    'tone' => 'rose',
+                    'icon' => '<path d="M12 21V9m0 0 4 4m-4-4-4 4"/><path d="M5 3h14"/>',
+                ],
+                [
+                    'label' => 'KYC Reviews',
+                    'value' => number_format($operational_metrics['pending_kyc']),
+                    'detail' => moduleEnabled('kyc_module') ? __('Awaiting review') : __('Module inactive'),
+                    'route' => route('admin.kyc.index', ['status' => 'pending']),
+                    'tone' => 'sky',
+                    'icon' => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+                ],
+                [
+                    'label' => 'Transactions Today',
+                    'value' => number_format($operational_metrics['transactions_today']['count']),
+                    'detail' => showAmount($operational_metrics['transactions_today']['amount']),
+                    'route' => route('admin.transactions.index'),
+                    'tone' => 'emerald',
+                    'icon' => '<path d="M7 7h10l-3-3m3 13H7l3 3"/><path d="M17 7l-3 3M7 17l3-3"/>',
+                ],
+            ];
+            $operationTones = [
+                'amber' => ['icon' => 'bg-amber-500/10 border-amber-500/20 text-amber-400', 'dot' => 'bg-amber-400'],
+                'rose' => ['icon' => 'bg-rose-500/10 border-rose-500/20 text-rose-400', 'dot' => 'bg-rose-400'],
+                'sky' => ['icon' => 'bg-sky-500/10 border-sky-500/20 text-sky-400', 'dot' => 'bg-sky-400'],
+                'emerald' => ['icon' => 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400', 'dot' => 'bg-emerald-400'],
+            ];
+        @endphp
+        <section aria-labelledby="operations-heading">
+            <div class="mb-3 flex items-end justify-between gap-4">
+                <div>
+                    <p class="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-amber-400">{{ __('Operations') }}</p>
+                    <h2 id="operations-heading" class="mt-1 text-lg font-bold text-white">{{ __('Requires attention') }}</h2>
+                </div>
+                <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider text-slate-500">{{ __('Live platform queues') }}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                @foreach ($operations as $operation)
+                    @php $tone = $operationTones[$operation['tone']]; @endphp
+                    <a href="{{ $operation['route'] }}" class="group rounded-2xl border border-white/[0.08] bg-[#151a21]/80 p-4 hover:border-amber-400/30 hover:bg-[#181e26] transition-all">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="w-10 h-10 rounded-xl border flex items-center justify-center {{ $tone['icon'] }}">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $operation['icon'] !!}</svg>
+                            </div>
+                            <span class="mt-1 w-2 h-2 rounded-full {{ $tone['dot'] }} shadow-[0_0_10px_currentColor]"></span>
+                        </div>
+                        <div class="mt-4 flex items-end justify-between gap-3">
+                            <div>
+                                <p class="text-2xl font-black font-mono text-white">{{ $operation['value'] }}</p>
+                                <p class="mt-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">{{ __($operation['label']) }}</p>
+                            </div>
+                            <span class="text-right text-[11px] font-mono text-slate-500 group-hover:text-amber-400 transition-colors">{{ $operation['detail'] }}</span>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+
         {{-- ==================================================================================== --}}
         {{-- TOP METRIC CARDS (Double-Bezel Architecture) --}}
         {{-- ==================================================================================== --}}

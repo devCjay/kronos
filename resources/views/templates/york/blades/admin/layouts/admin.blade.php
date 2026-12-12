@@ -29,6 +29,7 @@
     <style>
         body {
             font-family: 'Space Grotesk', sans-serif;
+            background: radial-gradient(circle at 72% -10%, rgba(247, 166, 0, 0.08), transparent 30rem), #0b0e11;
         }
         .font-mono {
             font-family: 'JetBrains Mono', monospace;
@@ -61,11 +62,12 @@
 
         /* 1. Sidebar width and items alignment */
         .york-sidebar {
-            width: 5rem !important; /* w-20 */
+            width: 16.5rem !important;
+            align-items: stretch !important;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
         }
         .york-sidebar:hover {
-            width: 18rem !important; /* w-72 */
+            width: 16.5rem !important;
             align-items: stretch !important;
         }
 
@@ -84,7 +86,9 @@
 
         /* 3. Navigation items padding and alignment */
         .york-nav {
-            align-items: center !important;
+            align-items: stretch !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
             transition: all 0.3s ease;
         }
         .york-sidebar:hover .york-nav {
@@ -95,8 +99,10 @@
 
         /* 4. Link buttons width and alignment */
         .york-nav a, .york-nav .submenu-toggle {
-            justify-content: center !important;
-            width: 3rem !important; /* w-12 */
+            justify-content: flex-start !important;
+            width: 100% !important;
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
             transition: all 0.3s ease !important;
         }
         .york-sidebar:hover .york-nav a, .york-sidebar:hover .york-nav .submenu-toggle {
@@ -114,8 +120,10 @@
 
         /* 6. Text label visibility */
         .sidebar-label {
-            display: none;
-            opacity: 0;
+            display: inline-block;
+            opacity: 1;
+            width: auto !important;
+            margin-left: 0.75rem;
             transition: opacity 0.2s ease 0.1s;
         }
         .york-sidebar:hover .sidebar-label {
@@ -125,7 +133,9 @@
 
         /* 7. Submenu arrow visibility */
         .submenu-arrow {
-            display: none;
+            display: block;
+            opacity: 1 !important;
+            width: 1rem !important;
         }
         .york-sidebar:hover .submenu-arrow {
             display: block;
@@ -133,8 +143,9 @@
 
         /* 8. Profile info in footer */
         .york-profile-info {
-            display: none;
-            opacity: 0;
+            display: block;
+            opacity: 1;
+            margin-left: 0.75rem;
             transition: opacity 0.2s ease;
         }
         .york-sidebar:hover .york-profile-info {
@@ -144,8 +155,26 @@
         }
 
         /* 9. Hide submenu child links completely when sidebar is collapsed */
-        aside:not(:hover) .submenu-content {
-            display: none !important;
+        .york-sidebar .submenu-content:not(.hidden) {
+            display: block;
+            padding-left: 1rem !important;
+        }
+        .york-sidebar .group-hover\/sidebar\:hidden { display: none !important; }
+        .york-sidebar .group-hover\/sidebar\:flex { display: flex !important; }
+        .admin-skip-link {
+            position: fixed; top: .75rem; left: .75rem; z-index: 100;
+            transform: translateY(-160%); border-radius: .75rem;
+            background: #f7a600; color: #0b0e11; padding: .65rem 1rem; font-weight: 700;
+        }
+        .admin-skip-link:focus { transform: translateY(0); }
+        :where(a, button, input, select, textarea):focus-visible {
+            outline: 2px solid #f7a600; outline-offset: 3px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important; animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+            }
         }
     </style>
 
@@ -154,6 +183,8 @@
 </head>
 
 <body class="bg-[#0b0e11] text-slate-200 antialiased min-h-screen flex selection:bg-[#f7a600] selection:text-[#0b0e11] overflow-hidden">
+
+    <a href="#admin-main-content" class="admin-skip-link">{{ __('Skip to main content') }}</a>
 
     {{-- Admin Preloader --}}
     @include('templates.york.blades.partials.dashoard-preloader')
@@ -340,17 +371,15 @@
         @endphp
 
         <!-- Desktop Cyber-Command Top Bar -->
-        <header class="hidden lg:flex h-16 items-center justify-between px-8 border-b border-white/[0.08] bg-[#151a21]/80 backdrop-blur-xl z-20 shrink-0">
+        <header class="hidden lg:flex min-h-[4.75rem] items-center justify-between px-8 border-b border-white/[0.08] bg-[#11151b]/90 backdrop-blur-xl z-20 shrink-0">
             {{-- Breadcrumb & Route Telemetry --}}
-            <div class="flex items-center gap-3 font-mono text-xs">
-                <span class="px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-slate-400">
-                    ADMIN_CONSOLE // <strong class="text-amber-400">{{ strtoupper($page_title ?? 'DASHBOARD') }}</strong>
-                </span>
-                <span class="text-slate-600">/</span>
-                <div class="flex items-center gap-2 text-emerald-400 font-bold text-[10px]">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>SYSTEM_ONLINE</span>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-slate-500">
+                    <a href="{{ route('admin.dashboard') }}" class="hover:text-amber-400 transition-colors">{{ __('Admin') }}</a>
+                    <span aria-hidden="true">/</span>
+                    <span class="text-amber-400">{{ __($page_title ?? 'Dashboard') }}</span>
                 </div>
+                <h1 class="mt-1 truncate text-lg font-bold tracking-tight text-white">{{ __($page_title ?? 'Dashboard') }}</h1>
             </div>
 
             {{-- Right Actions Dock --}}
@@ -546,7 +575,7 @@
             </a>
 
             <div class="flex items-center gap-2">
-                <button onclick="toggleAdminMobileNav()" class="p-2 rounded-xl bg-white/[0.03] border border-white/[0.1] text-white">
+                <button type="button" onclick="toggleAdminMobileNav()" class="p-2 rounded-xl bg-white/[0.03] border border-white/[0.1] text-white" aria-label="{{ __('Open admin navigation') }}" aria-controls="admin-mobile-drawer" aria-expanded="false" data-admin-drawer-toggle>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
@@ -555,10 +584,10 @@
         </header>
 
         <!-- Mobile Drawer Navigation -->
-        <div id="admin-mobile-drawer" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden lg:hidden flex-col">
-            <div class="p-4 bg-[#151a21] border-b border-white/10 flex items-center justify-between">
+        <div id="admin-mobile-drawer" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden lg:hidden flex-col" aria-hidden="true">
+            <div class="p-4 bg-[#11151b] border-b border-white/10 flex items-center justify-between">
                 <span class="font-mono font-bold text-white text-sm">{{ __('ADMIN MENU') }}</span>
-                <button onclick="toggleAdminMobileNav()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+                <button type="button" onclick="toggleAdminMobileNav()" class="w-10 h-10 rounded-xl border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 text-xl" aria-label="{{ __('Close admin navigation') }}" data-admin-drawer-toggle>&times;</button>
             </div>
             <div class="flex-1 overflow-y-auto p-4 space-y-2">
                 @foreach ($admin_menu_items as $item)
@@ -579,7 +608,11 @@
         </div>
 
         <!-- Main Workspace Area -->
-        <main class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8 scrollbar-thin relative z-10">
+        <main id="admin-main-content" tabindex="-1" class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8 scrollbar-thin relative z-10">
+            <div class="lg:hidden mb-5">
+                <p class="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-amber-400">{{ __('Admin console') }}</p>
+                <h1 class="mt-1 text-xl font-bold tracking-tight text-white">{{ __($page_title ?? 'Dashboard') }}</h1>
+            </div>
             @if(!empty($platformLicenseRequired))
                 <div class="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 backdrop-blur-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono">
                     <div class="flex items-center gap-3">
@@ -599,8 +632,8 @@
 
         <!-- Footer Bar -->
         <footer class="h-10 border-t border-white/[0.06] bg-[#151a21]/40 flex items-center justify-between px-8 shrink-0 font-mono text-[10px] text-slate-500 z-10">
-            <span>FOYANA PHP Script</span>
-            <span>© {{ date('Y') }} {{ getSetting('name', 'FOYANA') }} · ALL_RIGHTS_RESERVED</span>
+            <span>{{ getSetting('name', 'FOYANA') }} {{ __('Admin Console') }}</span>
+            <span>© {{ date('Y') }} {{ getSetting('name', 'FOYANA') }} · {{ __('All rights reserved') }}</span>
         </footer>
 
     </div>
@@ -779,9 +812,21 @@
 
         function toggleAdminMobileNav() {
             const drawer = document.getElementById('admin-mobile-drawer');
+            const isOpening = drawer.classList.contains('hidden');
             drawer.classList.toggle('hidden');
             drawer.classList.toggle('flex');
+            drawer.setAttribute('aria-hidden', isOpening ? 'false' : 'true');
+            document.querySelectorAll('[data-admin-drawer-toggle]').forEach((button) => {
+                button.setAttribute('aria-expanded', isOpening ? 'true' : 'false');
+            });
         }
+
+        document.addEventListener('keydown', function(event) {
+            const drawer = document.getElementById('admin-mobile-drawer');
+            if (event.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
+                toggleAdminMobileNav();
+            }
+        });
 
         // Submenu accordion handler for sidebar dock
         document.querySelectorAll('.submenu-toggle').forEach(button => {

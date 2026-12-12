@@ -40,6 +40,22 @@ class DashboardController extends Controller
 
         $top_cards['system_equity'] = $system_equity_metrics;
 
+        $operational_metrics = [
+            'pending_deposits' => [
+                'count' => Deposit::where('status', 'pending')->count(),
+                'amount' => Deposit::where('status', 'pending')->sum('total_amount'),
+            ],
+            'pending_withdrawals' => [
+                'count' => Withdrawal::where('status', 'pending')->count(),
+                'amount' => Withdrawal::where('status', 'pending')->sum('amount_payable'),
+            ],
+            'pending_kyc' => $users_metrics['pending_kyc'],
+            'transactions_today' => [
+                'count' => Transaction::whereDate('created_at', today())->count(),
+                'amount' => Transaction::whereDate('created_at', today())->sum('amount'),
+            ],
+        ];
+
         $chart_data = [
             'account_balance' => $system_equity_metrics['users_balance'],
         ];
@@ -218,6 +234,7 @@ class DashboardController extends Controller
         return view('templates.' . $template . '.blades.admin.dashboard', compact(
             'page_title',
             'top_cards',
+            'operational_metrics',
             'chart_data',
             'graph_data',
             'recent_data',
