@@ -13,7 +13,7 @@ class OveriewController extends Controller
     //index
     public function index()
     {
-        $page_title = __('Legal Disclosures & Terms');
+        $page_title = __('Settings Control Center');
         $template = config('site.template');
         return view("templates.$template.blades.admin.settings.index", compact('page_title', 'template'));
     }
@@ -687,4 +687,3 @@ class OveriewController extends Controller
         return $pdf->download('security-audit-report-' . date('Y-m-d-H-i-s') . '.pdf');
     }
 }
-

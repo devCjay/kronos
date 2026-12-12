@@ -1,7 +1,7 @@
 @php
     $settingGroups = [
         'System' => [
-            ['title' => 'Legal & Terms', 'route' => 'admin.settings.index', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+            ['title' => 'Settings Overview', 'route' => 'admin.settings.index', 'icon' => 'M4 6h16M4 12h16M4 18h7'],
             ['title' => 'General Settings', 'route' => 'admin.settings.core', 'icon' => 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4'],
             ['title' => 'System & Server', 'route' => 'admin.settings.system', 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z'],
             ['title' => 'Email Settings', 'route' => 'admin.settings.email', 'icon' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
@@ -32,9 +32,16 @@
     ];
 @endphp
 
-<div class="space-y-6 font-mono text-xs" id="sideBarSelector">
+<div class="space-y-4 font-mono text-xs" id="sideBarSelector">
+    <div class="sticky top-0 z-10 bg-[#151a21] pb-2">
+        <label for="settings-nav-search" class="sr-only">{{ __('Search settings') }}</label>
+        <div class="relative">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="settings-nav-search" type="search" placeholder="{{ __('Search settings...') }}" class="w-full rounded-xl border border-white/[0.08] bg-black/20 py-2 pl-9 pr-3 text-[11px] text-white placeholder:text-slate-600 focus:border-amber-400/50 focus:outline-none">
+        </div>
+    </div>
     @foreach ($settingGroups as $groupName => $items)
-        <div class="space-y-1">
+        <div class="settings-nav-group space-y-1" data-settings-group>
             <div class="px-3 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-500">
                 {{ str_replace('_', ' ', $groupName) }}
             </div>
@@ -44,6 +51,8 @@
                     $isActive = request()->routeIs($item['route']) || (str_contains($item['route'], 'blockchain') && request()->routeIs('admin.settings.blockchain.*'));
                 @endphp
                 <a href="{{ $url }}"
+                    data-settings-item data-settings-label="{{ strtolower(__($item['title']) . ' ' . __($groupName)) }}"
+                    @if($isActive) aria-current="page" @endif
                     class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all group {{ $isActive ? 'bg-amber-500/10 border border-amber-500/20 text-white shadow-[0_0_15px_rgba(247,166,0,0.1)]' : 'border border-transparent text-slate-400 hover:bg-white/[0.03] hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors {{ $isActive ? 'bg-amber-400 text-black shadow-[0_0_10px_rgba(247,166,0,0.3)]' : 'bg-white/5 text-slate-400 group-hover:bg-white/10 group-hover:text-white' }}">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -60,4 +69,33 @@
             @endforeach
         </div>
     @endforeach
+    <p id="settings-nav-empty" class="hidden px-3 py-5 text-center text-[10px] uppercase tracking-wider text-slate-500">{{ __('No settings found') }}</p>
 </div>
+
+@once
+    @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const search = document.getElementById('settings-nav-search');
+                if (!search) return;
+                const groups = [...document.querySelectorAll('[data-settings-group]')];
+                const empty = document.getElementById('settings-nav-empty');
+                search.addEventListener('input', function () {
+                    const term = this.value.trim().toLowerCase();
+                    let visibleItems = 0;
+                    groups.forEach((group) => {
+                        let groupItems = 0;
+                        group.querySelectorAll('[data-settings-item]').forEach((item) => {
+                            const visible = !term || item.dataset.settingsLabel.includes(term);
+                            item.classList.toggle('hidden', !visible);
+                            if (visible) groupItems++;
+                        });
+                        group.classList.toggle('hidden', groupItems === 0);
+                        visibleItems += groupItems;
+                    });
+                    empty.classList.toggle('hidden', visibleItems !== 0);
+                });
+            });
+        </script>
+    @endpush
+@endonce
