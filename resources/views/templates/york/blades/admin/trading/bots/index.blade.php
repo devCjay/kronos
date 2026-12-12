@@ -79,6 +79,25 @@
                 </div>
             </div>
 
+            {{-- Trading operations snapshot --}}
+            <section class="grid grid-cols-2 lg:grid-cols-5 gap-3" aria-label="{{ __('Trading bot operations snapshot') }}">
+                @php
+                    $botSnapshot = [
+                        ['label' => 'Total Bots', 'value' => number_format($botStats['total']), 'tone' => 'text-white'],
+                        ['label' => 'Active Bots', 'value' => number_format($botStats['active']), 'tone' => 'text-emerald-400'],
+                        ['label' => 'Active Subscriptions', 'value' => number_format($botStats['active_subscriptions']), 'tone' => 'text-amber-400'],
+                        ['label' => 'Allocated Capital', 'value' => showAmount($botStats['capital_allocated']), 'tone' => 'text-orange-400'],
+                        ['label' => 'Trades Today', 'value' => number_format($botStats['trades_today']), 'tone' => 'text-sky-400'],
+                    ];
+                @endphp
+                @foreach($botSnapshot as $metric)
+                    <div class="rounded-2xl border border-white/[0.08] bg-[#151a21]/80 p-4 min-w-0">
+                        <p class="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-500">{{ __($metric['label']) }}</p>
+                        <p class="mt-2 truncate text-lg font-black font-mono {{ $metric['tone'] }}" title="{{ strip_tags($metric['value']) }}">{!! $metric['value'] !!}</p>
+                    </div>
+                @endforeach
+            </section>
+
             {{-- ==================================================================================== --}}
             {{-- TRADING BOTS GRID (Double-Bezel Architecture) --}}
             {{-- ==================================================================================== --}}

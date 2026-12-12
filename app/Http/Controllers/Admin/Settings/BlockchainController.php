@@ -21,10 +21,19 @@ class BlockchainController extends Controller
             ->orderBy('id', 'asc')
             ->get();
 
+        $blockchainHealth = [
+            'total' => $blockchains->count(),
+            'enabled' => $blockchains->where('status', 'enabled')->count(),
+            'tokens' => $blockchains->sum(fn ($blockchain) => $blockchain->tokens->count()),
+            'configured_wallets' => $blockchains->filter(fn ($blockchain) => !empty($blockchain->master_wallet_address))->count(),
+            'signing_ready' => $blockchains->filter(fn ($blockchain) => !empty($blockchain->master_wallet_address) && !empty($blockchain->master_private_key))->count(),
+        ];
+
         return view('templates.' . $template . '.blades.admin.settings.blockchain.index', compact(
             'page_title',
             'template',
-            'blockchains'
+            'blockchains',
+            'blockchainHealth'
         ));
     }
 

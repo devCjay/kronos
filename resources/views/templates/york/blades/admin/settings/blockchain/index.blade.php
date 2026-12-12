@@ -31,6 +31,25 @@
             </div>
         </div>
 
+        {{-- Network readiness snapshot --}}
+        <section class="grid grid-cols-2 md:grid-cols-5 gap-3" aria-label="{{ __('Blockchain network readiness') }}">
+            @php
+                $networkSnapshot = [
+                    ['label' => 'Networks', 'value' => $blockchainHealth['total'], 'tone' => 'text-white'],
+                    ['label' => 'Enabled', 'value' => $blockchainHealth['enabled'], 'tone' => 'text-emerald-400'],
+                    ['label' => 'Tokens', 'value' => $blockchainHealth['tokens'], 'tone' => 'text-amber-400'],
+                    ['label' => 'Wallets Configured', 'value' => $blockchainHealth['configured_wallets'], 'tone' => 'text-sky-400'],
+                    ['label' => 'Signing Ready', 'value' => $blockchainHealth['signing_ready'], 'tone' => $blockchainHealth['signing_ready'] === $blockchainHealth['enabled'] ? 'text-emerald-400' : 'text-rose-400'],
+                ];
+            @endphp
+            @foreach($networkSnapshot as $metric)
+                <div class="rounded-2xl border border-white/[0.08] bg-[#151a21]/80 p-4">
+                    <p class="text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __($metric['label']) }}</p>
+                    <p class="mt-2 text-xl font-black {{ $metric['tone'] }}">{{ number_format($metric['value']) }}</p>
+                </div>
+            @endforeach
+        </section>
+
         {{-- ==================================================================================== --}}
         {{-- MAIN LAYOUT: SIDEBAR + CONTENT --}}
         {{-- ==================================================================================== --}}

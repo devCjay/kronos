@@ -22,8 +22,15 @@ class TradingBotController extends Controller
     {
         $page_title = __('Global Trading Bots');
         $bots = TradingBot::latest()->paginate(getSetting('pagination', 15));
+        $botStats = [
+            'total' => TradingBot::count(),
+            'active' => TradingBot::where('is_active', true)->count(),
+            'active_subscriptions' => TradingBotActivation::where('status', 'active')->count(),
+            'capital_allocated' => (float) TradingBotActivation::where('status', 'active')->sum('amount'),
+            'trades_today' => TradingBotLog::whereDate('created_at', today())->count(),
+        ];
 
-        return view('templates.' . config('site.template') . '.blades.admin.trading.bots.index', compact('page_title', 'bots'));
+        return view('templates.' . config('site.template') . '.blades.admin.trading.bots.index', compact('page_title', 'bots', 'botStats'));
     }
 
     /**
