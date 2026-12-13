@@ -49,110 +49,57 @@
             scrollbar-color: rgba(247, 166, 0, 0.2) transparent;
         }
 
-        /* 1. Sidebar width and items alignment */
+        /* Fixed desktop sidebar: no hover-triggered collapse or expansion. */
         .york-sidebar {
-            width: 5rem !important; /* w-20 */
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        }
-        .york-sidebar:hover {
-            width: 18rem !important; /* w-72 */
+            width: 18rem !important;
             align-items: stretch !important;
         }
 
-        /* 2. Logo name visibility */
         .york-logo-name {
-            opacity: 0;
-            width: 0;
-            display: none;
-            transition: opacity 0.3s ease, width 0.3s ease;
-        }
-        .york-sidebar:hover .york-logo-name {
-            opacity: 1;
-            width: auto;
-            display: inline-block;
+            opacity: 1 !important;
+            width: auto !important;
+            display: inline-block !important;
         }
 
-        /* 3. Navigation items padding and alignment */
         .york-nav {
-            align-items: center !important;
-            transition: all 0.3s ease;
-        }
-        .york-sidebar:hover .york-nav {
             align-items: stretch !important;
             padding-left: 1rem !important;
             padding-right: 1rem !important;
         }
 
-        /* 4. Link buttons width and alignment */
         .york-nav a, .york-nav .submenu-toggle {
-            justify-content: center !important;
-            width: 3rem !important; /* w-12 */
-            transition: all 0.3s ease !important;
-        }
-        .york-sidebar:hover .york-nav a, .york-sidebar:hover .york-nav .submenu-toggle {
             justify-content: flex-start !important;
             width: 100% !important;
             padding-left: 1rem !important;
             padding-right: 1rem !important;
         }
 
-        /* 5. Submenu content padding correction */
-        .york-sidebar:hover .submenu-content {
+        .york-sidebar .submenu-content {
             padding-left: 2.5rem !important;
         }
 
-        /* 6. Text Labels visibility */
         .sidebar-label {
-            opacity: 0;
-            width: 0;
-            display: none;
-            transition: opacity 0.3s ease;
-        }
-        .york-sidebar:hover .sidebar-label {
-            opacity: 1;
-            width: auto;
-            display: inline-block;
+            opacity: 1 !important;
+            width: auto !important;
+            display: inline-block !important;
             margin-left: 0.75rem !important;
         }
 
-        /* 7. Submenu arrow visibility */
         .submenu-arrow {
-            opacity: 0;
-            width: 0;
-            display: none;
-            transition: opacity 0.3s ease;
-        }
-        .york-sidebar:hover .submenu-arrow {
-            opacity: 1;
-            width: auto;
-            display: inline-block;
+            opacity: 1 !important;
+            width: 1rem !important;
+            display: inline-block !important;
         }
 
-        /* 8. User profile footer panel layout */
         .york-profile-btn {
-            justify-content: center !important;
-            transition: all 0.3s ease !important;
-        }
-        .york-sidebar:hover .york-profile-btn {
             justify-content: flex-start !important;
             padding-left: 0.75rem !important;
         }
         .york-profile-details {
-            opacity: 0;
-            width: 0;
-            display: none;
-            transition: opacity 0.3s ease;
-        }
-        .york-sidebar:hover .york-profile-details {
-            opacity: 1;
-            width: auto;
-            display: block;
+            opacity: 1 !important;
+            width: auto !important;
+            display: block !important;
             margin-left: 0.75rem !important;
-        }
-
-        /* 9. Hide submenu child links completely when sidebar is collapsed */
-        aside:not(:hover) .submenu-content {
-            display: none !important;
         }
     </style>
     {!! getSetting('header_scripts') !!}
@@ -167,12 +114,12 @@
 
     <!-- Sidebar DOCK -->
     <aside
-        class="hidden lg:flex flex-col w-20 hover:w-72 bg-gradient-to-b from-[#0a0a0c] to-[#040404] border-r border-white/[0.08] h-screen sticky top-0 z-30 transition-all duration-300 items-center hover:items-stretch py-6 group/sidebar york-sidebar">
+        class="hidden lg:flex w-72 flex-col items-stretch bg-gradient-to-b from-[#0a0a0c] to-[#040404] border-r border-white/[0.08] h-screen sticky top-0 z-30 py-6 group/sidebar york-sidebar">
         <!-- Logo Area -->
         <div class="h-16 flex items-center px-4 mb-8 shrink-0 w-full overflow-hidden relative">
             <a href="{{ route('user.dashboard') }}" class="flex items-center gap-3 w-full max-w-full">
                 {{-- Collapsed State Logo (Square) --}}
-                <div class="flex items-center justify-center shrink-0 group-hover/sidebar:hidden transition-all duration-300 w-10 h-10">
+                <div class="hidden items-center justify-center shrink-0 w-10 h-10">
                     @if (getSetting('logo_square'))
                         <img src="{{ asset('assets/images/' . getSetting('logo_square')) }}"
                             alt="{{ getSetting('name') }}"
@@ -185,7 +132,7 @@
                 </div>
 
                 {{-- Expanded State Logo (Rectangle) --}}
-                <div class="hidden group-hover/sidebar:flex items-center shrink-0 transition-all duration-300 max-w-[180px] overflow-hidden">
+                <div class="flex items-center shrink-0 max-w-[180px] overflow-hidden">
                     @if (getSetting('logo_rectangle'))
                         <img src="{{ asset('assets/images/' . getSetting('logo_rectangle')) }}"
                             alt="{{ getSetting('name') }}"
@@ -209,7 +156,7 @@
         </div>
 
         <!-- Navigation DOCK items -->
-        <nav class="flex-1 w-full px-2 hover:px-4 flex flex-col items-center hover:items-stretch gap-4 overflow-y-auto scrollbar-hide york-nav">
+        <nav class="flex-1 w-full px-4 flex flex-col items-stretch gap-4 overflow-y-auto scrollbar-hide york-nav">
             @foreach ($user_menu_items as $item)
                 @php
                     // Determine active state for parent or any child
@@ -275,11 +222,6 @@
                             </span>
                         </a>
 
-                        {{-- Tooltip (Only visible when sidebar NOT hovered) --}}
-                        <div class="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 rounded-lg bg-black border border-white/[0.08] text-white text-xs font-semibold whitespace-nowrap shadow-2xl opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto group-hover/sidebar:hidden transition-all duration-200 z-50">
-                            {{ __($item->label) }}
-                            <div class="absolute right-full top-1/2 -translate-y-1/2 border-8 border-transparent border-r-black"></div>
-                        </div>
                     </div>
                 @endif
             @endforeach
