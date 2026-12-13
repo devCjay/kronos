@@ -3,6 +3,14 @@
 @section('title', $page_title . ' - ' . getSetting('name'))
 @section('page_title', $page_title)
 
+@php
+    $cmsSections = isset($cmsPage) && $cmsPage ? $cmsPage->enabledSections->keyBy('section_key') : collect();
+    $cmsHero = $cmsSections->get('hero')?->content ?? [];
+    $cmsStory = $cmsSections->get('story')?->content ?? [];
+    $cmsTeam = $cmsSections->get('team')?->content ?? [];
+    $cmsFinalCta = $cmsSections->get('final_cta')?->content ?? [];
+@endphp
+
 @section('content')
     <style>
         @media (prefers-reduced-motion: reduce) {
@@ -10,6 +18,7 @@
         }
     </style>
     <div class="relative bg-[#0b0e11] pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden isolate">
+        @include('templates.york.blades.pages.partials.cms-hero-media', ['hero' => $cmsHero])
         
         {{-- Ambient Background Glows --}}
         <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[150px] -z-10 pointer-events-none animate-pulse" style="animation-duration: 9s;"></div>
@@ -22,16 +31,13 @@
             <div class="max-w-3xl mx-auto text-center mb-20 sm:mb-28">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest mb-6 shadow-[0_0_20px_rgba(247,166,0,0.15)]">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    {{ __('ABOUT :site_name', ['site_name' => strtoupper(getSetting('name'))]) }}
+                    {{ $cmsHero['eyebrow'] ?? __('ABOUT :site_name', ['site_name' => strtoupper(getSetting('name'))]) }}
                 </div>
                 <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08] mb-6">
-                    {{ __('Making Automated Crypto Trading') }} <br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400">
-                        {{ __('Accessible to Everyone.') }}
-                    </span>
+                    {{ $cmsHero['title'] ?? __('Making Automated Crypto Trading Accessible to Everyone.') }}
                 </h1>
                 <p class="text-base sm:text-xl text-slate-400 font-body leading-relaxed max-w-2xl mx-auto">
-                    {{ __(':site_name provides a clear interface for exploring automated trading strategies, reviewing configured parameters, and managing account activity.', ['site_name' => getSetting('name')]) }}
+                    {{ $cmsHero['description'] ?? __(':site_name provides a clear interface for exploring automated trading strategies, reviewing configured parameters, and managing account activity.', ['site_name' => getSetting('name')]) }}
                 </p>
             </div>
 
@@ -48,11 +54,11 @@
                     </div>
 
                     <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight mb-6">
-                        {{ __('Empowering Every Trader with Smart Tools.') }}
+                        {{ $cmsStory['heading'] ?? __('Empowering Every Trader with Smart Tools.') }}
                     </h2>
                     <div class="space-y-4 text-slate-400 text-sm font-body leading-relaxed">
                         <p>
-                            {{ __('Built to break down the barrier between complex trading tools and everyday investors, :site_name makes automated AI trading bots accessible to all.', ['site_name' => getSetting('name')]) }}
+                            {{ $cmsStory['body'] ?? __('Built to break down the barrier between complex trading tools and everyday investors, :site_name makes automated AI trading bots accessible to all.', ['site_name' => getSetting('name')]) }}
                         </p>
                         <p>
                             {{ __('The platform brings strategy discovery, account funding records, plan monitoring, and withdrawal requests into one consistent experience.') }}
@@ -131,17 +137,17 @@
             </div>
 
             {{-- Leadership Team Section --}}
-            <div id="team" class="mb-28">
+            <div id="team" @class(['mb-28', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('team')])>
                 <div class="text-center max-w-3xl mx-auto mb-16">
                     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest mb-4 shadow-[0_0_20px_rgba(247,166,0,0.15)]">
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                         {{ __('LEADERSHIP TEAM') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
-                        {{ __('Meet Our Published Leadership Team') }}
+                        {{ $cmsTeam['heading'] ?? __('Meet Our Published Leadership Team') }}
                     </h2>
                     <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto font-body">
-                        {{ __('Learn about the people and roles currently published by the platform.') }}
+                        {{ $cmsTeam['description'] ?? __('Learn about the people and roles currently published by the platform.') }}
                     </p>
                 </div>
 
@@ -195,19 +201,19 @@
             </div>
 
             {{-- Final CTA Section --}}
-            <div class="relative rounded-3xl bg-[#151a21]/95 border border-amber-500/30 p-10 sm:p-16 text-center overflow-hidden shadow-2xl">
+            <div @class(['relative rounded-3xl bg-[#151a21]/95 border border-amber-500/30 p-10 sm:p-16 text-center overflow-hidden shadow-2xl', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('final_cta')])>
                 <div class="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 blur-3xl rounded-full pointer-events-none"></div>
 
                 <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-6">
-                    {{ auth()->check() ? __('Continue Exploring Strategies') : __('Explore Automated Trading') }}
+                    {{ $cmsFinalCta['heading'] ?? (auth()->check() ? __('Continue Exploring Strategies') : __('Explore Automated Trading')) }}
                 </h2>
                 <p class="text-slate-400 text-sm max-w-xl mx-auto mb-8 font-body">
-                    {{ __('Compare published strategies and review their parameters, duration, and risks before making a decision.') }}
+                    {{ $cmsFinalCta['body'] ?? __('Compare published strategies and review their parameters, duration, and risks before making a decision.') }}
                 </p>
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
                     <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.register') }}"
                         class="w-full sm:w-auto py-4 px-8 bg-[#f7a600] hover:bg-amber-300 text-[#0b0e11] font-black uppercase text-xs tracking-widest rounded-2xl shadow-[0_0_30px_rgba(247,166,0,0.3)] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300/60">
-                        {{ auth()->check() ? __('View Trading Bots') : __('Create Account') }}
+                        {{ $cmsFinalCta['primary_cta_label'] ?? (auth()->check() ? __('View Trading Bots') : __('Create Account')) }}
                     </a>
                 </div>
             </div>

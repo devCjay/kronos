@@ -51,6 +51,7 @@ class CmsPage extends Model
     public function creator() { return $this->belongsTo(Admin::class, 'created_by'); }
     public function updater() { return $this->belongsTo(Admin::class, 'updated_by'); }
     public function publisher() { return $this->belongsTo(Admin::class, 'published_by'); }
+    public function auditLogs() { return $this->hasMany(CmsAuditLog::class); }
 
     public function scopePublished($query)
     {

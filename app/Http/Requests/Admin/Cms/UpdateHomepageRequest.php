@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Cms;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Services\Cms\CmsEditorialValidator;
 
 class UpdateHomepageRequest extends FormRequest
 {
@@ -26,5 +27,13 @@ class UpdateHomepageRequest extends FormRequest
             'sections.*.settings' => ['required', 'array'],
             'sections.*.settings.preset' => ['required', Rule::in(config('cms.presentation_presets', []))],
         ];
+    }
+
+    public function after(): array
+    {
+        return [function ($validator) {
+            $definitions = collect(config('cms.homepage_sections', []))->map(fn ($definition) => ['content' => $definition['content'] ?? [], 'settings' => $definition['settings'] ?? ['preset' => 'default']])->all();
+            foreach (app(CmsEditorialValidator::class)->validateSections($this->input('sections', []), $definitions) as $field => $messages) foreach ($messages as $message) $validator->errors()->add($field, $message);
+        }];
     }
 }

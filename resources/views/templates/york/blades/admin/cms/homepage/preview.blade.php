@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex,nofollow"><title>{{ __('Homepage Draft Preview') }}</title>
+    <meta name="robots" content="noindex,nofollow"><title>{{ __(':page Draft Preview', ['page' => $page->title]) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#0b0e11] text-white antialiased">
@@ -20,8 +20,9 @@
             @continue(!$section->is_enabled)
             @php $content = $section->content ?? []; $preset = $section->settings['preset'] ?? 'default'; @endphp
             <section class="relative overflow-hidden border-b border-white/[0.06] {{ $section->section_key === 'hero' ? 'min-h-[72vh] py-24' : 'py-16 sm:py-24' }}">
+                @if($section->section_key === 'hero') @include('templates.york.blades.pages.partials.cms-hero-media', ['hero' => $content]) @endif
                 @if($section->section_key === 'hero')<div class="absolute left-1/2 top-1/3 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-amber-500/20 blur-[110px]"></div>@endif
-                <div class="mx-auto max-w-7xl px-5 sm:px-8">
+                <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
                     <div class="mb-5 flex flex-wrap items-center gap-2"><span class="border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-amber-400">{{ str_replace('_', ' ', $section->section_key) }}</span><span class="text-[9px] uppercase tracking-widest text-slate-600">{{ $preset }}</span></div>
                     @if(!empty($content['eyebrow']))<p class="mb-4 text-[11px] font-bold uppercase tracking-[.2em] text-amber-400">{{ $content['eyebrow'] }}</p>@endif
                     @if(!empty($content['title']))<h1 class="max-w-5xl text-4xl font-black tracking-tight sm:text-6xl">{{ $content['title'] }} <span class="text-amber-400">{{ $content['highlighted_title'] ?? '' }}</span></h1>@endif

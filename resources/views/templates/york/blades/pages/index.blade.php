@@ -1,10 +1,29 @@
 @extends('templates.york.blades.layouts.front')
 
+@php
+    $cmsSections = isset($cmsPage) && $cmsPage ? $cmsPage->enabledSections->keyBy('section_key') : collect();
+    $cmsHero = $cmsSections->get('hero')?->content ?? [];
+    $cmsMarket = $cmsSections->get('market_snapshot')?->content ?? [];
+    $cmsVenues = $cmsSections->get('exchange_venues')?->content ?? [];
+    $cmsBots = $cmsSections->get('trading_bots')?->content ?? [];
+    $cmsProjection = $cmsSections->get('projection_calculator')?->content ?? [];
+    $cmsBenefits = $cmsSections->get('platform_benefits')?->content ?? [];
+    $cmsHow = $cmsSections->get('how_it_works')?->content ?? [];
+    $cmsActivity = $cmsSections->get('account_activity')?->content ?? [];
+    $cmsNetworks = $cmsSections->get('blockchain_networks')?->content ?? [];
+    $cmsCompliance = $cmsSections->get('compliance')?->content ?? [];
+    $cmsTeam = $cmsSections->get('team')?->content ?? [];
+    $cmsReviews = $cmsSections->get('reviews')?->content ?? [];
+    $cmsFaq = $cmsSections->get('faq')?->content ?? [];
+    $cmsFinalCta = $cmsSections->get('final_cta')?->content ?? [];
+@endphp
+
 @section('content')
     {{-- ════════════════════════════════════════════════════════════════════════════════
          HERO DECK: ALGORITHMIC COMMAND CENTER & KINETIC TERMINAL
     ════════════════════════════════════════════════════════════════════════════════ --}}
     <section class="relative min-h-[100dvh] pt-28 sm:pt-32 pb-20 sm:pb-28 flex flex-col justify-between overflow-hidden bg-[#0b0e11] isolate">
+        @include('templates.york.blades.pages.partials.cms-hero-media', ['hero' => $cmsHero])
         {{-- SVG Laser Dash Tracers Overlay (Effects 1 & 2: Moon Arc Edge Tracer + Data Pipeline Circuit) --}}
         <div class="absolute inset-0 pointer-events-none -z-10">
             <svg class="w-full h-full" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -150,11 +169,11 @@
                     <div>
                         <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
                             <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400">
-                                {{ __('Automate Your Trading.') }}
+                                {{ $cmsHero['title'] ?? __('Automate Your Trading.') }}
                             </span> <br>
                             <span class="inline-flex items-baseline text-white"
-                                  data-phrase="{{ __('Grow Your Portfolio.') }}"
-                                  aria-label="{{ __('Grow Your Portfolio.') }}"
+                                  data-phrase="{{ $cmsHero['highlighted_title'] ?? __('Grow Your Portfolio.') }}"
+                                  aria-label="{{ $cmsHero['highlighted_title'] ?? __('Grow Your Portfolio.') }}"
                                   x-data="{
                                     text: '',
                                     phrase: '',
@@ -185,7 +204,7 @@
                                         setTimeout(() => type(), 500);
                                     }
                                   ">
-                                <span aria-hidden="true" x-text="text">{{ __('Grow Your Portfolio.') }}</span>
+                                <span aria-hidden="true" x-text="text">{{ $cmsHero['highlighted_title'] ?? __('Grow Your Portfolio.') }}</span>
                                 <span aria-hidden="true"
                                       class="ml-1 inline-block h-[0.9em] w-[3px] rounded-full bg-amber-400 align-[-0.05em] shadow-[0_0_12px_rgba(247,166,0,0.9)]"
                                       :class="animating ? 'animate-pulse opacity-100' : 'opacity-0'">
@@ -196,7 +215,7 @@
 
                     {{-- Subheadline --}}
                     <p class="text-base sm:text-lg text-slate-400 font-body leading-relaxed max-w-[54ch]">
-                        {{ __('Choose an automated trading strategy, allocate your preferred balance, and monitor recorded performance from one secure crypto dashboard.') }}
+                        {{ $cmsHero['description'] ?? __('Choose an automated trading strategy, allocate your preferred balance, and monitor recorded performance from one secure crypto dashboard.') }}
                     </p>
 
                     {{-- Action CTA Group matching Dashboard Quick Action Buttons --}}
@@ -350,13 +369,13 @@
     {{-- ==================================================================================== --}}
     {{-- SUPPORTED STRATEGY VENUES --}}
     {{-- ==================================================================================== --}}
-    <section aria-labelledby="strategy-venues-title" class="relative py-14 sm:py-20 border-y border-white/[0.06] bg-gradient-to-b from-[#0b0e11] via-[#12161c] to-[#0b0e11] overflow-hidden isolate">
+    <section aria-labelledby="strategy-venues-title" @class(['relative py-14 sm:py-20 border-y border-white/[0.06] bg-gradient-to-b from-[#0b0e11] via-[#12161c] to-[#0b0e11] overflow-hidden isolate', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('exchange_venues')])>
         {{-- Ambient Corner Glows --}}
         <div class="absolute -top-24 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
         <div class="absolute -bottom-24 right-1/4 w-80 h-80 bg-[#f7a600]/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-10">
-            <h2 id="strategy-venues-title" class="sr-only">{{ __('Supported strategy venues') }}</h2>
+            <h2 id="strategy-venues-title" class="sr-only">{{ $cmsVenues['heading'] ?? __('Supported strategy venues') }}</h2>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-xl">
@@ -456,7 +475,7 @@
     {{-- ==================================================================================== --}}
     {{-- SECTION 2: PRODUCT PILLAR 1 — AUTONOMOUS AI BOT FLEET (BENTO GRID 2.0) --}}
     {{-- ==================================================================================== --}}
-    <section class="relative py-24 sm:py-32 bg-[#0b0e11] isolate overflow-hidden">
+    <section @class(['relative py-24 sm:py-32 bg-[#0b0e11] isolate overflow-hidden', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('trading_bots')])>
         {{-- Ambient Layered Glow Blobs --}}
         <div class="absolute top-1/4 left-0 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[150px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 9s;"></div>
         <div class="absolute bottom-10 right-0 w-[500px] h-[500px] bg-orange-600/15 rounded-full blur-[140px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 12s;"></div>
@@ -471,10 +490,10 @@
                     {{ __('AUTOMATED TRADING BOTS') }}
                 </div>
                 <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08] mb-6">
-                    {{ __('Automation built around your strategy') }}
+                    {{ $cmsBots['heading'] ?? __('Automation built around your strategy') }}
                 </h2>
                 <p class="text-base sm:text-lg text-slate-400 font-body leading-relaxed max-w-2xl mx-auto mb-10">
-                    {{ __('Explore rule-based bot strategies, compare their market focus and choose an approach that fits your goals. Trading involves risk, and strategy results can vary with market conditions.') }}
+                    {{ $cmsBots['description'] ?? __('Explore rule-based bot strategies, compare their market focus and choose an approach that fits your goals. Trading involves risk, and strategy results can vary with market conditions.') }}
                 </p>
 
                 {{-- Interactive Filter Pill Bar --}}
@@ -498,8 +517,9 @@
             </div>
 
             {{-- Market snapshot cards; controller data may fall back to illustrative values --}}
+            @if(!isset($cmsPage) || !$cmsPage || $cmsSections->has('market_snapshot'))
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 mb-4">
-                <p class="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.18em] text-slate-500">{{ __('Market snapshot') }}</p>
+                <p class="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.18em] text-slate-500">{{ $cmsMarket['heading'] ?? __('Market snapshot') }}</p>
                 <p class="text-[10px] text-slate-600">{{ __('Reference data · prices may be delayed') }}</p>
             </div>
             <div class="grid grid-cols-1 min-[430px]:grid-cols-2 md:grid-cols-4 gap-4 mb-12">
@@ -549,6 +569,7 @@
                 @endforeach
             </div>
 
+            @endif
             {{-- Strategy catalogue --}}
             @if ($featuredBots->count() > 0)
                 <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
@@ -1216,7 +1237,7 @@
     {{-- ==================================================================================== --}}
     {{-- SECTION 3: INTERACTIVE YIELD & PROFIT SIMULATOR (CALCULATOR CONSOLE) --}}
     {{-- ==================================================================================== --}}
-    <section class="relative py-24 sm:py-32 bg-[#0b0e11] isolate overflow-hidden">
+    <section @class(['relative py-24 sm:py-32 bg-[#0b0e11] isolate overflow-hidden', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('projection_calculator')])>
         {{-- Ambient Layered Glow Blobs --}}
         <div class="absolute top-1/3 left-0 w-[550px] h-[550px] bg-amber-500/10 rounded-full blur-[150px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 8s;"></div>
         <div class="absolute bottom-10 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 10s;"></div>
@@ -1230,10 +1251,10 @@
                     {{ __('STRATEGY PROJECTION') }}
                 </div>
                 <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.12] mb-5">
-                    {{ __('Explore a Strategy Scenario') }}
+                    {{ $cmsProjection['heading'] ?? __('Explore a Strategy Scenario') }}
                 </h2>
                 <p class="text-base sm:text-lg text-slate-400 font-body leading-relaxed">
-                    {{ __('Adjust the amount and duration to explore a mathematical projection based on a published strategy range. Projections are illustrative and are not guaranteed results.') }}
+                    {{ $cmsProjection['description'] ?? __('Adjust the amount and duration to explore a mathematical projection based on a published strategy range. Projections are illustrative and are not guaranteed results.') }}
                 </p>
             </div>
 
@@ -1457,7 +1478,7 @@
     {{-- ==================================================================================== --}}
     {{-- SECTION 6: NATIVE ON-CHAIN INFRASTRUCTURE --}}
     {{-- ==================================================================================== --}}
-    <section id="infrastructure" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
+    <section id="infrastructure" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('blockchain_networks')])>
         {{-- Background Accents --}}
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-500/5 rounded-full blur-[180px] pointer-events-none select-none -z-10"></div>
 
@@ -1468,11 +1489,10 @@
                     {{ __('SUPPORTED CRYPTO NETWORKS') }}
                 </div>
                 <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight mb-4">
-                    {{ __('Configured Crypto') }} <br class="hidden sm:inline">
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Network Options.') }}</span>
+                    {{ $cmsNetworks['heading'] ?? __('Configured Crypto Network Options.') }}
                 </h2>
                 <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                    {{ __('Review the blockchain networks configured for account deposits and withdrawal requests. Availability depends on the selected asset and current platform settings.') }}
+                    {{ $cmsNetworks['description'] ?? __('Review the blockchain networks configured for account deposits and withdrawal requests. Availability depends on the selected asset and current platform settings.') }}
                 </p>
             </div>
 
@@ -1515,7 +1535,7 @@
     {{-- ==================================================================================== --}}
     {{-- SECTION: SECURITY & ACCOUNT CONTROLS --}}
     {{-- ==================================================================================== --}}
-    <section id="security" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
+    <section id="security" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('platform_benefits')])>
         {{-- Background Glow Blobs --}}
         <div class="absolute top-1/2 left-1/3 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[180px] pointer-events-none select-none -z-10"></div>
 
@@ -1526,11 +1546,10 @@
                     {{ __('SECURITY & ACCOUNT PROTECTION') }}
                 </div>
                 <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight mb-4">
-                    {{ __('Clear Controls for') }} <br class="hidden sm:inline">
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Account and Strategy Access.') }}</span>
+                    {{ $cmsBenefits['heading'] ?? __('Clear Controls for Account and Strategy Access.') }}
                 </h2>
                 <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                    {{ __('Use account authentication, transaction records, strategy limits, and withdrawal review tools to manage activity from one dashboard.') }}
+                    {{ $cmsBenefits['body'] ?? __('Use account authentication, transaction records, strategy limits, and withdrawal review tools to manage activity from one dashboard.') }}
                 </p>
             </div>
 
@@ -1594,7 +1613,7 @@
     {{-- ==================================================================================== --}}
     {{-- SECTION 7: HOW IT WORKS — 3-STEP EXECUTION PIPELINE --}}
     {{-- ==================================================================================== --}}
-    <section id="how-it-works" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
+    <section id="how-it-works" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('how_it_works')])>
         {{-- Background Glow Blobs --}}
         <div class="absolute top-1/3 right-0 w-[500px] h-[500px] bg-orange-600/10 rounded-full blur-[160px] pointer-events-none select-none -z-10"></div>
 
@@ -1605,11 +1624,10 @@
                     {{ __('HOW IT WORKS') }}
                 </div>
                 <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight mb-4">
-                    {{ __('Start Automated Trading') }} <br class="hidden sm:inline">
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('in 3 Simple Steps.') }}</span>
+                    {{ $cmsHow['heading'] ?? __('Start Automated Trading in 3 Simple Steps.') }}
                 </h2>
                 <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                    {{ __('Choose an automated bot, allocate your preferred balance, and monitor recorded activity from your dashboard.') }}
+                    {{ $cmsHow['body'] ?? __('Choose an automated bot, allocate your preferred balance, and monitor recorded activity from your dashboard.') }}
                 </p>
             </div>
 
@@ -1684,7 +1702,7 @@
     {{-- ==================================================================================== --}}
     {{-- SECTION 8: LIVE EXECUTION LEDGER & VERIFIED AUDIT STREAM --}}
     {{-- ==================================================================================== --}}
-    <section id="ledger" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
+    <section id="ledger" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('account_activity')])>
         <div class="container mx-auto px-4 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-12 items-center">
                 <div>
@@ -1692,7 +1710,7 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                         {{ __('ACCOUNT ACTIVITY') }}
                     </div>
-                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">{{ __('Records you can review from your dashboard.') }}</h2>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">{{ $cmsActivity['heading'] ?? __('Records you can review from your dashboard.') }}</h2>
                     <p class="mt-5 text-slate-400 text-sm sm:text-base leading-relaxed">{{ __('Your account area brings strategy status, deposit records, and withdrawal requests into one place. Displayed records reflect your own account activity—not a simulated public trade feed.') }}</p>
                     <a href="{{ auth()->check() ? route('user.dashboard') : route('user.login') }}" class="mt-7 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#f7a600] px-5 py-3 text-xs font-black uppercase tracking-wider text-[#0b0e11] transition hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/60">
                         {{ auth()->check() ? __('Open Dashboard') : __('Sign In to View Activity') }}
@@ -1795,7 +1813,7 @@
     {{-- SECTION: COMPLIANCE INFORMATION & PUBLIC DOCUMENTS --}}
     {{-- ==================================================================================== --}}
     @if (!empty($regulatoryCompliance))
-    <section id="compliance" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
+    <section id="compliance" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('compliance')])>
         {{-- Ambient Depth Blobs --}}
         <div class="absolute top-1/2 left-0 -translate-y-1/2 w-[550px] h-[550px] bg-emerald-500/10 rounded-full blur-[160px] pointer-events-none select-none -z-10"></div>
 
@@ -1811,11 +1829,10 @@
                                 {{ __('COMPLIANCE INFORMATION') }}
                             </div>
                             <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight mb-6">
-                                {{ __('Review Published') }} <br class="hidden sm:inline">
-                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400">{{ __('Compliance Details.') }}</span>
+                                {{ $cmsCompliance['heading'] ?? __('Review Published Compliance Details.') }}
                             </h2>
                             <p class="text-slate-400 text-sm sm:text-base leading-relaxed mb-8">
-                                {{ __('Review the regulatory references and public documents configured by the platform. Open each document for its complete scope and current status.') }}
+                                {{ $cmsCompliance['description'] ?? __('Review the regulatory references and public documents configured by the platform. Open each document for its complete scope and current status.') }}
                             </p>
                         </div>
 
@@ -1894,7 +1911,7 @@
     {{-- SECTION: LEADERSHIP TEAM --}}
     {{-- ==================================================================================== --}}
     @if ($management_team && $management_team->count() > 0)
-    <section id="team" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
+    <section id="team" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('team')])>
         {{-- Background Ambient Orbs --}}
         <div class="absolute top-1/3 left-1/4 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[160px] pointer-events-none select-none -z-10 animate-pulse" style="animation-duration: 9s;"></div>
 
@@ -1906,12 +1923,11 @@
                         {{ __('EXECUTIVE TEAM') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
-                        {{ __('Meet the People') }} <br class="hidden sm:inline">
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Behind the Platform.') }}</span>
+                        {{ $cmsTeam['heading'] ?? __('Meet the People Behind the Platform.') }}
                     </h2>
                 </div>
                 <p class="text-slate-400 text-sm sm:text-base max-w-md lg:text-right leading-relaxed">
-                    {{ __('Learn about the leadership profiles published by the platform team.') }}
+                    {{ $cmsTeam['description'] ?? __('Learn about the leadership profiles published by the platform team.') }}
                 </p>
             </div>
 
@@ -1963,7 +1979,7 @@
     {{-- SECTION: USER REVIEWS CAROUSEL --}}
     {{-- ==================================================================================== --}}
     @if ($reviews && $reviews->count() > 0)
-    <section id="reviews" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]"
+    <section id="reviews" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('reviews')])
              x-data="{ 
                 activeSlide: 0, 
                 totalSlides: {{ $reviews->count() }},
@@ -1981,8 +1997,7 @@
                         {{ __('USER REVIEWS') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
-                        {{ __('What Members') }} <br class="hidden sm:inline">
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Have Shared.') }}</span>
+                        {{ $cmsReviews['heading'] ?? __('What Members Have Shared.') }}
                     </h2>
                 </div>
 
@@ -2052,7 +2067,7 @@
     {{-- SECTION: INTERACTIVE FAQ ACCORDION --}}
     {{-- ==================================================================================== --}}
     @if ($faqs && $faqs->count() > 0)
-    <section id="faq" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]" x-data="{ activeFaq: null }">
+    <section id="faq" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('faq')]) x-data="{ activeFaq: null }">
         {{-- Background Glow Blobs --}}
         <div class="absolute top-1/2 right-10 -translate-y-1/2 w-[550px] h-[550px] bg-orange-600/10 rounded-full blur-[160px] pointer-events-none select-none -z-10"></div>
 
@@ -2063,11 +2078,10 @@
                     {{ __('FREQUENTLY ASKED QUESTIONS') }}
                 </div>
                 <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight mb-4">
-                    {{ __('Frequently Asked') }} <br class="hidden sm:inline">
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-100 to-amber-400/70">{{ __('Questions.') }}</span>
+                    {{ $cmsFaq['heading'] ?? __('Frequently Asked Questions.') }}
                 </h2>
                 <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                    {{ __('Everything you need to know about our trading bots, deposits, withdrawals, and account security.') }}
+                    {{ $cmsFaq['description'] ?? __('Everything you need to know about our trading bots, deposits, withdrawals, and account security.') }}
                 </p>
             </div>
 
@@ -2107,7 +2121,7 @@
     {{-- ==================================================================================== --}}
     {{-- SECTION 9: FINAL CONVERSION CTA DECK --}}
     {{-- ==================================================================================== --}}
-    <section id="cta" class="py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]">
+    <section id="cta" @class(['py-24 sm:py-36 relative overflow-hidden bg-[#0b0e11] isolate border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('final_cta')])>
         {{-- Ambient Blobs --}}
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-orange-500/10 rounded-full blur-[180px] pointer-events-none select-none -z-10"></div>
 
@@ -2119,10 +2133,10 @@
                         {{ auth()->check() ? __('CONTINUE EXPLORING') : __('GET STARTED') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight mb-6">
-                        {{ auth()->check() ? __('Review Your Trading Options') : __('Explore Automated Trading') }}
+                        {{ $cmsFinalCta['heading'] ?? (auth()->check() ? __('Review Your Trading Options') : __('Explore Automated Trading')) }}
                     </h2>
                     <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-8 sm:mb-10">
-                        {{ __('Compare available strategies, review their configured parameters, and choose whether they fit your goals and risk tolerance.') }}
+                        {{ $cmsFinalCta['body'] ?? __('Compare available strategies, review their configured parameters, and choose whether they fit your goals and risk tolerance.') }}
                     </p>
                     <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.register') }}" class="w-full sm:w-auto pl-8 pr-2.5 py-2.5 rounded-full bg-[#f7a600] hover:bg-amber-300 text-[#0b0e11] font-black text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-4 shadow-[0_0_35px_rgba(247,166,0,0.3)] hover:shadow-[0_0_45px_rgba(247,166,0,0.5)] group focus:outline-none focus:ring-2 focus:ring-amber-300/60">

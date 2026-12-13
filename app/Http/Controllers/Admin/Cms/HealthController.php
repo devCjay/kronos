@@ -14,7 +14,7 @@ class HealthController extends Controller
     {
         Gate::authorize('viewAny', CmsPage::class);
         $page_title = __('CMS Deployment Readiness');
-        $requiredTables = ['cms_media', 'cms_pages', 'cms_sections', 'cms_revisions', 'cms_media_usages', 'cms_legal_metadata'];
+        $requiredTables = ['cms_media', 'cms_pages', 'cms_sections', 'cms_revisions', 'cms_media_usages', 'cms_legal_metadata', 'cms_audit_logs'];
         $missingTables = collect($requiredTables)->reject(fn ($table) => Schema::hasTable($table))->values();
         $databaseReady = $missingTables->isEmpty();
         $expectedSlugs = collect(['home', 'trading-bots', 'about', 'license', 'contact', 'privacy-policy', 'terms-and-conditions', 'risk-disclosure']);

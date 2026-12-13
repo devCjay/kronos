@@ -21,6 +21,7 @@ class Admin extends Authenticatable
         'password',
         'image',
         'status',
+        'cms_permissions',
         'lang',
     ];
 
@@ -43,8 +44,17 @@ class Admin extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'cms_permissions' => 'array',
         ];
     }
+
+    public function canCms(string $capability): bool
+    {
+        if (! in_array($this->status, [1, '1', true, 'active'], true)) return false;
+        return $this->cms_permissions === null || in_array($capability, $this->cms_permissions, true);
+    }
+
+    public function cmsAuditLogs() { return $this->hasMany(CmsAuditLog::class); }
 
     /**
      * Get the admin's name.

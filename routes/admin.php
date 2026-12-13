@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\Cms\HomepageController as CmsHomepageController;
 use App\Http\Controllers\Admin\Cms\PublicPageController as CmsPublicPageController;
 use App\Http\Controllers\Admin\Cms\LegalPageController as CmsLegalPageController;
 use App\Http\Controllers\Admin\Cms\HealthController as CmsHealthController;
+use App\Http\Controllers\Admin\Cms\AuditController as CmsAuditController;
+use App\Http\Controllers\Admin\Cms\AccessController as CmsAccessController;
 use App\Http\Controllers\Admin\Settings\ActivationController;
 use App\Http\Controllers\Admin\Settings\BonusSystemController;
 use App\Http\Controllers\Admin\Settings\CertificateController;
@@ -88,9 +90,18 @@ Route::middleware(['auth:admin', 'admin.otp.verified', 'sandbox'])->group(functi
         Route::get('/', [CmsPublicPageController::class, 'index'])->name('index');
         Route::get('/{pageKey}', [CmsPublicPageController::class, 'edit'])->name('edit');
         Route::put('/{pageKey}', [CmsPublicPageController::class, 'update'])->name('update');
+        Route::get('/{pageKey}/preview/{page}', [CmsPublicPageController::class, 'preview'])->middleware('signed')->name('preview');
+        Route::post('/{pageKey}/publish', [CmsPublicPageController::class, 'publish'])->name('publish');
+        Route::post('/{pageKey}/schedule', [CmsPublicPageController::class, 'schedule'])->name('schedule');
+        Route::post('/{pageKey}/unpublish', [CmsPublicPageController::class, 'unpublish'])->name('unpublish');
+        Route::get('/{pageKey}/revisions/{revision}', [CmsPublicPageController::class, 'compare'])->name('revisions.compare');
+        Route::post('/{pageKey}/revisions/{revision}/restore', [CmsPublicPageController::class, 'restore'])->name('revisions.restore');
     });
-    Route::prefix('cms/legal')->name('cms.legal.')->group(function(){Route::get('/',[CmsLegalPageController::class,'index'])->name('index');Route::get('/{key}',[CmsLegalPageController::class,'edit'])->name('edit');Route::put('/{key}',[CmsLegalPageController::class,'update'])->name('update');Route::post('/{key}/approve',[CmsLegalPageController::class,'approve'])->name('approve');});
+    Route::prefix('cms/legal')->name('cms.legal.')->group(function(){Route::get('/',[CmsLegalPageController::class,'index'])->name('index');Route::get('/{key}',[CmsLegalPageController::class,'edit'])->name('edit');Route::put('/{key}',[CmsLegalPageController::class,'update'])->name('update');Route::get('/{key}/preview/{page}',[CmsLegalPageController::class,'preview'])->middleware('signed')->name('preview');Route::post('/{key}/approve',[CmsLegalPageController::class,'approve'])->name('approve');Route::post('/{key}/publish',[CmsLegalPageController::class,'publish'])->name('publish');Route::post('/{key}/schedule',[CmsLegalPageController::class,'schedule'])->name('schedule');Route::post('/{key}/unpublish',[CmsLegalPageController::class,'unpublish'])->name('unpublish');Route::get('/{key}/revisions/{revision}',[CmsLegalPageController::class,'compare'])->name('revisions.compare');Route::post('/{key}/revisions/{revision}/restore',[CmsLegalPageController::class,'restore'])->name('revisions.restore');});
     Route::get('cms/health', [CmsHealthController::class, 'index'])->name('cms.health.index');
+    Route::get('cms/audit', [CmsAuditController::class, 'index'])->name('cms.audit.index');
+    Route::get('cms/access', [CmsAccessController::class, 'index'])->name('cms.access.index');
+    Route::put('cms/access/{admin}', [CmsAccessController::class, 'update'])->name('cms.access.update');
 
     // Solana Master Wallet routes
     Route::prefix('solana-master-wallet')->name('solana-master-wallet.')->group(function () {

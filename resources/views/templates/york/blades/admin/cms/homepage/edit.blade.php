@@ -68,7 +68,7 @@
 
             <div id="homepage-sections" class="space-y-4">
                 @foreach($sections as $index => $section)
-                    @php $definition = $definitions[$section->section_key] ?? []; $content = old("sections.$index.content", $section->content ?? []); @endphp
+                    @php $definition = $definitions[$section->section_key] ?? []; $savedContent = old("sections.$index.content", $section->content ?? []); $content = array_replace($definition['content'] ?? [], is_array($savedContent) ? $savedContent : []); if ($section->component_type === 'hero') $content = ['media_id' => null] + $content; @endphp
                     <article data-section-card class="border border-white/[0.08] bg-[#151a21]">
                         <input type="hidden" data-order name="sections[{{ $index }}][sort_order]" value="{{ $index * 10 + 10 }}">
                         <input type="hidden" name="sections[{{ $index }}][section_key]" value="{{ $section->section_key }}">
@@ -91,7 +91,7 @@
                         <div class="grid gap-5 p-5 lg:grid-cols-3">
                             <div class="space-y-4 lg:col-span-2">
                                 @foreach($content as $field => $value)
-                                    @continue(in_array($field, ['source', 'limit']))
+                                    @continue(in_array($field, ['source', 'limit', 'media_id']))
                                     <label class="block"><span class="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ str_replace('_', ' ', $field) }}</span>
                                     @if(is_array($value))
                                         <input name="sections[{{ $index }}][content][{{ $field }}]" value="{{ implode(' | ', $value) }}" class="w-full border border-white/10 bg-black/20 px-3 py-2.5 text-xs text-white focus:border-amber-400/50 focus:outline-none">
@@ -99,10 +99,11 @@
                                         <textarea name="sections[{{ $index }}][content][{{ $field }}]" rows="3" maxlength="1000" class="w-full border border-white/10 bg-black/20 px-3 py-2.5 text-xs leading-relaxed text-white focus:border-amber-400/50 focus:outline-none">{{ $value }}</textarea>
                                     @else
                                         <input name="sections[{{ $index }}][content][{{ $field }}]" value="{{ $value }}" maxlength="255" class="w-full border border-white/10 bg-black/20 px-3 py-2.5 text-xs text-white focus:border-amber-400/50 focus:outline-none">
-                                    @endif</label>
+                                    @endif @error("sections.$index.content.$field")<span class="mt-1 block text-[9px] text-rose-300">{{ $message }}</span>@enderror</label>
                                 @endforeach
                             </div>
                             <aside class="space-y-4 border-l-0 border-white/[0.06] lg:border-l lg:pl-5">
+                                @if($section->component_type === 'hero') @include('templates.york.blades.admin.cms.partials.media-field', ['value' => $content['media_id'] ?? null]) @endif
                                 @if(!empty($definition['dynamic_source']))<div class="border border-sky-500/20 bg-sky-500/[0.05] p-3"><p class="text-[9px] font-black uppercase tracking-wider text-sky-300">{{ __('Dynamic source') }}</p><p class="mt-2 text-[10px] leading-relaxed text-slate-400">{{ $definition['dynamic_source'] }}</p><p class="mt-2 text-[9px] text-slate-500">{{ __('Records are managed in their existing module.') }}</p></div>@endif
                                 @if(array_key_exists('source', $content))<input type="hidden" name="sections[{{ $index }}][content][source]" value="{{ $content['source'] }}">@endif
                                 @if(array_key_exists('limit', $content))<label class="block"><span class="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-slate-500">{{ __('Display limit') }}</span><input type="number" min="1" max="50" name="sections[{{ $index }}][content][limit]" value="{{ $content['limit'] }}" class="w-full border border-white/10 bg-black/20 px-3 py-2.5 text-xs text-white"></label>@endif
@@ -118,6 +119,7 @@
                 <button type="submit" class="rounded-xl bg-amber-400 px-6 py-3 text-[10px] font-black uppercase tracking-wider text-black hover:bg-amber-300">{{ __('Save Draft') }}</button>
             </div>
         </form>
+        @include('templates.york.blades.admin.cms.partials.media-picker')
         <section class="border border-white/[0.08] bg-[#11151b] p-5">
             <div class="mb-4"><p class="text-[9px] font-black uppercase tracking-[.2em] text-slate-500">{{ __('Immutable history') }}</p><h2 class="mt-1 text-lg font-black text-white">{{ __('Recent revisions') }}</h2></div>
             <div class="divide-y divide-white/[0.06] border-y border-white/[0.06]">

@@ -3,6 +3,15 @@
 @section('title', $page_title . ' - ' . getSetting('name'))
 @section('page_title', $page_title)
 
+@php
+    $cmsSections = isset($cmsPage) && $cmsPage ? $cmsPage->enabledSections->keyBy('section_key') : collect();
+    $cmsHero = $cmsSections->get('hero')?->content ?? [];
+    $cmsFeatured = $cmsSections->get('featured_strategies')?->content ?? [];
+    $cmsCatalogue = $cmsSections->get('strategy_catalogue')?->content ?? [];
+    $cmsCalculator = $cmsSections->get('calculator')?->content ?? [];
+    $cmsProcess = $cmsSections->get('process')?->content ?? [];
+@endphp
+
 @section('content')
     <style>
         /* Pulse and Floating Dynamic FX */
@@ -29,6 +38,7 @@
     </style>
 
     <div class="relative bg-[#0b0e11] isolate overflow-hidden min-h-screen">
+        @include('templates.york.blades.pages.partials.cms-hero-media', ['hero' => $cmsHero])
         
         {{-- Ambient Mesh Glow Elements --}}
         <div class="absolute top-10 left-1/4 -translate-x-1/2 w-[650px] h-[650px] bg-amber-500/10 rounded-full blur-[160px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 9s;"></div>
@@ -39,7 +49,7 @@
         {{-- ==================================================================================== --}}
         {{-- SECTION 1: HERO & STRATEGY REVIEW DECK --}}
         {{-- ==================================================================================== --}}
-        <section class="relative pt-12 pb-20 sm:pt-20 sm:pb-28 border-b border-white/[0.06]">
+        <section class="relative z-10 pt-12 pb-20 sm:pt-20 sm:pb-28 border-b border-white/[0.06]">
             <div class="max-w-7xl mx-auto px-4 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
                     
@@ -47,20 +57,17 @@
                     <div class="lg:col-span-7 space-y-8 text-left">
                         <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 font-mono text-[11px] font-bold uppercase tracking-widest shadow-[0_0_20px_rgba(247,166,0,0.15)]">
                             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                            <span>{{ __('AUTOMATED TRADING') }}</span>
+                            <span>{{ $cmsHero['eyebrow'] ?? __('AUTOMATED TRADING') }}</span>
                             <span class="text-slate-600">·</span>
                             <span class="text-slate-300">{{ __('STRATEGY CATALOGUE') }}</span>
                         </div>
 
                         <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.05]">
-                            {{ __('Automated Crypto &') }}<br>
-                            <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">
-                                {{ __('Forex Trading Bots') }}
-                            </span>
+                            {{ $cmsHero['title'] ?? __('Automated Crypto & Forex Trading Bots') }}
                         </h1>
 
                         <p class="text-base sm:text-lg text-slate-300 font-normal leading-relaxed max-w-2xl">
-                            {{ $page_description }}
+                            {{ $cmsHero['description'] ?? $page_description }}
                         </p>
 
                         {{-- Metric Chips in Everyday Language --}}
@@ -91,7 +98,7 @@
                         {{-- Action Buttons --}}
                         <div class="flex flex-wrap items-center gap-4 pt-2">
                             <a href="#fleetMatrix" class="px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono font-black text-xs uppercase tracking-widest shadow-[0_0_30px_rgba(247,166,0,0.3)] hover:shadow-[0_0_40px_rgba(247,166,0,0.5)] transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
-                                <span>{{ __('View All Bots') }}</span>
+                                <span>{{ $cmsHero['primary_cta_label'] ?? __('View All Bots') }}</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
                             </a>
                             <a href="#profitCalculator" class="px-6 py-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-amber-500/30 text-white font-mono text-xs uppercase tracking-widest transition-all">
@@ -181,7 +188,7 @@
         {{-- ==================================================================================== --}}
         {{-- SECTION 2: FEATURED TOP PERFORMING BOT --}}
         {{-- ==================================================================================== --}}
-        @if ($recommendedBots->count() > 0)
+        @if ($recommendedBots->count() > 0 && (!isset($cmsPage) || !$cmsPage || $cmsSections->has('featured_strategies')))
             @php $flagship = $recommendedBots->first(); @endphp
             <section class="relative py-16 border-b border-white/[0.06] bg-gradient-to-b from-[#151a21]/40 to-transparent">
                 <div class="max-w-7xl mx-auto px-4 lg:px-8">
@@ -193,7 +200,7 @@
                                 <div class="lg:col-span-8 space-y-4">
                                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest">
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                                        {{ __('FEATURED STRATEGY') }}
+                                        {{ $cmsFeatured['heading'] ?? __('FEATURED STRATEGY') }}
                                     </div>
                                     
                                     <div class="flex items-center gap-4">
@@ -256,7 +263,7 @@
         {{-- ==================================================================================== --}}
         {{-- SECTION 3: BOT DIRECTORY & FILTER CONTROLS --}}
         {{-- ==================================================================================== --}}
-        <section id="fleetMatrix" class="relative py-20 sm:py-28">
+        <section id="fleetMatrix" @class(['relative py-20 sm:py-28', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('strategy_catalogue')])>
             <div class="max-w-7xl mx-auto px-4 lg:px-8">
                 
                 {{-- Directory Header & Controls --}}
@@ -268,7 +275,7 @@
                                 {{ __('BOT DIRECTORY') }}
                             </div>
                             <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                                {{ __('Choose Your Trading Bot') }}
+                                {{ $cmsCatalogue['heading'] ?? __('Choose Your Trading Bot') }}
                             </h2>
                         </div>
 
@@ -359,7 +366,7 @@
         {{-- ==================================================================================== --}}
         {{-- SECTION 4: PROFIT CALCULATOR --}}
         {{-- ==================================================================================== --}}
-        <section id="profitCalculator" class="relative py-20 sm:py-28 border-t border-white/[0.06] bg-[#151a21]/60">
+        <section id="profitCalculator" @class(['relative py-20 sm:py-28 border-t border-white/[0.06] bg-[#151a21]/60', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('calculator')])>
             <div class="max-w-7xl mx-auto px-4 lg:px-8">
                 <div class="max-w-3xl mx-auto text-center mb-12">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest mb-3">
@@ -367,10 +374,10 @@
                         {{ __('PROJECTION TOOL') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
-                        {{ __('Explore an Illustrative Scenario') }}
+                        {{ $cmsCalculator['heading'] ?? __('Explore an Illustrative Scenario') }}
                     </h2>
                     <p class="text-sm sm:text-base text-slate-400 mt-3">
-                        {{ __('Adjust the inputs to see a mathematical projection. It does not predict or guarantee actual trading results.') }}
+                        {{ $cmsCalculator['description'] ?? __('Adjust the inputs to see a mathematical projection. It does not predict or guarantee actual trading results.') }}
                     </p>
                 </div>
 
@@ -461,15 +468,16 @@
         {{-- ==================================================================================== --}}
         {{-- SECTION 5: HOW IT WORKS --}}
         {{-- ==================================================================================== --}}
-        <section class="relative py-20 sm:py-28 border-t border-white/[0.06]">
+        <section @class(['relative py-20 sm:py-28 border-t border-white/[0.06]', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('process')])>
             <div class="max-w-7xl mx-auto px-4 lg:px-8">
                 <div class="max-w-3xl mx-auto text-center mb-16">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest mb-3">
                         {{ __('HOW IT WORKS') }}
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
-                        {{ __('How Our Automated Trading Bots Work') }}
+                        {{ $cmsProcess['heading'] ?? __('How Our Automated Trading Bots Work') }}
                     </h2>
+                    @if(!empty($cmsProcess['body']))<p class="mt-4 text-sm sm:text-base leading-relaxed text-slate-400">{{ $cmsProcess['body'] }}</p>@endif
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-mono">

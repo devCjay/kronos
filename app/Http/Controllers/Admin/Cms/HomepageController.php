@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\Cms\UpdateHomepageRequest;
 use App\Http\Requests\Admin\Cms\ScheduleHomepageRequest;
 use App\Models\CmsPage;
 use App\Models\CmsRevision;
+use App\Models\CmsMedia;
 use App\Services\Cms\CmsPageService;
 use App\Services\Cms\CmsPublishingService;
 use App\Services\Cms\CmsRevisionService;
@@ -37,7 +38,8 @@ class HomepageController extends Controller
         }
         $previewUrl = $page ? URL::temporarySignedRoute('admin.cms.homepage.preview', now()->addMinutes(30), ['page' => $page->id]) : null;
         $currentLocale = $page?->locale ?? config('cms.default_locale');
-        return view('templates.' . config('site.template') . '.blades.admin.cms.homepage.edit', compact('page_title', 'migrationReady', 'page', 'previewUrl', 'currentLocale'));
+        $mediaAssets = $migrationReady && Schema::hasTable('cms_media') ? CmsMedia::where('mime_type', 'like', 'image/%')->latest()->get() : collect();
+        return view('templates.' . config('site.template') . '.blades.admin.cms.homepage.edit', compact('page_title', 'migrationReady', 'page', 'previewUrl', 'currentLocale', 'mediaAssets'));
     }
 
     public function update(UpdateHomepageRequest $request)
@@ -87,7 +89,7 @@ class HomepageController extends Controller
     public function schedule(ScheduleHomepageRequest $request)
     {
         $page = $this->homepage($request);
-        Gate::authorize('publish', $page);
+        Gate::authorize('schedule', $page);
         $this->publishing->schedule($page, $request->user('admin'), Carbon::parse($request->validated('scheduled_at')));
         return back()->with('success', __('Homepage publication scheduled.'));
     }

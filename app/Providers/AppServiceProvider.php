@@ -21,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton('website_settings', function () {
+            if (! Schema::hasTable('settings')) {
+                return (object) [];
+            }
             return Cache::rememberForever('core_site_settings', function () {
                 return (object) Setting::pluck('value', 'key')->toArray();
             });

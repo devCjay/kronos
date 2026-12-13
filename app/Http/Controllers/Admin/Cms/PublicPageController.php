@@ -4,17 +4,27 @@ namespace App\Http\Controllers\Admin\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Cms\UpdatePublicPageRequest;
+use App\Http\Requests\Admin\Cms\ScheduleHomepageRequest;
 use App\Models\CmsPage;
+use App\Models\CmsRevision;
+use App\Models\CmsMedia;
 use App\Services\Cms\CmsPageService;
+use App\Services\Cms\CmsPublishingService;
+use App\Services\Cms\CmsRevisionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 
 class PublicPageController extends Controller
 {
-    public function __construct(private readonly CmsPageService $pages) {}
+    public function __construct(
+        private readonly CmsPageService $pages,
+        private readonly CmsPublishingService $publishing,
+        private readonly CmsRevisionService $revisions,
+    ) {}
 
     public function index()
     {
@@ -34,7 +44,9 @@ class PublicPageController extends Controller
         Gate::authorize('view', $page);
         $page_title = __($definition['title'] . ' CMS Editor');
         $currentLocale = $page->locale;
-        return view('templates.' . config('site.template') . '.blades.admin.cms.pages.edit', compact('page_title', 'page', 'pageKey', 'definition', 'currentLocale'));
+        $previewUrl = URL::temporarySignedRoute('admin.cms.pages.preview', now()->addMinutes(30), ['pageKey' => $pageKey, 'page' => $page->id]);
+        $mediaAssets = Schema::hasTable('cms_media') ? CmsMedia::where('mime_type', 'like', 'image/%')->latest()->get() : collect();
+        return view('templates.' . config('site.template') . '.blades.admin.cms.pages.edit', compact('page_title', 'page', 'pageKey', 'definition', 'currentLocale', 'previewUrl', 'mediaAssets'));
     }
 
     public function update(UpdatePublicPageRequest $request, string $pageKey)
@@ -50,6 +62,70 @@ class PublicPageController extends Controller
         })->all();
         $this->pages->update($page, ['status' => 'draft', 'meta_title' => $request->validated('meta_title'), 'meta_description' => $request->validated('meta_description'), 'sections' => $sections], $request->user('admin'), $request->validated('change_summary') ?: "{$definition['title']} draft updated");
         return back()->with('success', __('Page draft saved. Existing public functionality was not changed.'));
+    }
+
+    public function publish(Request $request, string $pageKey)
+    {
+        $definition = $this->definition($pageKey);
+        $page = $this->page($request, $pageKey, $definition);
+        Gate::authorize('publish', $page);
+        $validated = $request->validate([
+            'change_summary' => ['required', 'string', 'min:5', 'max:191'],
+        ]);
+
+        $this->publishing->publish($page, $request->user('admin'), $validated['change_summary']);
+
+        return back()->with('success', __('Published. The public site now uses this immutable revision when the CMS feature flag is enabled.'));
+    }
+
+    public function preview(string $pageKey, CmsPage $page)
+    {
+        $this->definition($pageKey);
+        Gate::authorize('view', $page);
+        abort_unless($page->slug === $pageKey, 404);
+        $page->load('sections');
+        return response()->view('templates.' . config('site.template') . '.blades.admin.cms.homepage.preview', compact('page'))
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function schedule(ScheduleHomepageRequest $request, string $pageKey)
+    {
+        $definition = $this->definition($pageKey);
+        $page = $this->page($request, $pageKey, $definition);
+        Gate::authorize('schedule', $page);
+        $this->publishing->schedule($page, $request->user('admin'), Carbon::parse($request->validated('scheduled_at')));
+        return back()->with('success', __('Page publication scheduled.'));
+    }
+
+    public function unpublish(Request $request, string $pageKey)
+    {
+        $definition = $this->definition($pageKey);
+        $page = $this->page($request, $pageKey, $definition);
+        Gate::authorize('publish', $page);
+        $this->publishing->unpublish($page, $request->user('admin'));
+        return back()->with('success', __('CMS content unpublished. The legacy page remains available.'));
+    }
+
+    public function compare(Request $request, string $pageKey, CmsRevision $revision)
+    {
+        $definition = $this->definition($pageKey);
+        $page = $this->page($request, $pageKey, $definition);
+        Gate::authorize('view', $page);
+        abort_unless($revision->cms_page_id === $page->id, 404);
+        $current = $this->revisions->snapshot($page);
+        $page_title = __('Compare :page Revision', ['page' => $definition['title']]);
+        return view('templates.' . config('site.template') . '.blades.admin.cms.pages.compare', compact('page_title', 'page', 'pageKey', 'revision', 'current'));
+    }
+
+    public function restore(Request $request, string $pageKey, CmsRevision $revision)
+    {
+        $definition = $this->definition($pageKey);
+        $page = $this->page($request, $pageKey, $definition);
+        Gate::authorize('restore', $page);
+        abort_unless($revision->cms_page_id === $page->id, 404);
+        $this->revisions->restore($revision, $request->user('admin'));
+        return redirect()->route('admin.cms.pages.edit', ['pageKey' => $pageKey, 'locale' => $page->locale])
+            ->with('success', __('Revision restored into a new draft. Published content was not changed.'));
     }
 
     private function definition(string $pageKey): array

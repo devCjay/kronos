@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class CmsRevisionService
 {
+    public function __construct(private readonly CmsAuditService $audit) {}
     public function create(CmsPage $page, ?Admin $actor, ?string $summary = null, bool $published = false): CmsRevision
     {
         $page->loadMissing('sections');
@@ -26,6 +27,7 @@ class CmsRevisionService
 
     public function snapshot(CmsPage $page): array
     {
+        $page->loadMissing('legalMetadata');
         return [
             'page' => $page->only([
                 'title', 'slug', 'route_name', 'page_type', 'status', 'locale',
@@ -36,6 +38,7 @@ class CmsRevisionService
             'sections' => $page->sections->map(fn ($section) => $section->only([
                 'section_key', 'component_type', 'name', 'sort_order', 'is_enabled', 'content', 'settings',
             ]))->values()->all(),
+            'legal_metadata' => $page->legalMetadata?->only(['document_version', 'effective_date', 'approval_status', 'approved_by', 'approved_at', 'approval_note']),
             'captured_at' => now()->toIso8601String(),
         ];
     }
@@ -51,7 +54,18 @@ class CmsRevisionService
             ]));
             $page->sections()->delete();
             foreach ($snapshot['sections'] as $section) $page->sections()->create($section);
-            $this->create($page->fresh('sections'), $actor, "Restored revision {$revision->revision_number}");
+            if ($page->page_type === 'legal' && ! empty($snapshot['legal_metadata'])) {
+                $page->legalMetadata()->updateOrCreate([], [
+                    'document_version' => $snapshot['legal_metadata']['document_version'] ?? '1.0',
+                    'effective_date' => $snapshot['legal_metadata']['effective_date'] ?? now()->toDateString(),
+                    'approval_status' => 'in_review',
+                    'approved_by' => null,
+                    'approved_at' => null,
+                    'approval_note' => null,
+                ]);
+            }
+            $newRevision = $this->create($page->fresh('sections'), $actor, "Restored revision {$revision->revision_number}");
+            $this->audit->record('revision.restored', $actor, $page, $newRevision, ['from_status' => $snapshot['page']['status'] ?? null, 'to_status' => 'draft', 'change_summary' => "Restored revision {$revision->revision_number}", 'context' => ['source_revision_id' => $revision->id, 'source_revision_number' => $revision->revision_number]]);
             return $page->fresh('sections');
         });
     }

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Cms;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Services\Cms\CmsEditorialValidator;
 
 class UpdatePublicPageRequest extends FormRequest
 {
@@ -22,5 +23,15 @@ class UpdatePublicPageRequest extends FormRequest
             'sections.*.is_enabled' => ['required', 'boolean'], 'sections.*.content' => ['required', 'array'],
             'sections.*.settings' => ['required', 'array'], 'sections.*.settings.preset' => ['required', Rule::in(config('cms.presentation_presets', []))],
         ];
+    }
+
+    public function after(): array
+    {
+        return [function ($validator) {
+            $key = (string) $this->route('pageKey');
+            $definitions = collect(config("cms.public_pages.$key.sections", []))->map(fn ($definition) => ['content' => $definition['content'] ?? [], 'settings' => ['preset' => 'default']])->all();
+            foreach (app(CmsEditorialValidator::class)->validateSections($this->input('sections', []), $definitions) as $field => $messages) foreach ($messages as $message) $validator->errors()->add($field, $message);
+            foreach (app(CmsEditorialValidator::class)->validateMetadata($this->input('meta_title'), $this->input('meta_description')) as $field => $messages) foreach ($messages as $message) $validator->errors()->add($field, $message);
+        }];
     }
 }

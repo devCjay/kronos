@@ -53,7 +53,7 @@ class MediaController extends Controller
     {
         Gate::authorize('update', $media);
         $validated = $request->validate(['alt_text' => ['nullable', 'string', 'max:191'], 'caption' => ['nullable', 'string', 'max:1000']]);
-        $this->mediaService->update($media, $validated);
+        $this->mediaService->update($media, $validated, $request->user('admin'));
         return back()->with('success', __('Media details updated.'));
     }
 
@@ -68,10 +68,10 @@ class MediaController extends Controller
         return back()->with('success', __('Media file replaced without changing its CMS references.'));
     }
 
-    public function destroy(CmsMedia $media)
+    public function destroy(Request $request, CmsMedia $media)
     {
         Gate::authorize('delete', $media);
-        $this->mediaService->delete($media);
+        $this->mediaService->delete($media, $request->user('admin'));
         return back()->with('success', __('Media deleted successfully.'));
     }
 }

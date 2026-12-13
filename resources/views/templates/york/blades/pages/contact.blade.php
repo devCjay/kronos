@@ -3,8 +3,17 @@
 @section('title', $page_title . ' - ' . getSetting('name'))
 @section('page_title', $page_title)
 
+@php
+    $cmsSections = isset($cmsPage) && $cmsPage ? $cmsPage->enabledSections->keyBy('section_key') : collect();
+    $cmsHero = $cmsSections->get('hero')?->content ?? [];
+    $cmsForm = $cmsSections->get('contact_form')?->content ?? [];
+    $cmsInformation = $cmsSections->get('contact_information')?->content ?? [];
+    $cmsSecurity = $cmsSections->get('security_notice')?->content ?? [];
+@endphp
+
 @section('content')
     <div class="relative bg-[#0b0e11] pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden isolate">
+        @include('templates.york.blades.pages.partials.cms-hero-media', ['hero' => $cmsHero])
         
         {{-- Ambient Background Glows --}}
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(247,166,0,0.08),transparent_70%)] pointer-events-none -z-10"></div>
@@ -16,16 +25,13 @@
             <div class="max-w-4xl mx-auto text-center mb-16 sm:mb-20">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest mb-6 shadow-[0_0_20px_rgba(247,166,0,0.15)]">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    {{ __('CONTACT SUPPORT') }}
+                    {{ $cmsHero['eyebrow'] ?? __('CONTACT SUPPORT') }}
                 </div>
                 <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08] mb-6">
-                    {{ __('Get in Touch with') }} <br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400">
-                        {{ __('Our Support Team.') }}
-                    </span>
+                    {{ $cmsHero['title'] ?? __('Get in Touch with Our Support Team.') }}
                 </h1>
                 <p class="text-base sm:text-xl text-slate-400 font-body leading-relaxed max-w-2xl mx-auto">
-                    {{ __('Send the support team a detailed message using the form below. Replies are sent to the email address you provide.') }}
+                    {{ $cmsHero['description'] ?? __('Send the support team a detailed message using the form below. Replies are sent to the email address you provide.') }}
                 </p>
             </div>
 
@@ -38,7 +44,7 @@
                         <div class="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-8">
                             <span class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                                {{ __('SEND US A MESSAGE') }}
+                                {{ $cmsForm['heading'] ?? __('SEND US A MESSAGE') }}
                             </span>
                             <span class="text-[10px] font-mono text-slate-500 font-bold">{{ __('SUPPORT REQUEST') }}</span>
                         </div>
@@ -101,7 +107,7 @@
                             </div>
 
                             <h3 class="text-2xl font-black text-white mb-6 leading-tight">
-                                {{ __('Contact Information') }}
+                                {{ $cmsInformation['heading'] ?? __('Contact Information') }}
                             </h3>
 
                             <div class="space-y-6">
@@ -149,11 +155,11 @@
                         {{-- Advisory Quote Box --}}
                         <div class="mt-12 p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08] relative group">
                             <p class="text-xs text-slate-300 font-body italic leading-relaxed">
-                                {{ __('Include the relevant account reference and a clear description of the issue. Never send passwords, private keys, or seed phrases through this form.') }}
+                                {{ $cmsSecurity['body'] ?? __('Include the relevant account reference and a clear description of the issue. Never send passwords, private keys, or seed phrases through this form.') }}
                             </p>
                             <div class="mt-3 flex items-center gap-2">
                                 <div class="w-2 h-2 rounded-full bg-amber-400"></div>
-                                <span class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">{{ __('SECURITY REMINDER') }}</span>
+                                <span class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">{{ $cmsSecurity['heading'] ?? __('SECURITY REMINDER') }}</span>
                             </div>
                         </div>
 

@@ -26,6 +26,8 @@
             ['title' => 'Public Pages', 'route' => 'admin.cms.pages.index', 'icon' => 'M9 12h6m-6 4h6M7 3h7l5 5v13H7V3z'],
             ['title' => 'Legal Documents', 'route' => 'admin.cms.legal.index', 'icon' => 'M9 12h6m-6 4h6M5 3h14v18H5z'],
             ['title' => 'CMS Readiness', 'route' => 'admin.cms.health.index', 'icon' => 'M9 12l2 2 4-4m5.6-4A10 10 0 1112 2.9'],
+            ['title' => 'CMS Audit Log', 'route' => 'admin.cms.audit.index', 'icon' => 'M9 12h6m-6 4h6M5 4h14v16H5z'],
+            ['title' => 'CMS Access Control', 'route' => 'admin.cms.access.index', 'icon' => 'M12 11c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm0 2c-4 0-7 2-7 4v2h14v-2c0-2-3-4-7-4z'],
             ['title' => 'Media Library', 'route' => 'admin.cms.media.index', 'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
             ['title' => 'Menu Links', 'route' => 'admin.settings.menu', 'icon' => 'M4 6h16M4 12h16M4 18h16'],
             ['title' => 'SEO Settings', 'route' => 'admin.settings.seo', 'icon' => 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
@@ -35,6 +37,11 @@
             ['title' => 'Reviews', 'route' => 'admin.settings.reviews.index', 'icon' => 'M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z'],
         ],
     ];
+    if (! auth('admin')->user()?->canCms('cms.view')) {
+        $settingGroups['Content'] = collect($settingGroups['Content'])->reject(fn ($item) => str_starts_with($item['route'], 'admin.cms.'))->values()->all();
+    } elseif (! auth('admin')->user()?->canCms('cms.permissions.manage')) {
+        $settingGroups['Content'] = collect($settingGroups['Content'])->reject(fn ($item) => $item['route'] === 'admin.cms.access.index')->values()->all();
+    }
 @endphp
 
 <style>

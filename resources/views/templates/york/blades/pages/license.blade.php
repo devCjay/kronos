@@ -3,8 +3,17 @@
 @section('title', $page_title . ' - ' . getSetting('name'))
 @section('page_title', $page_title)
 
+@php
+    $cmsSections = isset($cmsPage) && $cmsPage ? $cmsPage->enabledSections->keyBy('section_key') : collect();
+    $cmsHero = $cmsSections->get('hero')?->content ?? [];
+    $cmsReferences = $cmsSections->get('references')?->content ?? [];
+    $cmsDocuments = $cmsSections->get('documents')?->content ?? [];
+    $cmsFinalCta = $cmsSections->get('final_cta')?->content ?? [];
+@endphp
+
 @section('content')
     <div class="relative bg-[#0b0e11] pt-28 pb-20 sm:pt-36 sm:pb-28 isolate overflow-hidden">
+        @include('templates.york.blades.pages.partials.cms-hero-media', ['hero' => $cmsHero])
         
         {{-- Ambient Layered Glows --}}
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(247,166,0,0.08),transparent_70%)] pointer-events-none -z-10"></div>
@@ -16,16 +25,13 @@
             <div class="max-w-4xl mx-auto text-center mb-16 sm:mb-24">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-mono text-[10px] font-bold uppercase tracking-widest mb-6 shadow-[0_0_20px_rgba(247,166,0,0.15)]">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    {{ __('COMPLIANCE INFORMATION') }}
+                    {{ $cmsHero['eyebrow'] ?? __('COMPLIANCE INFORMATION') }}
                 </div>
                 <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08] mb-6">
-                    {{ __('Regulatory References &') }} <br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400">
-                        {{ __('Public Documents.') }}
-                    </span>
+                    {{ $cmsHero['title'] ?? __('Regulatory References & Public Documents.') }}
                 </h1>
                 <p class="text-base sm:text-xl text-slate-400 font-body leading-relaxed max-w-2xl mx-auto">
-                    {{ __('Review the compliance references and public documents currently published by :site_name. Open each source document for its complete scope and current status.', ['site_name' => getSetting('name')]) }}
+                    {{ $cmsHero['description'] ?? __('Review the compliance references and public documents currently published by :site_name. Open each source document for its complete scope and current status.', ['site_name' => getSetting('name')]) }}
                 </p>
             </div>
 
@@ -79,10 +85,10 @@
                         <div class="lg:w-1/3">
                             <span class="text-amber-400 font-mono font-bold uppercase tracking-widest text-[10px] block mb-3">{{ __('PUBLISHED REFERENCES') }}</span>
                             <h2 id="regulatory-references-title" class="text-3xl sm:text-4xl font-black text-white leading-tight mb-4">
-                                {{ __('Regulatory Information') }}
+                                {{ $cmsReferences['heading'] ?? __('Regulatory Information') }}
                             </h2>
                             <p class="text-slate-400 text-sm leading-relaxed font-body">
-                                {{ __('These names are supplied by the platform configuration. Review the source documents and independently confirm their current relevance.') }}
+                                {{ $cmsReferences['description'] ?? __('These names are supplied by the platform configuration. Review the source documents and independently confirm their current relevance.') }}
                             </p>
                         </div>
 
@@ -114,10 +120,10 @@
                     <div class="text-center max-w-3xl mx-auto mb-12">
                         <span class="text-amber-400 font-mono font-bold uppercase tracking-widest text-[10px] block mb-3">{{ __('SOURCE DOCUMENTS') }}</span>
                         <h2 id="public-documents-title" class="text-3xl sm:text-4xl font-black text-white tracking-tight mb-4">
-                            {{ __('Published PDF Documents') }}
+                            {{ $cmsDocuments['heading'] ?? __('Published PDF Documents') }}
                         </h2>
                         <p class="text-slate-400 text-sm font-body">
-                            {{ __('Open or download the documents currently supplied by the platform team.') }}
+                            {{ $cmsDocuments['description'] ?? __('Open or download the documents currently supplied by the platform team.') }}
                         </p>
                     </div>
 
@@ -158,14 +164,14 @@
                 </section>
 
             {{-- Final Call to Action --}}
-            <div class="relative rounded-3xl bg-[#151a21]/95 border border-amber-500/30 p-10 sm:p-16 text-center overflow-hidden shadow-2xl">
+            <div @class(['relative rounded-3xl bg-[#151a21]/95 border border-amber-500/30 p-10 sm:p-16 text-center overflow-hidden shadow-2xl', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('final_cta')])>
                 <div class="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 blur-3xl rounded-full pointer-events-none"></div>
 
                 <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-6">
-                    {{ auth()->check() ? __('Continue Reviewing Strategies') : __('Explore the Platform Carefully') }}
+                    {{ $cmsFinalCta['heading'] ?? (auth()->check() ? __('Continue Reviewing Strategies') : __('Explore the Platform Carefully')) }}
                 </h2>
                 <p class="text-slate-400 text-sm max-w-xl mx-auto mb-8 font-body">
-                    {{ __('Review the available strategies, their configured parameters, and the risk disclosure before deciding whether to participate.') }}
+                    {{ $cmsFinalCta['body'] ?? __('Review the available strategies, their configured parameters, and the risk disclosure before deciding whether to participate.') }}
                 </p>
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
                     <a href="{{ auth()->check() ? route('user.trading-bots.index') : route('user.register') }}"

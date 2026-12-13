@@ -327,6 +327,7 @@
             @endforeach
 
             {{-- CMS tools are application capabilities, so they remain visible even when the database menu has not been reseeded. --}}
+            @can('viewAny', App\Models\CmsPage::class)
             <div class="submenu-container w-full flex flex-col items-center group-hover/sidebar:items-stretch relative shrink-0" data-expanded="{{ request()->routeIs('admin.cms.*') ? 'true' : 'false' }}">
                 <button type="button" class="submenu-toggle flex items-center justify-center group-hover/sidebar:justify-start w-12 group-hover/sidebar:w-full h-12 group-hover/sidebar:px-4 rounded-xl transition-all duration-300 border {{ request()->routeIs('admin.cms.*') ? 'border-amber-500/40 bg-amber-500/10 text-amber-400 shadow-[0_0_20px_rgba(247,166,0,0.15)]' : 'border-white/[0.06] hover:border-white/20 text-slate-400 hover:text-white hover:bg-white/[0.03]' }} cursor-pointer z-10 relative">
                     <div class="flex items-center shrink-0">
@@ -342,8 +343,11 @@
                     <a href="{{ route('admin.cms.pages.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono transition-all {{ request()->routeIs('admin.cms.pages.*') ? 'bg-amber-500/10 text-amber-300 font-bold border-l-2 border-amber-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]' }}"><span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.cms.pages.*') ? 'bg-amber-400' : 'bg-slate-600' }}"></span>{{ __('Public Pages') }}</a>
                     <a href="{{ route('admin.cms.media.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono transition-all {{ request()->routeIs('admin.cms.media.*') ? 'bg-amber-500/10 text-amber-300 font-bold border-l-2 border-amber-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]' }}"><span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.cms.media.*') ? 'bg-amber-400' : 'bg-slate-600' }}"></span>{{ __('Media Library') }}</a>
                     <a href="{{ route('admin.cms.health.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono transition-all {{ request()->routeIs('admin.cms.health.*') ? 'bg-amber-500/10 text-amber-300 font-bold border-l-2 border-amber-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]' }}"><span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.cms.health.*') ? 'bg-amber-400' : 'bg-slate-600' }}"></span>{{ __('CMS Readiness') }}</a>
+                    <a href="{{ route('admin.cms.audit.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono transition-all {{ request()->routeIs('admin.cms.audit.*') ? 'bg-amber-500/10 text-amber-300 font-bold border-l-2 border-amber-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]' }}"><span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.cms.audit.*') ? 'bg-amber-400' : 'bg-slate-600' }}"></span>{{ __('CMS Audit Log') }}</a>
+                    @if(auth('admin')->user()?->canCms('cms.permissions.manage'))<a href="{{ route('admin.cms.access.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono transition-all {{ request()->routeIs('admin.cms.access.*') ? 'bg-amber-500/10 text-amber-300 font-bold border-l-2 border-amber-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]' }}"><span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.cms.access.*') ? 'bg-amber-400' : 'bg-slate-600' }}"></span>{{ __('CMS Access') }}</a>@endif
                 </div>
             </div>
+            @endcan
         </nav>
 
         <!-- Admin Profile Footer Dock -->
@@ -623,6 +627,7 @@
                         <a href="{{ $item->link }}" class="block p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs font-bold text-white">{{ __($item->label) }}</a>
                     @endif
                 @endforeach
+                @can('viewAny', App\Models\CmsPage::class)
                 <div class="p-2 rounded-xl bg-white/[0.02] border border-white/[0.06]">
                     <p class="text-xs font-bold text-amber-400 mb-2">{{ __('Frontend CMS') }}</p>
                     <div class="pl-3 space-y-1">
@@ -630,8 +635,11 @@
                         <a href="{{ route('admin.cms.pages.index') }}" class="block py-1.5 text-xs text-slate-300 font-mono">{{ __('Public Pages') }}</a>
                         <a href="{{ route('admin.cms.media.index') }}" class="block py-1.5 text-xs text-slate-300 font-mono">{{ __('Media Library') }}</a>
                         <a href="{{ route('admin.cms.health.index') }}" class="block py-1.5 text-xs text-slate-300 font-mono">{{ __('CMS Readiness') }}</a>
+                        <a href="{{ route('admin.cms.audit.index') }}" class="block py-1.5 text-xs text-slate-300 font-mono">{{ __('CMS Audit Log') }}</a>
+                        @if(auth('admin')->user()?->canCms('cms.permissions.manage'))<a href="{{ route('admin.cms.access.index') }}" class="block py-1.5 text-xs text-slate-300 font-mono">{{ __('CMS Access') }}</a>@endif
                     </div>
                 </div>
+                @endcan
             </div>
         </div>
 

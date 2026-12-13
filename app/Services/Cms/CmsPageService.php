@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class CmsPageService
 {
-    public function __construct(private readonly CmsRevisionService $revisions) {}
+    public function __construct(private readonly CmsRevisionService $revisions, private readonly CmsAuditService $audit) {}
 
     public function create(array $data, Admin $actor): CmsPage
     {
@@ -18,7 +18,8 @@ class CmsPageService
             $sections = Arr::pull($data, 'sections', []);
             $page = CmsPage::create($data + ['created_by' => $actor->id, 'updated_by' => $actor->id]);
             $this->syncSections($page, $sections);
-            $this->revisions->create($page->fresh('sections'), $actor, 'Initial draft');
+            $revision = $this->revisions->create($page->fresh('sections'), $actor, 'Initial draft');
+            $this->audit->record('page.created', $actor, $page, $revision, ['to_status' => $page->status, 'change_summary' => 'Initial draft']);
             return $page->fresh('sections');
         });
     }
@@ -27,9 +28,11 @@ class CmsPageService
     {
         return DB::transaction(function () use ($page, $data, $actor, $summary) {
             $sections = Arr::pull($data, 'sections', null);
+            $fromStatus = $page->status;
             $page->update($data + ['updated_by' => $actor->id]);
             if (is_array($sections)) $this->syncSections($page, $sections);
-            $this->revisions->create($page->fresh('sections'), $actor, $summary ?? 'Updated draft');
+            $revision = $this->revisions->create($page->fresh('sections'), $actor, $summary ?? 'Updated draft');
+            $this->audit->record('draft.updated', $actor, $page, $revision, ['from_status' => $fromStatus, 'to_status' => $page->status, 'change_summary' => $summary ?? 'Updated draft']);
             return $page->fresh('sections');
         });
     }

@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'permissions' => [
+        'cms.view', 'cms.edit', 'cms.publish', 'cms.schedule', 'cms.rollback',
+        'cms.media.manage', 'cms.legal.edit', 'cms.legal.approve', 'cms.legal.publish',
+        'cms.permissions.manage',
+    ],
     // Legacy Blade/settings content remains authoritative until this is explicitly enabled.
     'enabled' => env('CMS_ENABLED', false),
     'cache_ttl' => (int) env('CMS_CACHE_TTL', 3600),
@@ -10,11 +15,11 @@ return [
     'presentation_presets' => ['default', 'compact', 'featured'],
     'components' => [
         'hero' => [
-            'fields' => ['eyebrow', 'title', 'highlighted_title', 'phrases', 'description', 'primary_cta', 'secondary_cta', 'disclosure', 'media_id'],
+            'fields' => ['eyebrow', 'title', 'highlighted_title', 'phrases', 'description', 'primary_cta_label', 'primary_cta_url', 'secondary_cta_label', 'secondary_cta_url', 'disclosure', 'media_id'],
             'settings' => ['preset', 'background_effect'],
         ],
         'rich_text' => [
-            'fields' => ['heading', 'body'],
+            'fields' => ['heading', 'body', 'primary_cta_label', 'primary_cta_url', 'secondary_cta_label', 'secondary_cta_url'],
             'settings' => ['preset'],
         ],
         'dynamic_collection' => [

@@ -12,12 +12,14 @@ use App\Models\Deposit;
 use App\Models\Withdrawal;
 use App\Services\FuturesServices;
 use Illuminate\Http\Request;
+use App\Services\Cms\CmsContentResolver;
 
 class HomeController extends Controller
 {
     public function index()
     {
         $page_title = __("Home");
+        $cmsPage = app(CmsContentResolver::class)->bySlug('home');
 
         $template = config('site.template');
         $path = public_path('assets/templates/' . $template . '/images/mockups/');
@@ -158,7 +160,8 @@ class HomeController extends Controller
             'heroBlockchains',
             'faqs',
             'recentDeposits',
-            'recentWithdrawals'
+            'recentWithdrawals',
+            'cmsPage'
         ));
     }
 
@@ -212,6 +215,7 @@ class HomeController extends Controller
             'crypto_markets' => $botData['pairs']['crypto'] ?? [],
             'forex_markets' => $botData['pairs']['forex'] ?? [],
         ];
+        $cmsPage = app(CmsContentResolver::class)->bySlug('trading-bots');
 
         return view('templates.' . $template . '.blades.pages.trading-bots', compact(
             'page_title',
@@ -220,7 +224,8 @@ class HomeController extends Controller
             'recommendedBots',
             'botTypes',
             'botMarkets',
-            'botTrading'
+            'botTrading',
+            'cmsPage'
         ));
     }
 
@@ -231,11 +236,13 @@ class HomeController extends Controller
         $page_title = __("About Us");
         $page_description = __(":name is a leading financial services company that provides investment opportunities across stocks, crypto, forex, real estate and more.", ['name' => getSetting('name')]);
         $management_team = ManagementTeam::all();
+        $cmsPage = app(CmsContentResolver::class)->bySlug('about');
         
         return view('templates.' . $template . '.blades.pages.about', compact(
             'page_title',
             'page_description',
-            'management_team'
+            'management_team',
+            'cmsPage'
         ));
     }
 
@@ -245,9 +252,11 @@ class HomeController extends Controller
         $template = config('site.template');
         $page_title = __("Regulatory Compliance");
         $regulatoryCompliance = json_decode(getSetting('regulatory_compliance'), true);
+        $cmsPage = app(CmsContentResolver::class)->bySlug('license');
         return view('templates.' . $template . '.blades.pages.license', compact(
             'page_title',
-            'regulatoryCompliance'
+            'regulatoryCompliance',
+            'cmsPage'
         ));
     }
 
@@ -257,9 +266,11 @@ class HomeController extends Controller
         $template = config('site.template');
         $page_title = __("Contact Us");
         $page_description = __(":name Support is available 24/7 to assist you with any questions or concerns.", ['name' => getSetting('name')]);
+        $cmsPage = app(CmsContentResolver::class)->bySlug('contact');
         return view('templates.' . $template . '.blades.pages.contact', compact(
             'page_title',
-            'page_description'
+            'page_description',
+            'cmsPage'
         ));
     }
 
@@ -318,6 +329,7 @@ class HomeController extends Controller
     // privacy policy
     public function privacyPolicy()
     {
+        if ($view = $this->publishedLegalView('privacy-policy')) return $view;
         $template = config('site.template');
         $page_title = __("Privacy Policy");
         $page_description = __(":name is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website.", ['name' => getSetting('name')]);
@@ -330,6 +342,7 @@ class HomeController extends Controller
     // terms and conditions
     public function termsAndConditions()
     {
+        if ($view = $this->publishedLegalView('terms-and-conditions')) return $view;
         $template = config('site.template');
         $page_title = __("Terms and Conditions");
         $page_description = __("Our Terms and Conditions outline the rules and guidelines for using our website and services. By accessing or using our website, you agree to be bound by these terms.", ['name' => getSetting('name')]);
@@ -342,6 +355,7 @@ class HomeController extends Controller
     // risk disclosure
     public function riskDisclosure()
     {
+        if ($view = $this->publishedLegalView('risk-disclosure')) return $view;
         $template = config('site.template');
         $page_title = __("Risk Disclosure");
         $page_description = __("Our Risk Disclosure outlines the risks associated with investing in our platform. By investing, you acknowledge and accept these risks.", ['name' => getSetting('name')]);
@@ -349,6 +363,18 @@ class HomeController extends Controller
             'page_title',
             'page_description'
         ));
+    }
+
+    private function publishedLegalView(string $slug)
+    {
+        $page = app(CmsContentResolver::class)->bySlug($slug);
+        if (! $page) return null;
+        $section = $page->enabledSections->firstWhere('section_key', 'document');
+        if (! $section || empty($section->content['body'])) return null;
+        $page->loadMissing('legalMetadata');
+        $page_title = $section->content['heading'] ?? $page->title;
+        $page_description = $page->meta_description ?: str($section->content['body'])->squish()->limit(160);
+        return view('templates.' . config('site.template') . '.blades.pages.cms-legal', compact('page', 'section', 'page_title', 'page_description'));
     }
 
 }
