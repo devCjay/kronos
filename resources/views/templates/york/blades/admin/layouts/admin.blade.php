@@ -31,6 +31,13 @@
             font-family: 'Space Grotesk', sans-serif;
             background: radial-gradient(circle at 72% -10%, rgba(247, 166, 0, 0.08), transparent 30rem), #0b0e11;
         }
+        .admin-shell {
+            --radius-lg: 0.1875rem;
+            --radius-xl: 0.25rem;
+            --radius-2xl: 0.25rem;
+            --radius-3xl: 0.25rem;
+            --radius-4xl: 0.375rem;
+        }
         .font-mono {
             font-family: 'JetBrains Mono', monospace;
         }
@@ -170,6 +177,19 @@
         :where(a, button, input, select, textarea):focus-visible {
             outline: 2px solid #f7a600; outline-offset: 3px;
         }
+        /* Normalize legacy hard-coded card radii to the compact dashboard scale. */
+        .admin-shell [class*="rounded-[2.5rem]"],
+        .admin-shell [class*="rounded-[2rem]"] {
+            border-radius: var(--radius-2xl, 0.25rem) !important;
+        }
+        .admin-shell [class*="rounded-[1.75rem]"],
+        .admin-shell [class*="rounded-[1.6rem]"],
+        .admin-shell [class*="rounded-[1.5rem]"] {
+            border-radius: var(--radius-xl, 0.25rem) !important;
+        }
+        .admin-shell [class*="rounded-[10px]"] {
+            border-radius: var(--radius-lg, 0.25rem) !important;
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 scroll-behavior: auto !important; animation-duration: .01ms !important;
@@ -182,7 +202,7 @@
     @stack('css')
 </head>
 
-<body class="bg-[#0b0e11] text-slate-200 antialiased min-h-screen flex selection:bg-[#f7a600] selection:text-[#0b0e11] overflow-hidden">
+<body class="admin-shell bg-[#0b0e11] text-slate-200 antialiased min-h-screen flex selection:bg-[#f7a600] selection:text-[#0b0e11] overflow-hidden">
 
     <a href="#admin-main-content" class="admin-skip-link">{{ __('Skip to main content') }}</a>
 
