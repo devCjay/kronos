@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     {
 
         Gate::policy(\App\Models\CmsPage::class, \App\Policies\CmsPagePolicy::class);
+        Gate::policy(\App\Models\CmsMedia::class, \App\Policies\CmsMediaPolicy::class);
 
         //Support for  older MySQL / MariaDB
         Schema::defaultStringLength(191);

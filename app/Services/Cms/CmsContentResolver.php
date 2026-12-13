@@ -3,6 +3,7 @@
 namespace App\Services\Cms;
 
 use App\Models\CmsPage;
+use App\Models\CmsSection;
 use Illuminate\Support\Facades\Cache;
 
 class CmsContentResolver
@@ -13,7 +14,7 @@ class CmsContentResolver
         $locale ??= app()->getLocale() ?: config('cms.default_locale');
 
         return Cache::remember(self::cacheKey($slug, $locale), config('cms.cache_ttl'), fn () =>
-            CmsPage::published()->with(['enabledSections', 'socialImage'])->where('slug', $slug)->where('locale', $locale)->first()
+            $this->publishedSnapshot(CmsPage::with('socialImage')->where('slug', $slug)->where('locale', $locale)->first())
         );
     }
 
@@ -23,8 +24,25 @@ class CmsContentResolver
         $locale ??= app()->getLocale() ?: config('cms.default_locale');
 
         return Cache::remember(self::routeCacheKey($routeName, $locale), config('cms.cache_ttl'), fn () =>
-            CmsPage::published()->with(['enabledSections', 'socialImage'])->where('route_name', $routeName)->where('locale', $locale)->first()
+            $this->publishedSnapshot(CmsPage::with('socialImage')->where('route_name', $routeName)->where('locale', $locale)->first())
         );
+    }
+
+    private function publishedSnapshot(?CmsPage $page): ?CmsPage
+    {
+        if (! $page || $page->status === 'archived') return null;
+        $revision = $page->revisions()->whereNotNull('published_at')->latest('revision_number')->first();
+        if (! $revision) return null;
+
+        $snapshot = $revision->snapshot;
+        $page->forceFill($snapshot['page'] ?? []);
+        $sections = collect($snapshot['sections'] ?? [])->where('is_enabled', true)->sortBy('sort_order')->map(function ($attributes) use ($page) {
+            $section = new CmsSection($attributes);
+            $section->setRelation('page', $page);
+            return $section;
+        })->values();
+        $page->setRelation('enabledSections', $sections);
+        return $page;
     }
 
     public static function cacheKey(string $slug, string $locale): string { return "cms.page.slug.$locale.$slug"; }

@@ -27,6 +27,41 @@ class CmsMediaService
         ]);
     }
 
+    public function update(CmsMedia $media, array $metadata): CmsMedia
+    {
+        $media->update([
+            'alt_text' => array_key_exists('alt_text', $metadata) ? $metadata['alt_text'] : $media->alt_text,
+            'caption' => array_key_exists('caption', $metadata) ? $metadata['caption'] : $media->caption,
+        ]);
+        return $media->fresh();
+    }
+
+    public function replace(CmsMedia $media, UploadedFile $file, Admin $actor, array $metadata = []): CmsMedia
+    {
+        $metadata = [
+            'alt_text' => array_key_exists('alt_text', $metadata) ? $metadata['alt_text'] : $media->alt_text,
+            'caption' => array_key_exists('caption', $metadata) ? $metadata['caption'] : $media->caption,
+        ];
+        $replacement = $this->store($file, $actor, $metadata, $media->disk);
+        $oldPath = $media->path;
+
+        try {
+            DB::transaction(function () use ($media, $replacement) {
+                $media->update($replacement->only([
+                    'path', 'filename', 'mime_type', 'extension', 'size', 'width', 'height',
+                    'alt_text', 'caption', 'checksum', 'uploaded_by',
+                ]));
+                $replacement->forceDelete();
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk($replacement->disk)->delete($replacement->path);
+            throw $exception;
+        }
+
+        Storage::disk($media->disk)->delete($oldPath);
+        return $media->fresh();
+    }
+
     public function delete(CmsMedia $media): void
     {
         if ($media->usages()->exists() || $media->socialPages()->exists()) {

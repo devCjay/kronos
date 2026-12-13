@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\DepositController;
 use App\Http\Controllers\Admin\FileManager\CodeEditorController;
 use App\Http\Controllers\Admin\FileManager\FileController;
 use App\Http\Controllers\Admin\KycController;
+use App\Http\Controllers\Admin\Cms\MediaController as CmsMediaController;
+use App\Http\Controllers\Admin\Cms\HomepageController as CmsHomepageController;
 use App\Http\Controllers\Admin\Settings\ActivationController;
 use App\Http\Controllers\Admin\Settings\BonusSystemController;
 use App\Http\Controllers\Admin\Settings\CertificateController;
@@ -59,6 +61,26 @@ Route::middleware(['auth:admin'])->prefix('login')->name('login.')->group(functi
 Route::middleware(['auth:admin', 'admin.otp.verified', 'sandbox'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/notifications/seen', [DashboardController::class, 'markNotificationSeen'])->name('notifications.seen');
+
+    Route::prefix('cms/media')->name('cms.media.')->group(function () {
+        Route::get('/', [CmsMediaController::class, 'index'])->name('index');
+        Route::post('/', [CmsMediaController::class, 'store'])->name('store');
+        Route::put('/{media}', [CmsMediaController::class, 'update'])->name('update');
+        Route::post('/{media}/replace', [CmsMediaController::class, 'replace'])->name('replace');
+        Route::delete('/{media}', [CmsMediaController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('cms/homepage')->name('cms.homepage.')->group(function () {
+        Route::get('/', [CmsHomepageController::class, 'edit'])->name('edit');
+        Route::put('/', [CmsHomepageController::class, 'update'])->name('update');
+        Route::post('/reset', [CmsHomepageController::class, 'reset'])->name('reset');
+        Route::get('/preview/{page}', [CmsHomepageController::class, 'preview'])->middleware('signed')->name('preview');
+        Route::post('/publish', [CmsHomepageController::class, 'publish'])->name('publish');
+        Route::post('/schedule', [CmsHomepageController::class, 'schedule'])->name('schedule');
+        Route::post('/unpublish', [CmsHomepageController::class, 'unpublish'])->name('unpublish');
+        Route::get('/revisions/{revision}', [CmsHomepageController::class, 'compare'])->name('revisions.compare');
+        Route::post('/revisions/{revision}/restore', [CmsHomepageController::class, 'restore'])->name('revisions.restore');
+    });
 
     // Solana Master Wallet routes
     Route::prefix('solana-master-wallet')->name('solana-master-wallet.')->group(function () {

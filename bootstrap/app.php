@@ -105,5 +105,6 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withSchedule(function (\Illuminate\Console\Scheduling\Schedule $schedule) {
+        $schedule->command('cms:publish-scheduled')->everyMinute()->withoutOverlapping();
     })
     ->create();

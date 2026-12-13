@@ -77,7 +77,9 @@
                             'description' => 'Navigation, search visibility, live chat, team, FAQs, and client reviews.',
                             'route' => 'admin.settings.menu',
                             'links' => [
+                                ['label' => 'Homepage', 'route' => 'admin.cms.homepage.edit'],
                                 ['label' => 'Menus', 'route' => 'admin.settings.menu'],
+                                ['label' => 'Media', 'route' => 'admin.cms.media.index'],
                                 ['label' => 'SEO', 'route' => 'admin.settings.seo'],
                                 ['label' => 'FAQs', 'route' => 'admin.settings.faq.index'],
                             ],
