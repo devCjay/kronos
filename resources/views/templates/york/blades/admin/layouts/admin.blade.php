@@ -339,6 +339,7 @@
                 </button>
                 <div class="submenu-content pl-10 pr-2 space-y-1 mt-1 w-full {{ request()->routeIs('admin.cms.*') ? '' : 'hidden' }}">
                     <a href="{{ route('admin.cms.homepage.edit') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono transition-all {{ request()->routeIs('admin.cms.homepage.*') ? 'bg-amber-500/10 text-amber-300 font-bold border-l-2 border-amber-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]' }}"><span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.cms.homepage.*') ? 'bg-amber-400' : 'bg-slate-600' }}"></span>{{ __('Homepage Editor') }}</a>
+                    <a href="{{ route('admin.cms.pages.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono transition-all {{ request()->routeIs('admin.cms.pages.*') ? 'bg-amber-500/10 text-amber-300 font-bold border-l-2 border-amber-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]' }}"><span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.cms.pages.*') ? 'bg-amber-400' : 'bg-slate-600' }}"></span>{{ __('Public Pages') }}</a>
                     <a href="{{ route('admin.cms.media.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-mono transition-all {{ request()->routeIs('admin.cms.media.*') ? 'bg-amber-500/10 text-amber-300 font-bold border-l-2 border-amber-400' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]' }}"><span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.cms.media.*') ? 'bg-amber-400' : 'bg-slate-600' }}"></span>{{ __('Media Library') }}</a>
                 </div>
             </div>
@@ -625,6 +626,7 @@
                     <p class="text-xs font-bold text-amber-400 mb-2">{{ __('Frontend CMS') }}</p>
                     <div class="pl-3 space-y-1">
                         <a href="{{ route('admin.cms.homepage.edit') }}" class="block py-1.5 text-xs text-slate-300 font-mono">{{ __('Homepage Editor') }}</a>
+                        <a href="{{ route('admin.cms.pages.index') }}" class="block py-1.5 text-xs text-slate-300 font-mono">{{ __('Public Pages') }}</a>
                         <a href="{{ route('admin.cms.media.index') }}" class="block py-1.5 text-xs text-slate-300 font-mono">{{ __('Media Library') }}</a>
                     </div>
                 </div>

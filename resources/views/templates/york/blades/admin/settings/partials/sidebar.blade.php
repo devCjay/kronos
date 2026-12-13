@@ -23,6 +23,8 @@
         ],
         'Content' => [
             ['title' => 'Homepage Editor', 'route' => 'admin.cms.homepage.edit', 'icon' => 'M3 12l2-2m0 0l7-7 7 7m-14 0v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6'],
+            ['title' => 'Public Pages', 'route' => 'admin.cms.pages.index', 'icon' => 'M9 12h6m-6 4h6M7 3h7l5 5v13H7V3z'],
+            ['title' => 'Legal Documents', 'route' => 'admin.cms.legal.index', 'icon' => 'M9 12h6m-6 4h6M5 3h14v18H5z'],
             ['title' => 'Media Library', 'route' => 'admin.cms.media.index', 'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
             ['title' => 'Menu Links', 'route' => 'admin.settings.menu', 'icon' => 'M4 6h16M4 12h16M4 18h16'],
             ['title' => 'SEO Settings', 'route' => 'admin.settings.seo', 'icon' => 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],

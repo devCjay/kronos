@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\FileManager\FileController;
 use App\Http\Controllers\Admin\KycController;
 use App\Http\Controllers\Admin\Cms\MediaController as CmsMediaController;
 use App\Http\Controllers\Admin\Cms\HomepageController as CmsHomepageController;
+use App\Http\Controllers\Admin\Cms\PublicPageController as CmsPublicPageController;
+use App\Http\Controllers\Admin\Cms\LegalPageController as CmsLegalPageController;
 use App\Http\Controllers\Admin\Settings\ActivationController;
 use App\Http\Controllers\Admin\Settings\BonusSystemController;
 use App\Http\Controllers\Admin\Settings\CertificateController;
@@ -81,6 +83,12 @@ Route::middleware(['auth:admin', 'admin.otp.verified', 'sandbox'])->group(functi
         Route::get('/revisions/{revision}', [CmsHomepageController::class, 'compare'])->name('revisions.compare');
         Route::post('/revisions/{revision}/restore', [CmsHomepageController::class, 'restore'])->name('revisions.restore');
     });
+    Route::prefix('cms/pages')->name('cms.pages.')->group(function () {
+        Route::get('/', [CmsPublicPageController::class, 'index'])->name('index');
+        Route::get('/{pageKey}', [CmsPublicPageController::class, 'edit'])->name('edit');
+        Route::put('/{pageKey}', [CmsPublicPageController::class, 'update'])->name('update');
+    });
+    Route::prefix('cms/legal')->name('cms.legal.')->group(function(){Route::get('/',[CmsLegalPageController::class,'index'])->name('index');Route::get('/{key}',[CmsLegalPageController::class,'edit'])->name('edit');Route::put('/{key}',[CmsLegalPageController::class,'update'])->name('update');Route::post('/{key}/approve',[CmsLegalPageController::class,'approve'])->name('approve');});
 
     // Solana Master Wallet routes
     Route::prefix('solana-master-wallet')->name('solana-master-wallet.')->group(function () {

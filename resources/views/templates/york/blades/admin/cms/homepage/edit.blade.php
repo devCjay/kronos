@@ -26,6 +26,7 @@
         </div>
     @endif
 
+    @include('templates.york.blades.admin.cms.partials.editorial-tools')
     @unless($migrationReady)
         <div class="border border-amber-500/25 bg-amber-500/[0.06] p-6">
             <p class="text-sm font-black text-white">{{ __('CMS migration required') }}</p>

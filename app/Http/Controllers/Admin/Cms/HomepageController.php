@@ -36,7 +36,8 @@ class HomepageController extends Controller
             $page = $this->homepage($request);
         }
         $previewUrl = $page ? URL::temporarySignedRoute('admin.cms.homepage.preview', now()->addMinutes(30), ['page' => $page->id]) : null;
-        return view('templates.' . config('site.template') . '.blades.admin.cms.homepage.edit', compact('page_title', 'migrationReady', 'page', 'previewUrl'));
+        $currentLocale = $page?->locale ?? config('cms.default_locale');
+        return view('templates.' . config('site.template') . '.blades.admin.cms.homepage.edit', compact('page_title', 'migrationReady', 'page', 'previewUrl', 'currentLocale'));
     }
 
     public function update(UpdateHomepageRequest $request)
@@ -122,7 +123,7 @@ class HomepageController extends Controller
     {
         $actor = $request->user('admin');
         $page = CmsPage::firstOrCreate(
-            ['slug' => 'home', 'locale' => config('cms.default_locale')],
+            ['slug' => 'home', 'locale' => $this->editorLocale($request)],
             ['title' => 'Homepage', 'route_name' => 'home', 'page_type' => 'home', 'status' => 'draft', 'robots_index' => true, 'robots_follow' => true, 'created_by' => $actor->id, 'updated_by' => $actor->id]
         );
         foreach ($this->defaultSections() as $section) {
@@ -138,5 +139,11 @@ class HomepageController extends Controller
             $sections[] = ['section_key' => $key, 'component_type' => $definition['component_type'], 'name' => $definition['name'], 'sort_order' => count($sections) * 10 + 10, 'is_enabled' => true, 'content' => $definition['content'], 'settings' => $definition['settings']];
         }
         return $sections;
+    }
+    private function editorLocale(Request $request): string
+    {
+        $locale=(string)$request->query('locale',$request->session()->get('cms_editor_locale',config('cms.default_locale')));
+        if(!array_key_exists($locale,config('languages',[])))$locale=config('cms.default_locale');
+        $request->session()->put('cms_editor_locale',$locale); return $locale;
     }
 }
