@@ -9,7 +9,7 @@ class CmsPagePolicy
 {
     public function before(Admin $admin): ?bool
     {
-        return $admin->status === 'active' ? null : false;
+        return in_array($admin->status, [1, '1', true, 'active'], true) ? null : false;
     }
 
     public function viewAny(Admin $admin): bool { return true; }

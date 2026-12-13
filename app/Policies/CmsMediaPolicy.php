@@ -7,7 +7,10 @@ use App\Models\CmsMedia;
 
 class CmsMediaPolicy
 {
-    public function before(Admin $admin): ?bool { return $admin->status === 'active' ? null : false; }
+    public function before(Admin $admin): ?bool
+    {
+        return in_array($admin->status, [1, '1', true, 'active'], true) ? null : false;
+    }
     public function viewAny(Admin $admin): bool { return true; }
     public function view(Admin $admin, CmsMedia $media): bool { return true; }
     public function create(Admin $admin): bool { return true; }
