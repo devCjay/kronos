@@ -1,8 +1,8 @@
 <div id="onboarding-modal"
-    class="pointer-events-none fixed inset-0 z-[98] flex items-center justify-center overflow-y-auto bg-[#0b0e11]/90 p-3 opacity-0 backdrop-blur-xl transition duration-300 sm:p-6"
+    class="ui-onboarding ui-overlay pointer-events-none fixed inset-0 z-[98] flex items-center justify-center overflow-y-auto p-3 opacity-0 transition duration-300 sm:p-6"
     role="dialog" aria-modal="true" aria-labelledby="onboarding-title" aria-describedby="onboarding-description">
     <div id="onboarding-content"
-        class="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl scale-95 flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#11161c] shadow-[0_30px_100px_rgba(0,0,0,.75)] transition duration-300 sm:max-h-[min(90vh,800px)]">
+        class="ui-panel my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl scale-95 flex-col overflow-hidden rounded-2xl transition duration-300 sm:max-h-[min(90vh,800px)]">
 
         <header class="relative shrink-0 border-b border-white/[0.07] px-5 py-5 sm:px-7 sm:py-6">
             <div class="pointer-events-none absolute right-0 top-0 h-40 w-40 -translate-y-1/2 translate-x-1/3 rounded-full bg-amber-500/[0.08] blur-3xl"></div>
@@ -106,7 +106,7 @@
                 </div>
             </div>
 
-            <footer class="flex shrink-0 flex-col gap-3 border-t border-white/[0.07] bg-[#11161c]/95 px-5 py-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <footer class="flex shrink-0 flex-col gap-3 border-t border-[var(--border-subtle)] bg-[var(--surface-overlay)] px-5 py-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:px-7">
                 <p class="flex items-center gap-2 text-[10px] leading-4 text-slate-500"><svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>{{ __('Your selection is stored securely with your account preferences.') }}</p>
                 <button type="submit" id="onboarding-submit-btn"
                     class="group flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-6 text-sm font-extrabold text-black shadow-[0_0_24px_rgba(247,166,0,.18)] transition hover:-translate-y-0.5 hover:from-amber-300 hover:to-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/20 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">

@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="flex items-center justify-between w-full">
+    <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="ui-pagination flex items-center justify-between w-full">
         <div class="flex-1 flex justify-between sm:hidden">
             @if ($paginator->onFirstPage())
                 <span

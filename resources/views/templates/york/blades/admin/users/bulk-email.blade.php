@@ -6,12 +6,12 @@
         .ql-toolbar.ql-snow {
             border-color: rgba(255, 255, 255, 0.1) !important;
             background: rgba(255, 255, 255, 0.02) !important;
-            border-radius: 16px 16px 0 0 !important;
+            border-radius: 4px 4px 0 0 !important;
             padding: 12px 16px !important;
         }
         .ql-container.ql-snow {
             border-color: rgba(255, 255, 255, 0.1) !important;
-            border-radius: 0 0 16px 16px !important;
+            border-radius: 0 0 4px 4px !important;
             font-family: inherit !important;
             font-size: 14px !important;
             min-height: 320px !important;
@@ -35,6 +35,29 @@
         }
         .ql-snow .ql-picker {
             color: #94a3b8 !important;
+        }
+        [data-theme='light'] .admin-shell #admin-main-content .ql-toolbar.ql-snow {
+            border-color: var(--border-strong) !important;
+            background: var(--surface-raised) !important;
+        }
+        [data-theme='light'] .admin-shell #admin-main-content .ql-container.ql-snow {
+            border-color: var(--border-strong) !important;
+            background: var(--surface-primary) !important;
+        }
+        [data-theme='light'] .admin-shell #admin-main-content .ql-editor {
+            color: var(--text-primary) !important;
+        }
+        [data-theme='light'] .admin-shell #admin-main-content .ql-editor.ql-blank::before {
+            color: var(--text-muted) !important;
+        }
+        [data-theme='light'] .admin-shell #admin-main-content .ql-snow .ql-stroke {
+            stroke: var(--text-secondary) !important;
+        }
+        [data-theme='light'] .admin-shell #admin-main-content .ql-snow .ql-fill {
+            fill: var(--text-secondary) !important;
+        }
+        [data-theme='light'] .admin-shell #admin-main-content .ql-snow .ql-picker {
+            color: var(--text-secondary) !important;
         }
     </style>
 @endpush

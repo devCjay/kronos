@@ -23,6 +23,7 @@ class Admin extends Authenticatable
         'status',
         'cms_permissions',
         'lang',
+        'theme_preference',
     ];
 
     /**

@@ -98,7 +98,7 @@
 
             @if (getSetting('google_recaptcha') == 'enabled')
                 <div class="flex flex-col items-center overflow-hidden rounded-xl border border-white/[0.06] bg-black/10 py-3">
-                    {!! NoCaptcha::display(['data-theme' => 'dark']) !!}
+                    {!! NoCaptcha::display(['data-theme' => config('ui.light_mode_enabled') ? request()->cookie('theme_preference', config('ui.default_theme', 'dark')) : 'dark']) !!}
                     @error('g-recaptcha-response')
                         <span class="mt-2 block text-xs text-rose-400">{{ $message }}</span>
                     @enderror

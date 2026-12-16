@@ -300,7 +300,7 @@
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5">
-                    <div class="relative rounded-2xl overflow-hidden p-6" style="background:linear-gradient(145deg,rgba(8,9,14,0.97) 0%,rgba(5,6,10,0.99) 100%);border:1px solid rgba(255,255,255,0.06);">
+                    <div class="user-operation-panel relative rounded-2xl overflow-hidden p-6" style="background:linear-gradient(145deg,rgba(8,9,14,0.97) 0%,rgba(5,6,10,0.99) 100%);border:1px solid rgba(255,255,255,0.06);">
                         <div class="absolute top-0 right-0 w-40 h-40 bg-accent-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
                         <div class="flex items-center justify-between mb-6">
                             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{{ __('ID Application') }}</span>
@@ -317,7 +317,7 @@
                     </div>
                 </div>
                 <div class="lg:col-span-7">
-                    <div class="relative rounded-2xl overflow-hidden p-6 h-full" style="background:linear-gradient(145deg,rgba(8,9,14,0.97) 0%,rgba(5,6,10,0.99) 100%);border:1px solid rgba(255,255,255,0.06);">
+                    <div class="user-operation-panel relative rounded-2xl overflow-hidden p-6 h-full" style="background:linear-gradient(145deg,rgba(8,9,14,0.97) 0%,rgba(5,6,10,0.99) 100%);border:1px solid rgba(255,255,255,0.06);">
                         <h2 class="text-base font-black text-white mb-6">{{ __('Verification Tracker') }}</h2>
                         <div class="space-y-0">
                             <div class="flex gap-4"><div class="flex flex-col items-center"><div class="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center border border-emerald-500/40 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="w-px flex-1 my-2 bg-emerald-500/20 min-h-[2.5rem]"></div></div><div class="pb-6"><h3 class="text-white font-bold text-sm">{{ __('Submission Received') }}</h3><p class="text-slate-500 text-xs mt-1">{{ __('Documents received on') }} {{ $last_kyc->created_at->format('d M Y') }}</p></div></div>

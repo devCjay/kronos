@@ -1,6 +1,6 @@
 @if (getSetting('preloader', 'enabled') === 'enabled')
     <div id="dashboard-preloader"
-        class="fixed inset-0 z-[99999] bg-[#0b0e11]/95 backdrop-blur-2xl flex flex-col items-center justify-center font-mono select-none overflow-hidden transition-all duration-500 ease-out">
+        class="ui-overlay fixed inset-0 z-[99999] flex flex-col items-center justify-center font-mono select-none overflow-hidden transition-all duration-500 ease-out">
         
         {{-- Ambient Glow Orbs --}}
         <div class="absolute w-96 h-96 bg-amber-500/15 rounded-full blur-[140px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 4s;"></div>
@@ -30,7 +30,7 @@
                 </svg>
 
                 {{-- Center Glowing Medallion --}}
-                <div class="relative w-20 h-20 rounded-2xl bg-[#151a21] border border-white/[0.12] p-3 flex items-center justify-center shadow-[0_0_35px_rgba(6,182,212,0.25)] ring-1 ring-amber-400/20 backdrop-blur-xl group">
+                <div class="ui-panel-raised relative w-20 h-20 rounded-2xl p-3 flex items-center justify-center ring-1 ring-amber-400/20 backdrop-blur-xl group">
                     <div class="absolute inset-0 bg-gradient-to-br from-amber-400/10 via-transparent to-orange-500/10 rounded-2xl"></div>
                     @php
                         $favicon = getSetting('favicon');
@@ -52,15 +52,15 @@
             <div class="flex flex-col items-center text-center space-y-3">
                 <div class="flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span id="preloader-percent" class="text-xs font-mono font-bold text-white tracking-wider">0%</span>
+                    <span id="preloader-percent" class="text-xs font-mono font-bold text-[var(--text-primary)] tracking-wider">0%</span>
                 </div>
 
                 {{-- Precision Horizontal Micro Progress Bar --}}
-                <div class="w-44 h-[2px] bg-white/[0.08] rounded-full overflow-hidden relative">
+                <div class="w-44 h-[2px] bg-[var(--surface-muted)] rounded-full overflow-hidden relative">
                     <div id="preloader-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 w-0 rounded-full transition-all duration-300 ease-out shadow-[0_0_10px_rgba(6,182,212,0.8)]"></div>
                 </div>
 
-                <div class="flex items-center gap-1.5 text-[10px] font-mono text-slate-400 pt-1 tracking-widest uppercase">
+                <div class="flex items-center gap-1.5 text-[10px] font-mono text-[var(--text-secondary)] pt-1 tracking-widest uppercase">
                     <span>{{ getSetting('name') }}</span>
                     <span class="text-slate-600">•</span>
                     <span class="text-amber-400/90">{{ __('Encrypted Session') }}</span>

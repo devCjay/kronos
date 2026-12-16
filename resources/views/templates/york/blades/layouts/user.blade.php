@@ -5,6 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('templates.york.blades.partials.theme-head')
     <title>{{ $page_title ?? 'User' }} | {{ getSetting('name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/images/' . getSetting('favicon')) }}">
     {{-- indexing --}}
@@ -107,7 +108,7 @@
 </head>
 
 <body
-    class="bg-primary-dark text-text-primary font-body antialiased min-h-screen flex selection:bg-accent-primary selection:text-white overflow-hidden">
+    class="user-shell bg-[var(--canvas-primary)] text-[var(--text-primary)] font-body antialiased min-h-screen flex selection:bg-accent-primary selection:text-white overflow-hidden">
 
     {{-- Dashboard Preloader --}}
     @include('templates.york.blades.partials.dashoard-preloader')
@@ -291,7 +292,7 @@
     </aside>
 
     <!-- Main Content Wrapper -->
-    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-primary-dark relative">
+    <div class="user-shell-frame flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-[var(--canvas-primary)] relative">
 
         @php
             $locale = app()->getLocale();
@@ -301,7 +302,7 @@
 
         <!-- Mobile Header -->
         <header
-            class="lg:hidden h-16 flex items-center justify-between px-4 bg-secondary-dark backdrop-blur-md border-b border-border-primary z-20 gap-3">
+            class="user-mobile-header lg:hidden h-16 flex items-center justify-between px-4 bg-secondary-dark backdrop-blur-md border-b border-border-primary z-20 gap-3">
             <!-- Logo -->
             <a href="{{ route('user.dashboard') }}" class="block shrink-0 max-w-[160px] overflow-hidden">
                 @if (getSetting('logo_rectangle'))
@@ -490,7 +491,7 @@
 
         <!-- Top Bar (Desktop) -->
         <header
-            class="hidden lg:flex h-20 items-center justify-between px-8 border-b border-border-primary bg-primary-dark/80 backdrop-blur-md z-20">
+            class="user-desktop-header hidden lg:flex h-20 items-center justify-between px-8 border-b border-border-primary bg-primary-dark/80 backdrop-blur-md z-20">
             <div>
                 <h2 class="text-2xl font-bold text-white font-heading tracking-tight">
                     {{ $page_title ?? __('Dashboard') }}
@@ -1092,6 +1093,7 @@
 
     {!! Blade::render(getSetting('livechat_scripts')) !!}
     {!! getSetting('footer_scripts') !!}
+    @include('templates.york.blades.partials.theme-toggle')
 </body>
 
 </html>

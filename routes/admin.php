@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\Trading\TradingBotController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WithdrawalController;
+use App\Http\Controllers\ThemePreferenceController;
 use App\Http\Controllers\Admin\ReferralNetworkController;
 use App\Http\Controllers\Admin\Update\PrecheckController;
 use App\Http\Controllers\Admin\Update\UpdateController;
@@ -57,6 +58,9 @@ Route::middleware(['guest:admin', 'sandbox'])->group(function () {
 
 // authenticated but not otp verified
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth:admin');
+Route::post('/theme-preference', [ThemePreferenceController::class, 'update'])
+    ->middleware('auth:admin')
+    ->name('theme-preference');
 Route::middleware(['auth:admin'])->prefix('login')->name('login.')->group(function () {
     Route::get('/verify/otp', [LoginController::class, 'otp'])->name('otp');
     Route::post('/verify/otp', [LoginController::class, 'validateOtp'])->name('otp.validate');

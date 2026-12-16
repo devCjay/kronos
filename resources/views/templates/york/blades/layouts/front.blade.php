@@ -32,6 +32,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('templates.york.blades.partials.theme-head')
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
     <meta name="keywords" content="{{ $keywords }}">
@@ -578,7 +579,7 @@
     {!! getSetting('header_scripts') !!}
     @stack('css')
 </head>
-<body class="bg-[#0b0e11] text-slate-100 antialiased" style="selection-color:#fff; selection-background:rgba(247,166,0,0.2);">
+<body class="front-shell bg-[var(--canvas-primary)] text-[var(--text-primary)] antialiased" style="selection-color:var(--brand-on-primary); selection-background:var(--brand-primary);">
     <a href="#main-content" class="skip-to-content">{{ __('Skip to main content') }}</a>
     {{-- Animated Preloader --}}
     @include('templates.york.blades.partials.dashoard-preloader')
@@ -1112,5 +1113,6 @@
 
     {!! Blade::render(getSetting('livechat_scripts')) !!}
     {!! getSetting('footer_scripts') !!}
+    @include('templates.york.blades.partials.theme-toggle')
 </body>
 </html>

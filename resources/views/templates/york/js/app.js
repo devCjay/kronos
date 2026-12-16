@@ -1,5 +1,10 @@
 import './bootstrap';
 
+const themeValue = (name, fallback) => {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value || fallback;
+};
+
 // Global Toast Notification using SweetAlert2 (CDN)
 window.toastNotification = function (text, type = 'success') {
     let iconColor;
@@ -37,11 +42,11 @@ window.toastNotification = function (text, type = 'success') {
         showConfirmButton: false,
         timer: 5000,
         timerProgressBar: true,
-        background: 'rgba(31, 31, 34, 0.9)', // secondary-dark with blur
-        color: '#ffffff',
+        background: themeValue('--surface-overlay', 'rgba(21, 26, 33, 0.98)'),
+        color: themeValue('--text-primary', '#f8fafc'),
         iconColor: iconColor,
         customClass: {
-            popup: 'backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-4',
+            popup: 'ui-toast backdrop-blur-xl rounded-2xl p-4',
             timerProgressBar: progressBarClass,
             title: 'text-sm font-semibold'
         },
@@ -75,10 +80,10 @@ window.confirmAction = function (title = 'Are you sure?', text = '', icon = 'war
         isDanger = config.isDanger || config.danger || config.mode === 'danger' || false;
     }
 
-    const confirmColor = isDanger ? '#ef4444' : '#8b5cf6'; // Red-500 or accent-primary
+    const confirmColor = isDanger ? themeValue('--state-error', '#ef4444') : themeValue('--brand-primary', '#f7a600');
     const confirmBtnClass = isDanger
         ? 'px-6 py-2.5 rounded-xl font-semibold bg-red-500 text-white shadow-lg shadow-red-500/20 transition-transform hover:scale-105 active:scale-95'
-        : 'px-6 py-2.5 rounded-xl font-semibold bg-accent-primary text-white shadow-lg shadow-accent-primary/20 transition-transform hover:scale-105 active:scale-95';
+        : 'ui-button-primary px-6 py-2.5 rounded-xl font-semibold shadow-lg transition-transform hover:scale-105 active:scale-95';
 
     return Swal.fire({
         title: title,
@@ -86,18 +91,18 @@ window.confirmAction = function (title = 'Are you sure?', text = '', icon = 'war
         icon: icon,
         showCancelButton: true,
         confirmButtonColor: confirmColor,
-        cancelButtonColor: 'rgba(255,255,255,0.05)',
+        cancelButtonColor: themeValue('--surface-muted', 'rgba(255,255,255,0.05)'),
         confirmButtonText: confirmText,
         cancelButtonText: cancelText,
-        background: '#131722', // primary-dark
-        color: '#ffffff',
-        backdrop: `rgba(0,0,0,0.6) backdrop-blur-sm`,
+        background: themeValue('--surface-overlay', '#151a21'),
+        color: themeValue('--text-primary', '#f8fafc'),
+        backdrop: 'rgba(11,14,17,0.66)',
         customClass: {
-            popup: 'border border-white/10 rounded-3xl shadow-2xl p-6 glow-border',
+            popup: 'ui-dialog rounded-3xl p-6 glow-border',
             title: 'text-xl font-heading font-bold mb-2',
             htmlContainer: 'text-sm text-text-secondary mb-6',
             confirmButton: confirmBtnClass,
-            cancelButton: 'px-6 py-2.5 rounded-xl font-semibold border border-white/10 hover:bg-white/5 transition-colors text-white/70'
+            cancelButton: 'ui-button-secondary px-6 py-2.5 rounded-xl font-semibold transition-colors'
         },
         buttonsStyling: false
     }).then((result) => {

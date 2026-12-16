@@ -687,14 +687,23 @@
 
             // ── Shared Chart.js defaults ─────────────────────────────────────────────
             const CURRENCY = "{{ getSetting('currency', 'USD') }}";
-            Chart.defaults.color = 'rgba(148,163,184,0.7)';
-            Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+            const chartTheme = () => {
+                const styles = getComputedStyle(document.documentElement);
+                return {
+                    text: styles.getPropertyValue('--text-secondary').trim(),
+                    border: styles.getPropertyValue('--border-subtle').trim(),
+                    surface: styles.getPropertyValue('--surface-overlay').trim(),
+                };
+            };
+            let activeChartTheme = chartTheme();
+            Chart.defaults.color = activeChartTheme.text;
+            Chart.defaults.borderColor = activeChartTheme.border;
             Chart.defaults.font.family = "'JetBrains Mono', monospace";
             Chart.defaults.font.size = 10;
 
             const tooltipOptions = {
-                backgroundColor: 'rgba(9,12,20,0.95)',
-                borderColor: 'rgba(255,255,255,0.1)',
+                backgroundColor: activeChartTheme.surface,
+                borderColor: activeChartTheme.border,
                 borderWidth: 1,
                 padding: 12,
                 titleFont: {
@@ -752,7 +761,7 @@
                     scales: {
                         x: {
                             grid: {
-                                color: 'rgba(255,255,255,0.03)'
+                                color: activeChartTheme.border
                             },
                             ticks: {
                                 maxTicksLimit: 8,
@@ -761,7 +770,7 @@
                         },
                         y: {
                             grid: {
-                                color: 'rgba(255,255,255,0.04)'
+                                color: activeChartTheme.border
                             },
                             ticks: {
                                 maxTicksLimit: 5
@@ -914,6 +923,23 @@
                         tooltip: tooltipOptions
                     }
                 }
+            });
+
+            window.addEventListener('kronos:theme-changed', function() {
+                activeChartTheme = chartTheme();
+                Chart.defaults.color = activeChartTheme.text;
+                Chart.defaults.borderColor = activeChartTheme.border;
+                [trendChart, statusChart].forEach(function(chart) {
+                    chart.options.color = activeChartTheme.text;
+                    chart.options.borderColor = activeChartTheme.border;
+                    if (chart.options.plugins?.tooltip) {
+                        chart.options.plugins.tooltip.backgroundColor = activeChartTheme.surface;
+                        chart.options.plugins.tooltip.borderColor = activeChartTheme.border;
+                    }
+                    if (chart.options.scales?.x?.grid) chart.options.scales.x.grid.color = activeChartTheme.border;
+                    if (chart.options.scales?.y?.grid) chart.options.scales.y.grid.color = activeChartTheme.border;
+                    chart.update('none');
+                });
             });
 
             // ── Custom Dropdowns ──────────────────────────────────────────────────

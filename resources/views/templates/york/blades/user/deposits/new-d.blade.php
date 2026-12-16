@@ -39,7 +39,7 @@
         </div>
 
         @if ($blockchains->isEmpty())
-            <div class="relative rounded-2xl overflow-hidden p-12 text-center max-w-lg mx-auto"
+            <div class="user-operation-panel relative rounded-2xl overflow-hidden p-12 text-center max-w-lg mx-auto"
                  style="background: linear-gradient(145deg, rgba(8,9,14,0.97) 0%, rgba(5,6,10,0.99) 100%); border: 1px solid rgba(255,255,255,0.06);">
                 <div class="w-16 h-16 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mb-4">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -140,6 +140,18 @@
             const allocationChartElement = document.querySelector('#exchangeAllocationChart');
             const chartError = document.querySelector('#exchange-chart-error');
             const chartLoading = document.querySelector('#exchange-chart-loading');
+            const themePalette = () => {
+                const styles = getComputedStyle(document.documentElement);
+                const value = (token, fallback) => styles.getPropertyValue(token).trim() || fallback;
+                return {
+                    primary: value('--text-primary', '#f8fafc'),
+                    secondary: value('--text-secondary', '#94a3b8'),
+                    muted: value('--text-muted', '#64748b'),
+                    border: value('--border-subtle', 'rgba(255,255,255,.05)'),
+                    tooltip: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+                };
+            };
+            let palette = themePalette();
 
             if (typeof ApexCharts === 'undefined') {
                 portfolioChartElement.classList.add('hidden');
@@ -152,19 +164,36 @@
                 series: [{ name: '{{ __('Credits') }}', data: chartData.credits }, { name: '{{ __('Debits') }}', data: chartData.debits }],
                 colors: ['#22c55e', '#f43f5e'], stroke: { curve: 'smooth', width: 2 }, dataLabels: { enabled: false },
                 fill: { type: 'gradient', gradient: { opacityFrom: .24, opacityTo: .02, stops: [0, 95] } },
-                xaxis: { categories: chartData.labels, axisBorder: { show: false }, axisTicks: { show: false }, labels: { style: { colors: '#64748b', fontSize: '10px' } } },
-                yaxis: { labels: { formatter: money, style: { colors: '#64748b', fontSize: '10px' } } },
-                grid: { borderColor: 'rgba(255,255,255,.05)', strokeDashArray: 4 }, legend: { labels: { colors: '#94a3b8' } }, tooltip: { theme: 'dark', y: { formatter: money } }
+                xaxis: { categories: chartData.labels, axisBorder: { show: false }, axisTicks: { show: false }, labels: { style: { colors: palette.muted, fontSize: '10px' } } },
+                yaxis: { labels: { formatter: money, style: { colors: palette.muted, fontSize: '10px' } } },
+                grid: { borderColor: palette.border, strokeDashArray: 4 }, legend: { labels: { colors: palette.secondary } }, tooltip: { theme: palette.tooltip, y: { formatter: money } }
             });
             portfolioChart.render();
 
-            new ApexCharts(allocationChartElement, {
+            const allocationChart = new ApexCharts(allocationChartElement, {
                 chart: { type: 'donut', height: 220, background: 'transparent' }, series: Object.values(allocation), labels: Object.keys(allocation),
                 colors: ['#f7a600', '#22c55e', '#3b82f6'], stroke: { width: 0 }, dataLabels: { enabled: false },
-                legend: { position: 'bottom', labels: { colors: '#94a3b8' }, fontSize: '10px' },
-                plotOptions: { pie: { donut: { size: '76%', labels: { show: true, total: { show: true, label: '{{ __('Equity') }}', color: '#64748b', formatter: () => money({{ (float) $total_equity }}) }, value: { color: '#fff', fontWeight: 800, formatter: money } } } } },
-                tooltip: { theme: 'dark', y: { formatter: money } }
-            }).render();
+                legend: { position: 'bottom', labels: { colors: palette.secondary }, fontSize: '10px' },
+                plotOptions: { pie: { donut: { size: '76%', labels: { show: true, total: { show: true, label: '{{ __('Equity') }}', color: palette.muted, formatter: () => money({{ (float) $total_equity }}) }, value: { color: palette.primary, fontWeight: 800, formatter: money } } } } },
+                tooltip: { theme: palette.tooltip, y: { formatter: money } }
+            });
+            allocationChart.render();
+
+            window.addEventListener('kronos:theme-changed', () => {
+                palette = themePalette();
+                portfolioChart.updateOptions({
+                    xaxis: { labels: { style: { colors: palette.muted, fontSize: '10px' } } },
+                    yaxis: { labels: { formatter: money, style: { colors: palette.muted, fontSize: '10px' } } },
+                    grid: { borderColor: palette.border },
+                    legend: { labels: { colors: palette.secondary } },
+                    tooltip: { theme: palette.tooltip },
+                });
+                allocationChart.updateOptions({
+                    legend: { labels: { colors: palette.secondary } },
+                    plotOptions: { pie: { donut: { labels: { total: { color: palette.muted }, value: { color: palette.primary } } } } },
+                    tooltip: { theme: palette.tooltip },
+                });
+            });
 
             document.querySelectorAll('.chart-range').forEach(button => button.addEventListener('click', async function () {
                 document.querySelectorAll('.chart-range').forEach(item => {

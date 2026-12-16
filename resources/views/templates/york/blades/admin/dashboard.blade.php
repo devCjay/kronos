@@ -1,7 +1,7 @@
 @extends('templates.york.blades.admin.layouts.admin')
 
 @section('content')
-    <div class="space-y-8 mb-12">
+    <div class="admin-dashboard space-y-8 mb-12">
 
         {{-- Top Header --}}
         <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 pb-2 border-b border-white/[0.06]">
@@ -807,8 +807,19 @@
             const DONUT_KEYS = ['account_balance'];
 
             // ── Shared Chart.js defaults ─────────────────────────────────────────────
-            Chart.defaults.color = 'rgba(148,163,184,0.7)';
-            Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+            const dashboardTheme = () => {
+                const styles = getComputedStyle(document.documentElement);
+                const value = (token, fallback) => styles.getPropertyValue(token).trim() || fallback;
+                return {
+                    secondary: value('--text-secondary', '#94a3b8'),
+                    border: value('--border-subtle', 'rgba(255,255,255,.05)'),
+                    overlay: value('--surface-overlay', 'rgba(9,12,20,.95)'),
+                    strongBorder: value('--border-strong', 'rgba(255,255,255,.1)'),
+                };
+            };
+            let chartTheme = dashboardTheme();
+            Chart.defaults.color = chartTheme.secondary;
+            Chart.defaults.borderColor = chartTheme.border;
             Chart.defaults.font.family = "'JetBrains Mono', monospace";
             Chart.defaults.font.size = 10;
 
@@ -832,8 +843,8 @@
                             display: false
                         },
                         tooltip: {
-                            backgroundColor: 'rgba(9,12,20,0.95)',
-                            borderColor: 'rgba(255,255,255,0.1)',
+                            backgroundColor: chartTheme.overlay,
+                            borderColor: chartTheme.strongBorder,
                             borderWidth: 1,
                             padding: 12,
                             titleFont: {
@@ -850,7 +861,7 @@
                     scales: {
                         x: {
                             grid: {
-                                color: 'rgba(255,255,255,0.03)'
+                                color: chartTheme.border
                             },
                             ticks: {
                                 maxTicksLimit: 8,
@@ -859,7 +870,7 @@
                         },
                         y: {
                             grid: {
-                                color: 'rgba(255,255,255,0.04)'
+                                color: chartTheme.border
                             },
                             ticks: {
                                 maxTicksLimit: 5
@@ -893,8 +904,8 @@
                             display: false
                         },
                         tooltip: {
-                            backgroundColor: 'rgba(9,12,20,0.95)',
-                            borderColor: 'rgba(255,255,255,0.1)',
+                            backgroundColor: chartTheme.overlay,
+                            borderColor: chartTheme.strongBorder,
                             borderWidth: 1,
                             padding: 10,
                         },
@@ -903,6 +914,20 @@
             });
 
             // ── State ────────────────────────────────────────────────────────────────
+            window.addEventListener('kronos:theme-changed', () => {
+                chartTheme = dashboardTheme();
+                Chart.defaults.color = chartTheme.secondary;
+                Chart.defaults.borderColor = chartTheme.border;
+                lineChart.options.plugins.tooltip.backgroundColor = chartTheme.overlay;
+                lineChart.options.plugins.tooltip.borderColor = chartTheme.strongBorder;
+                lineChart.options.scales.x.grid.color = chartTheme.border;
+                lineChart.options.scales.y.grid.color = chartTheme.border;
+                donutChart.options.plugins.tooltip.backgroundColor = chartTheme.overlay;
+                donutChart.options.plugins.tooltip.borderColor = chartTheme.strongBorder;
+                lineChart.update('none');
+                donutChart.update('none');
+            });
+
             let activeDataset = 'transactions';
             let activePeriod = '7d';
 

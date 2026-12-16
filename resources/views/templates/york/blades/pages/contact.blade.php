@@ -81,7 +81,7 @@
 
                             @if (getSetting('google_recaptcha') == 'enabled')
                                 <div class="pt-2">
-                                    {!! NoCaptcha::display(['data-theme' => 'dark']) !!}
+                                    {!! NoCaptcha::display(['data-theme' => config('ui.light_mode_enabled') ? request()->cookie('theme_preference', config('ui.default_theme', 'dark')) : 'dark']) !!}
                                     @error('g-recaptcha-response')
                                         <span class="text-red-400 font-mono text-xs mt-1 block">{{ $message }}</span>
                                     @enderror

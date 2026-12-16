@@ -5,6 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('templates.york.blades.partials.theme-head')
     <title>{{ $page_title ?? 'User Portal' }} | {{ getSetting('name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/images/' . getSetting('favicon')) }}">
     <meta name="robots" content="noindex, nofollow">
@@ -21,7 +22,7 @@
     {!! getSetting('header_scripts') !!}
 </head>
 
-<body class="bg-[#0b0e11] text-slate-200 font-sans antialiased min-h-screen relative isolate overflow-x-hidden flex flex-col justify-between selection:bg-amber-500 selection:text-black">
+<body class="auth-shell bg-[var(--canvas-primary)] text-[var(--text-primary)] font-sans antialiased min-h-screen relative isolate overflow-x-hidden flex flex-col justify-between selection:bg-amber-500 selection:text-black">
     {{-- Animated Preloader --}}
     @include('templates.york.blades.partials.dashoard-preloader')
 
@@ -126,11 +127,11 @@
         @endunless
 
         {{-- Double-Bezel Glass Card --}}
-        <div class="p-2 rounded-[2.5rem] bg-white/[0.02] border border-white/[0.1] backdrop-blur-2xl shadow-[0_25px_70px_rgba(0,0,0,0.9)] relative overflow-hidden group">
+        <div class="ui-panel p-2 rounded-[2.5rem] backdrop-blur-2xl relative overflow-hidden group">
             {{-- Laser Top Border Accent --}}
             <div class="absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent"></div>
 
-            <div class="rounded-[2rem] bg-[#151a21]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] p-6 sm:p-8 relative">
+            <div class="rounded-[2rem] bg-[var(--surface-primary)] p-6 sm:p-8 relative">
                 @yield('content')
             </div>
         </div>
@@ -145,7 +146,7 @@
     </div>
 
     @hasSection('auth_showcase')
-        <footer class="relative z-10 mt-auto w-full border-t border-white/[0.06] bg-[#0b0e11]/70 px-4 py-5 backdrop-blur-xl">
+        <footer class="relative z-10 mt-auto w-full border-t border-[var(--border-subtle)] bg-[var(--surface-overlay)] px-4 py-5 backdrop-blur-xl">
             @include('templates.york.blades.partials.auth-footer')
         </footer>
     @else
@@ -189,6 +190,7 @@
 
     {!! Blade::render(getSetting('livechat_scripts')) !!}
     {!! getSetting('footer_scripts') !!}
+    @include('templates.york.blades.partials.theme-toggle')
 </body>
 
 </html>

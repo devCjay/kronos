@@ -5,6 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('templates.york.blades.partials.theme-head')
     <title>{{ $page_title ?? 'Admin Console' }} | {{ getSetting('name', config('app.name', 'Foyana')) }}</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/images/' . getSetting('favicon', 'favicon.png')) }}">
 
@@ -405,7 +406,7 @@
     <!-- ==================================================================================== -->
     <!-- MAIN CONTENT WRAPPER -->
     <!-- ==================================================================================== -->
-    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-[#0b0e11] relative">
+    <div class="admin-shell-frame flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-[#0b0e11] relative">
 
         @php
             $locale = app()->getLocale();
@@ -414,7 +415,7 @@
         @endphp
 
         <!-- Desktop Cyber-Command Top Bar -->
-        <header class="hidden lg:flex min-h-[4.75rem] items-center justify-between px-8 border-b border-white/[0.08] bg-[#11151b]/90 backdrop-blur-xl z-20 shrink-0">
+        <header class="admin-desktop-header hidden lg:flex min-h-[4.75rem] items-center justify-between px-8 border-b border-white/[0.08] bg-[#11151b]/90 backdrop-blur-xl z-20 shrink-0">
             {{-- Breadcrumb & Route Telemetry --}}
             <div class="min-w-0">
                 <div class="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-slate-500">
@@ -608,7 +609,7 @@
         </header>
 
         <!-- Mobile Header -->
-        <header class="lg:hidden h-16 flex items-center justify-between px-4 bg-[#151a21]/90 border-b border-white/[0.08] backdrop-blur-xl z-20 shrink-0">
+        <header class="admin-mobile-header lg:hidden h-16 flex items-center justify-between px-4 bg-[#151a21]/90 border-b border-white/[0.08] backdrop-blur-xl z-20 shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2">
                 @if (getSetting('logo_square'))
                     <img src="{{ asset('assets/images/' . getSetting('logo_square')) }}" alt="{{ getSetting('name') }}" class="h-8 w-auto">
@@ -687,7 +688,7 @@
         </main>
 
         <!-- Footer Bar -->
-        <footer class="h-10 border-t border-white/[0.06] bg-[#151a21]/40 flex items-center justify-between px-8 shrink-0 font-mono text-[10px] text-slate-500 z-10">
+        <footer class="admin-footer h-10 border-t border-white/[0.06] bg-[#151a21]/40 flex items-center justify-between px-8 shrink-0 font-mono text-[10px] text-slate-500 z-10">
             <span>{{ getSetting('name', 'FOYANA') }} {{ __('Admin Console') }}</span>
             <span>© {{ date('Y') }} {{ getSetting('name', 'FOYANA') }} · {{ __('All rights reserved') }}</span>
         </footer>
@@ -707,8 +708,9 @@
                     title: message,
                     showConfirmButton: false,
                     timer: 2000,
-                    background: '#151a21',
-                    color: '#fff'
+                    background: 'var(--surface-overlay)',
+                    color: 'var(--text-primary)',
+                    customClass: { popup: 'ui-toast' }
                 });
             } else {
                 alert(message);
@@ -727,8 +729,9 @@
                             title: successMsg,
                             showConfirmButton: false,
                             timer: 1500,
-                            background: '#151a21',
-                            color: '#fff'
+                            background: 'var(--surface-overlay)',
+                            color: 'var(--text-primary)',
+                            customClass: { popup: 'ui-toast' }
                         });
                     } else {
                         window.toastNotification(successMsg, 'success');
@@ -757,8 +760,9 @@
                         title: msg,
                         showConfirmButton: false,
                         timer: 1500,
-                        background: '#151a21',
-                        color: '#fff'
+                        background: 'var(--surface-overlay)',
+                        color: 'var(--text-primary)',
+                        customClass: { popup: 'ui-toast' }
                     });
                 }
             }
@@ -981,5 +985,6 @@
     </script>
     @yield('scripts')
     @stack('scripts')
+    @include('templates.york.blades.partials.theme-toggle')
 </body>
 </html>

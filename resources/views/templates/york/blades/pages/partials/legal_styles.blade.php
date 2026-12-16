@@ -1,6 +1,7 @@
 @once
     <style>
         .legal-page { color-scheme: dark; }
+        [data-theme='light'] .legal-page { color-scheme: light; }
         .legal-anchor { scroll-margin-top: 7rem; }
         .legal-document p, .legal-document li { text-wrap: pretty; }
         .legal-toc a:focus-visible,

@@ -121,10 +121,33 @@
                     }
                 });
 
+                monaco.editor.defineTheme('york-light', {
+                    base: 'vs',
+                    inherit: true,
+                    rules: [
+                        { token: '', background: 'ffffff' },
+                        { token: 'comment', foreground: '64748b' },
+                        { token: 'keyword', foreground: '0369a1' },
+                        { token: 'string', foreground: '047857' },
+                        { token: 'variable', foreground: '7e22ce' }
+                    ],
+                    colors: {
+                        'editor.background': '#ffffff',
+                        'editor.foreground': '#111827',
+                        'editor.lineHighlightBackground': '#f4f6f8',
+                        'editorCursor.foreground': '#c77800',
+                        'editor.selectionBackground': '#f7a60033',
+                        'editorLineNumber.foreground': '#94a3b8',
+                        'editorLineNumber.activeForeground': '#c77800'
+                    }
+                });
+
+                const editorTheme = document.documentElement.dataset.theme === 'light' ? 'york-light' : 'york-dark';
+
                 editor = monaco.editor.create(document.getElementById('monaco-editor'), {
                     value: @json($code),
                     language: language,
-                    theme: 'york-dark',
+                    theme: editorTheme,
                     fontSize: 13,
                     fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
                     lineHeight: 22,
@@ -140,6 +163,10 @@
                     },
                     roundedSelection: true,
                     smoothScrolling: true
+                });
+
+                window.addEventListener('kronos:theme-changed', function(event) {
+                    monaco.editor.setTheme(event.detail?.theme === 'light' ? 'york-light' : 'york-dark');
                 });
 
                 $('#editor-loading').addClass('opacity-0 pointer-events-none');

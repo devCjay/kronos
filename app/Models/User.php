@@ -31,6 +31,7 @@ class User extends Authenticatable
         'status',
         'photo',
         'lang',
+        'theme_preference',
         'username'
     ];
 

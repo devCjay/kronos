@@ -1,7 +1,7 @@
 <div id="cookie-consent-banner" role="region" aria-label="{{ __('Cookie preferences') }}" aria-live="polite"
     class="fixed bottom-3 left-3 right-3 z-[100] hidden translate-y-24 transform opacity-0 transition-all duration-500 ease-out sm:bottom-5 sm:left-5 sm:right-5 lg:left-auto lg:right-8 lg:max-w-md">
     <div
-        class="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#111318]/95 p-4 shadow-2xl backdrop-blur-xl sm:p-5">
+        class="ui-panel group relative overflow-hidden rounded-2xl p-4 backdrop-blur-xl sm:p-5">
         {{-- Atmospheric Glow --}}
         <div
             class="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-amber-400/10 blur-2xl transition-all duration-500 group-hover:bg-amber-400/20">
@@ -16,22 +16,22 @@
                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
-                <h3 class="text-sm font-black uppercase leading-tight tracking-tight text-white sm:text-base">
+                <h3 class="text-sm font-black uppercase leading-tight tracking-tight text-[var(--text-primary)] sm:text-base">
                     {{ __('Cookie') }} <span class="text-amber-400">{{ __('Preferences') }}</span>
                 </h3>
             </div>
 
-            <p class="mb-4 text-xs leading-5 text-slate-400 sm:text-sm">
+            <p class="mb-4 text-xs leading-5 text-[var(--text-secondary)] sm:text-sm">
                 {{ __('We use cookies to improve your experience, personalize content, and analyze platform traffic. By continuing to use our website, you agree to our use of cookies.') }}
             </p>
 
             <div class="flex flex-col gap-2 sm:flex-row">
                 <button id="accept-cookies" type="button"
-                    class="min-h-11 flex-1 cursor-pointer rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-black uppercase text-black shadow-lg shadow-amber-400/15 transition-all hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:translate-y-0">
+                    class="ui-button-primary min-h-11 flex-1 cursor-pointer rounded-xl px-5 py-2.5 text-xs font-black uppercase shadow-lg shadow-amber-400/15 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] active:translate-y-0">
                     {{ __('Accept All') }}
                 </button>
                 <a href="{{ route('privacy-policy') }}"
-                    class="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 py-2.5 text-center text-xs font-bold text-slate-300 transition-all hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                    class="ui-button-secondary flex min-h-11 flex-1 items-center justify-center rounded-xl px-5 py-2.5 text-center text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
                     {{ __('Privacy Policy') }}
                 </a>
             </div>

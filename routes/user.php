@@ -10,6 +10,7 @@ use App\Http\Controllers\User\ReferralController;
 use App\Http\Controllers\User\Trading\TradingBotController;
 use App\Http\Controllers\User\TransactionController;
 use App\Http\Controllers\User\WithdrawalController;
+use App\Http\Controllers\ThemePreferenceController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -40,6 +41,10 @@ Route::middleware(['auth'])->prefix('login')->name('login.')->group(function () 
     Route::post('/verify/otp', [LoginController::class, 'validateOtp'])->name('otp.validate');
     Route::post('/verify/resend-otp', [LoginController::class, 'resendOtp'])->name('resend-otp');
 });
+
+Route::post('/theme-preference', [ThemePreferenceController::class, 'update'])
+    ->middleware('auth')
+    ->name('theme-preference');
 
 
 // Only Authenticated users can access these routes
