@@ -239,11 +239,6 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 }
 [data-theme='light'] .front-shell .home-hero-circuits { opacity: .24; }
 [data-theme='light'] .front-shell .home-hero-moon { display: none; }
-[data-theme='light'] .front-shell .home-hero-title > .text-transparent {
-    color: var(--text-primary) !important;
-    background: none !important;
-    -webkit-text-fill-color: var(--text-primary);
-}
 [data-theme='light'] .front-shell .home-hero-terminal {
     -webkit-mask-image: none !important;
     mask-image: none !important;

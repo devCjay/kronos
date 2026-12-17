@@ -168,7 +168,7 @@
                     {{-- Main Headline --}}
                     <div>
                         <h1 class="home-hero-title text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
-                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400">
+                            <span class="text-white">
                                 {{ $cmsHero['title'] ?? __('Automate Your Trading.') }}
                             </span> <br>
                             <span class="inline-flex items-baseline text-white"
