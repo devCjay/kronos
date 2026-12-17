@@ -229,6 +229,49 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
     background-image: linear-gradient(to right, var(--text-primary), var(--text-secondary), var(--brand-primary)) !important;
 }
 
+/* Homepage hero: mirror the clean trading-bots light treatment without altering dark mode. */
+[data-theme='light'] .front-shell .home-hero {
+    background:
+        radial-gradient(circle at 27% 22%, rgba(245, 158, 11, .11), transparent 32rem),
+        radial-gradient(circle at 82% 62%, rgba(16, 185, 129, .07), transparent 28rem),
+        linear-gradient(180deg, #ffffff 0%, var(--canvas-primary) 100%) !important;
+    border-bottom: 1px solid var(--border-subtle);
+}
+[data-theme='light'] .front-shell .home-hero-circuits { opacity: .24; }
+[data-theme='light'] .front-shell .home-hero-moon { display: none; }
+[data-theme='light'] .front-shell .home-hero-title > .text-transparent {
+    color: var(--text-primary) !important;
+    background: none !important;
+    -webkit-text-fill-color: var(--text-primary);
+}
+[data-theme='light'] .front-shell .home-hero-terminal {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+[data-theme='light'] .front-shell .home-hero-terminal .double-bezel-outer {
+    background: rgba(255, 255, 255, .88) !important;
+    border-color: color-mix(in srgb, var(--brand-primary) 28%, var(--border-subtle)) !important;
+    box-shadow: 0 22px 55px rgba(15, 23, 42, .12), 0 0 34px var(--glow-brand) !important;
+}
+[data-theme='light'] .front-shell .home-hero-terminal .double-bezel-inner {
+    color: var(--text-primary);
+    background: linear-gradient(180deg, #ffffff 0%, var(--surface-raised) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, .8);
+    box-shadow: inset 0 1px 0 #ffffff, inset 0 0 24px var(--glow-brand) !important;
+}
+[data-theme='light'] .front-shell .home-hero-terminal [class*='bg-white/'],
+[data-theme='light'] .front-shell .home-hero-terminal [class*='bg-black/'] {
+    background-color: var(--surface-primary) !important;
+    border-color: var(--border-subtle) !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .05);
+}
+[data-theme='light'] .front-shell .home-hero-terminal [class*='border-white'] {
+    border-color: var(--border-subtle) !important;
+}
+[data-theme='light'] .front-shell .home-hero-terminal .shadow-2xl {
+    --tw-shadow-color: rgba(15, 23, 42, .12);
+}
+
 [data-theme='light'] .front-shell .legal-page { color-scheme: light; }
 [data-theme='light'] .front-shell .legal-document,
 [data-theme='light'] .front-shell .legal-toc,

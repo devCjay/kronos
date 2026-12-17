@@ -22,10 +22,10 @@
     {{-- ════════════════════════════════════════════════════════════════════════════════
          HERO DECK: ALGORITHMIC COMMAND CENTER & KINETIC TERMINAL
     ════════════════════════════════════════════════════════════════════════════════ --}}
-    <section class="relative min-h-[100dvh] pt-28 sm:pt-32 pb-20 sm:pb-28 flex flex-col justify-between overflow-hidden bg-[#0b0e11] isolate">
+    <section class="home-hero relative min-h-[100dvh] pt-28 sm:pt-32 pb-20 sm:pb-28 flex flex-col justify-between overflow-hidden bg-[#0b0e11] isolate">
         @include('templates.york.blades.pages.partials.cms-hero-media', ['hero' => $cmsHero])
         {{-- SVG Laser Dash Tracers Overlay (Effects 1 & 2: Moon Arc Edge Tracer + Data Pipeline Circuit) --}}
-        <div class="absolute inset-0 pointer-events-none -z-10">
+        <div class="home-hero-circuits absolute inset-0 pointer-events-none -z-10">
             <svg class="w-full h-full" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     {{-- Cyan Laser Beam Gradient --}}
@@ -63,7 +63,7 @@
         </div>
 
         {{-- Full-Screen Upside-Down Moon Arc Backdrop --}}
-        <div class="absolute inset-x-0 bottom-0 pointer-events-none -z-10 flex justify-center overflow-hidden">
+        <div class="home-hero-moon absolute inset-x-0 bottom-0 pointer-events-none -z-10 flex justify-center overflow-hidden">
             <div class="relative w-[150vw] sm:w-[130vw] md:w-[120vw] h-[300px] sm:h-[360px] bg-white/[0.015] border-t border-white/10 rounded-[50%_50%_0_0/100%_100%_0_0] shadow-[0_-20px_60px_rgba(247,166,0,0.08),inset_0_2px_0_rgba(255,255,255,0.12)] backdrop-blur-md flex flex-col justify-center items-center">
                 
                 {{-- SVG Laser Beam Tracing the Moon Arc Curve --}}
@@ -167,7 +167,7 @@
 
                     {{-- Main Headline --}}
                     <div>
-                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
+                        <h1 class="home-hero-title text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
                             <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400">
                                 {{ $cmsHero['title'] ?? __('Automate Your Trading.') }}
                             </span> <br>
@@ -287,7 +287,7 @@
                 </div>
 
                 {{-- Right Bleeding Multi-Layer Algorithmic Console Stack (Offset into Right Edge - Concept 1) --}}
-                <div class="lg:col-span-5 relative w-full lg:w-[130%] lg:-mr-[30%] lg:[mask-image:linear-gradient(to_right,#000_75%,transparent_98%)] select-none">
+                <div class="home-hero-terminal lg:col-span-5 relative w-full lg:w-[130%] lg:-mr-[30%] lg:[mask-image:linear-gradient(to_right,#000_75%,transparent_98%)] select-none">
                     
                     {{-- Stack Container --}}
                     <div class="relative space-y-4">
