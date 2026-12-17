@@ -399,8 +399,8 @@
         </div>
 
         {{-- Marquee Track with Left/Right Fading Masks --}}
-        <div class="relative w-full overflow-x-auto sm:overflow-hidden sm:[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] york-marquee-wrapper group/marquee scrollbar-none" tabindex="0" aria-label="{{ __('Supported strategy venues') }}">
-            <div class="flex gap-3 sm:gap-5 items-center whitespace-nowrap sm:animate-york-marquee py-2 px-4 sm:px-0">
+        <div class="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] york-marquee-wrapper group/marquee" tabindex="0" aria-label="{{ __('Supported strategy venues') }}">
+            <div class="strategy-venue-marquee flex gap-3 sm:gap-5 items-center whitespace-nowrap py-2">
                 @php
                     $exchangesList = !empty($botTrading['exchanges']) ? $botTrading['exchanges'] : [
                         'Binance', 'Bybit', 'OKX', 'Kraken', 'KuCoin', 'Bitget', 'Gate.io', 'Deribit', 'Huobi'
@@ -421,7 +421,7 @@
                         $hasLogo = file_exists($logoPath);
                     @endphp
 
-                    <div class="strategy-venue-card {{ $index >= count($exchangesList) ? 'hidden sm:inline-flex' : 'inline-flex' }} items-center gap-3 min-w-[180px] px-4 sm:px-5 py-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.07] hover:border-amber-500/30 backdrop-blur-xl shadow-lg hover:shadow-[0_0_22px_rgba(247,166,0,0.1)] transition-all duration-300 shrink-0 select-none group">
+                    <div class="strategy-venue-card inline-flex items-center gap-3 min-w-[180px] px-4 sm:px-5 py-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.07] hover:border-amber-500/30 backdrop-blur-xl shadow-lg hover:shadow-[0_0_22px_rgba(247,166,0,0.1)] transition-all duration-300 shrink-0 select-none group">
                         <div class="strategy-venue-logo w-8 h-8 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center p-1.5 overflow-hidden group-hover:border-amber-500/30 group-hover:bg-amber-500/10 transition-colors">
                             @if ($hasLogo)
                                 <img src="{{ asset('assets/images/exchanges/' . $logoFile) }}" 
@@ -454,14 +454,26 @@
                 0% { transform: translateX(0); }
                 100% { transform: translateX(-33.333333%); }
             }
-            .animate-york-marquee {
+            .strategy-venue-marquee {
                 display: flex;
                 width: max-content;
-                animation: yorkMarquee 60s linear infinite;
+                animation: yorkMarquee 55s linear infinite;
+                will-change: transform;
             }
-            .york-marquee-wrapper:hover .animate-york-marquee,
-            .animate-york-marquee:hover {
+            .york-marquee-wrapper:hover .strategy-venue-marquee,
+            .york-marquee-wrapper:focus-within .strategy-venue-marquee {
                 animation-play-state: paused !important;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .strategy-venue-marquee {
+                    animation: none !important;
+                    transform: none !important;
+                }
+                .york-marquee-wrapper {
+                    overflow-x: auto;
+                    mask-image: none;
+                    -webkit-mask-image: none;
+                }
             }
             @media (max-width: 639px) {
                 .animate-york-marquee { animation: none; }
