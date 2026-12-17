@@ -267,6 +267,35 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
     --tw-shadow-color: rgba(15, 23, 42, .12);
 }
 
+/* Homepage strategy venue rail. */
+[data-theme='light'] .front-shell .strategy-venues-section {
+    background:
+        radial-gradient(circle at 26% 10%, rgba(245, 158, 11, .09), transparent 24rem),
+        radial-gradient(circle at 76% 90%, rgba(245, 158, 11, .06), transparent 25rem),
+        linear-gradient(180deg, var(--canvas-primary) 0%, #ffffff 52%, var(--canvas-primary) 100%) !important;
+    border-color: var(--border-subtle) !important;
+}
+[data-theme='light'] .front-shell .strategy-venues-section .strategy-venue-card {
+    background: rgba(255, 255, 255, .92) !important;
+    border-color: var(--border-subtle) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .07) !important;
+}
+[data-theme='light'] .front-shell .strategy-venues-section .strategy-venue-card:hover {
+    background: #ffffff !important;
+    border-color: color-mix(in srgb, var(--brand-primary) 38%, var(--border-subtle)) !important;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .09), 0 0 20px var(--glow-brand) !important;
+}
+[data-theme='light'] .front-shell .strategy-venues-section .strategy-venue-logo {
+    background: var(--surface-raised) !important;
+    border-color: var(--border-subtle) !important;
+}
+[data-theme='light'] .front-shell .strategy-venues-section .strategy-venue-card img {
+    opacity: .78;
+}
+[data-theme='light'] .front-shell .strategy-venues-section .strategy-venue-card:hover img {
+    opacity: 1;
+}
+
 [data-theme='light'] .front-shell .legal-page { color-scheme: light; }
 [data-theme='light'] .front-shell .legal-document,
 [data-theme='light'] .front-shell .legal-toc,

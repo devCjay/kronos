@@ -369,7 +369,7 @@
     {{-- ==================================================================================== --}}
     {{-- SUPPORTED STRATEGY VENUES --}}
     {{-- ==================================================================================== --}}
-    <section aria-labelledby="strategy-venues-title" @class(['relative py-14 sm:py-20 border-y border-white/[0.06] bg-gradient-to-b from-[#0b0e11] via-[#12161c] to-[#0b0e11] overflow-hidden isolate', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('exchange_venues')])>
+    <section aria-labelledby="strategy-venues-title" @class(['strategy-venues-section relative py-14 sm:py-20 border-y border-white/[0.06] bg-gradient-to-b from-[#0b0e11] via-[#12161c] to-[#0b0e11] overflow-hidden isolate', 'hidden' => isset($cmsPage) && $cmsPage && !$cmsSections->has('exchange_venues')])>
         {{-- Ambient Corner Glows --}}
         <div class="absolute -top-24 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
         <div class="absolute -bottom-24 right-1/4 w-80 h-80 bg-[#f7a600]/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
@@ -421,8 +421,8 @@
                         $hasLogo = file_exists($logoPath);
                     @endphp
 
-                    <div class="{{ $index >= count($exchangesList) ? 'hidden sm:inline-flex' : 'inline-flex' }} items-center gap-3 min-w-[180px] px-4 sm:px-5 py-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.07] hover:border-amber-500/30 backdrop-blur-xl shadow-lg hover:shadow-[0_0_22px_rgba(247,166,0,0.1)] transition-all duration-300 shrink-0 select-none group">
-                        <div class="w-8 h-8 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center p-1.5 overflow-hidden group-hover:border-amber-500/30 group-hover:bg-amber-500/10 transition-colors">
+                    <div class="strategy-venue-card {{ $index >= count($exchangesList) ? 'hidden sm:inline-flex' : 'inline-flex' }} items-center gap-3 min-w-[180px] px-4 sm:px-5 py-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.07] hover:border-amber-500/30 backdrop-blur-xl shadow-lg hover:shadow-[0_0_22px_rgba(247,166,0,0.1)] transition-all duration-300 shrink-0 select-none group">
+                        <div class="strategy-venue-logo w-8 h-8 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center p-1.5 overflow-hidden group-hover:border-amber-500/30 group-hover:bg-amber-500/10 transition-colors">
                             @if ($hasLogo)
                                 <img src="{{ asset('assets/images/exchanges/' . $logoFile) }}" 
                                      alt="{{ $exchange }}" 
