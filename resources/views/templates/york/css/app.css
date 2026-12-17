@@ -229,6 +229,14 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
     background-image: linear-gradient(to right, var(--text-primary), var(--text-secondary), var(--brand-primary)) !important;
 }
 
+/* Normalize dark-mode elevation utilities when their cards render on a light canvas. */
+[data-theme='light'] .front-shell main [class*="bg-[#151a21]"][class*="shadow-"],
+[data-theme='light'] .front-shell main [class*="bg-[#1a1f27]"][class*="shadow-"],
+[data-theme='light'] .front-shell main [class*="bg-white/"][class*="shadow-[0_"],
+[data-theme='light'] .front-shell main [class*="bg-black/"][class*="shadow-2xl"] {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .09) !important;
+}
+
 /* Homepage hero: mirror the clean trading-bots light treatment without altering dark mode. */
 [data-theme='light'] .front-shell .home-hero {
     background:
