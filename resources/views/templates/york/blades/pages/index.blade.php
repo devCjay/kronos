@@ -2220,7 +2220,7 @@
 
             /* Upward book-page stack. Tall sections remain fully readable before pinning. */
             @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-                .home-page-stack > section {
+                .home-page-stack > section:nth-of-type(n + 3) {
                     position: sticky;
                     top: min(0px, calc(100dvh - var(--stack-page-height, 100dvh)));
                     background-color: var(--canvas-primary);
@@ -2228,12 +2228,12 @@
                     will-change: transform;
                 }
 
-                .home-page-stack > section:not(:first-child) {
+                .home-page-stack > section:nth-of-type(n + 3) {
                     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
                     box-shadow: 0 -16px 42px rgba(0, 0, 0, .28);
                 }
 
-                [data-theme='light'] .home-page-stack > section:not(:first-child) {
+                [data-theme='light'] .home-page-stack > section:nth-of-type(n + 3) {
                     box-shadow: 0 -14px 36px rgba(15, 23, 42, .10);
                 }
             }
@@ -2255,7 +2255,9 @@
             const stack = document.getElementById('home-page-stack');
             if (!stack) return;
 
-            const pages = Array.from(stack.children).filter((element) => element.tagName === 'SECTION');
+            const pages = Array.from(stack.children)
+                .filter((element) => element.tagName === 'SECTION')
+                .slice(2);
             let frame = null;
 
             const measurePages = () => {
