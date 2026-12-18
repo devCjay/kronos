@@ -351,6 +351,30 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
     border-color: var(--border-strong) !important;
 }
 
+/* The login showcase is intentionally dark media, even inside the light auth shell. */
+[data-theme='light'] .auth-shell .auth-showcase-media {
+    color-scheme: dark;
+    background: #111318 !important;
+    border-color: rgba(255, 255, 255, .12) !important;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, .18) !important;
+}
+[data-theme='light'] .auth-shell .auth-showcase-media .text-white,
+[data-theme='light'] .auth-shell .auth-showcase-media .text-white\/80 {
+    color: #f8fafc !important;
+}
+[data-theme='light'] .auth-shell .auth-showcase-media .text-slate-200 {
+    color: #e2e8f0 !important;
+}
+[data-theme='light'] .auth-shell .auth-showcase-media .text-slate-300 {
+    color: #cbd5e1 !important;
+}
+[data-theme='light'] .auth-shell .auth-showcase-media [class*='bg-black/'] {
+    background-color: rgba(3, 7, 18, .58) !important;
+}
+[data-theme='light'] .auth-shell .auth-showcase-media [class*='border-white'] {
+    border-color: rgba(255, 255, 255, .12) !important;
+}
+
 /* Phase 5: authenticated user shell and exchange dashboard. */
 .user-shell { color: var(--text-primary); background: var(--canvas-primary); }
 [data-theme='light'] .user-shell .user-shell-frame,

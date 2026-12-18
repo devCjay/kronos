@@ -1,7 +1,7 @@
 @extends('templates.york.blades.layouts.auth')
 
 @section('auth_showcase')
-    <div class="relative min-h-[650px] overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#111318] shadow-[0_30px_90px_rgba(0,0,0,.6)]">
+    <div class="auth-showcase-media relative min-h-[650px] overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#111318] shadow-[0_30px_90px_rgba(0,0,0,.6)]">
         <img src="{{ asset('assets/images/ai-trading-login-visual.png') }}"
             alt="{{ __('AI-powered market analysis visualization') }}"
             class="absolute inset-0 h-full w-full object-cover object-center" fetchpriority="high">
