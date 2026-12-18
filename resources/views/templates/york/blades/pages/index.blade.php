@@ -22,7 +22,7 @@
     {{-- ════════════════════════════════════════════════════════════════════════════════
          HERO DECK: ALGORITHMIC COMMAND CENTER & KINETIC TERMINAL
     ════════════════════════════════════════════════════════════════════════════════ --}}
-    <section class="home-hero relative min-h-[100dvh] pt-28 sm:pt-32 pb-20 sm:pb-28 flex flex-col justify-between overflow-hidden bg-[#0b0e11] isolate">
+    <section class="home-hero relative pt-28 sm:pt-32 pb-14 sm:pb-20 flex flex-col overflow-hidden bg-[#0b0e11] isolate">
         @include('templates.york.blades.pages.partials.cms-hero-media', ['hero' => $cmsHero])
         {{-- SVG Laser Dash Tracers Overlay (Effects 1 & 2: Moon Arc Edge Tracer + Data Pipeline Circuit) --}}
         <div class="home-hero-circuits absolute inset-0 pointer-events-none -z-10">
