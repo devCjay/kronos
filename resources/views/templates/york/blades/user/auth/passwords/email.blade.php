@@ -1,12 +1,10 @@
 @extends('templates.york.blades.layouts.auth')
 
 @section('auth_showcase')
-    <div class="relative min-h-[700px] overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#111318] shadow-[0_30px_90px_rgba(0,0,0,.6)]">
-        <img src="{{ asset('assets/images/ai-trading-login-visual.png') }}"
-            alt="{{ __('Secure crypto account recovery') }}"
-            class="absolute inset-0 h-full w-full object-cover object-center" fetchpriority="high">
-        <div class="absolute inset-0 bg-gradient-to-b from-black/15 via-black/35 to-[#0b0e11]/95"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0b0e11]/35 via-transparent to-transparent"></div>
+    <div class="auth-showcase-media relative min-h-[700px] overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#111318] shadow-[0_30px_90px_rgba(0,0,0,.6)]">
+        <div class="auth-showcase-backdrop absolute inset-0" aria-hidden="true"></div>
+        <div class="auth-showcase-orb auth-showcase-orb-primary" aria-hidden="true"></div>
+        <div class="auth-showcase-orb auth-showcase-orb-secondary" aria-hidden="true"></div>
 
         <div class="absolute left-7 top-7 flex items-center gap-2 rounded-full border border-white/10 bg-black/35 px-3 py-1.5 backdrop-blur-xl">
             <span class="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(247,166,0,.9)]"></span>
