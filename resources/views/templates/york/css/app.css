@@ -437,6 +437,40 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
     border-color: var(--border-subtle) !important;
     box-shadow: 10px 0 30px rgba(15, 23, 42, .05);
 }
+
+/* Dashboard pending-action alert and its task drawer. */
+[data-theme='light'] .user-shell #pending-action-notice {
+    background: linear-gradient(90deg, rgba(190, 18, 60, .24), var(--border-subtle), rgba(190, 18, 60, .18)) !important;
+    box-shadow: 0 8px 24px rgba(190, 18, 60, .08) !important;
+}
+[data-theme='light'] .user-shell #pending-notice-trigger {
+    color: var(--text-primary);
+    background: linear-gradient(90deg, #fff7f8 0%, var(--surface-primary) 42%, #fffafa 100%) !important;
+}
+[data-theme='light'] .user-shell #pending-notice-trigger:hover {
+    background: linear-gradient(90deg, #fff1f3 0%, var(--surface-primary) 42%, #fff7f8 100%) !important;
+}
+[data-theme='light'] .user-shell #pending-notice-trigger h3 { color: var(--text-primary) !important; }
+[data-theme='light'] .user-shell #pending-notice-trigger .text-slate-400 { color: var(--text-secondary) !important; }
+[data-theme='light'] .user-shell #trigger-pending-drawer-btn {
+    color: var(--text-primary) !important;
+    background: var(--surface-primary) !important;
+    border-color: var(--border-strong) !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
+}
+[data-theme='light'] .user-shell #trigger-pending-drawer-btn:hover { background: var(--surface-raised) !important; }
+[data-theme='light'] .user-shell #dismiss-pending-notice {
+    color: var(--text-secondary) !important;
+    background: var(--surface-raised) !important;
+    border-color: var(--border-subtle) !important;
+}
+[data-theme='light'] .user-shell #dismiss-pending-notice:hover { color: var(--text-primary) !important; }
+[data-theme='light'] .user-shell #pending-drawer {
+    color: var(--text-primary);
+    background: var(--surface-primary) !important;
+    border-color: var(--border-strong) !important;
+    box-shadow: 0 -18px 44px rgba(15, 23, 42, .16) !important;
+}
 [data-theme='light'] .user-shell .york-sidebar .text-white,
 [data-theme='light'] .user-shell .user-desktop-header .text-white,
 [data-theme='light'] .user-shell .user-mobile-header .text-white,
