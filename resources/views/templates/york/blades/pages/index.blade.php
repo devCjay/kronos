@@ -19,7 +19,6 @@
 @endphp
 
 @section('content')
-    <div id="home-page-stack" class="home-page-stack">
     {{-- ════════════════════════════════════════════════════════════════════════════════
          HERO DECK: ALGORITHMIC COMMAND CENTER & KINETIC TERMINAL
     ════════════════════════════════════════════════════════════════════════════════ --}}
@@ -2166,7 +2165,6 @@
             </div>
         </div>
     </section>
-    </div>
 @endsection
 
 @push('css')
@@ -2218,69 +2216,5 @@
                 50% { opacity: 0.8; transform: scale(1.06); }
             }
 
-            /* Upward book-page stack. Tall sections remain fully readable before pinning. */
-            @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-                .home-page-stack > section:nth-of-type(n + 3) {
-                    position: sticky;
-                    top: min(0px, calc(100dvh - var(--stack-page-height, 100dvh)));
-                    background-color: var(--canvas-primary);
-                    transform: translateZ(0);
-                    will-change: transform;
-                }
-
-                .home-page-stack > section:nth-of-type(n + 3) {
-                    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
-                    box-shadow: 0 -16px 42px rgba(0, 0, 0, .28);
-                }
-
-                [data-theme='light'] .home-page-stack > section:nth-of-type(n + 3) {
-                    box-shadow: 0 -14px 36px rgba(15, 23, 42, .10);
-                }
-            }
-
-            @media (max-width: 767px), (prefers-reduced-motion: reduce) {
-                .home-page-stack > section {
-                    position: relative;
-                    top: auto;
-                    z-index: auto !important;
-                    transform: none;
-                }
-            }
         </style>
-@endpush
-
-@push('scripts')
-    <script>
-        (() => {
-            const stack = document.getElementById('home-page-stack');
-            if (!stack) return;
-
-            const pages = Array.from(stack.children)
-                .filter((element) => element.tagName === 'SECTION')
-                .slice(2);
-            let frame = null;
-
-            const measurePages = () => {
-                frame = null;
-                let layer = 10;
-
-                pages.forEach((page) => {
-                    if (getComputedStyle(page).display === 'none') return;
-                    page.style.setProperty('--stack-page-height', `${Math.ceil(page.getBoundingClientRect().height)}px`);
-                    page.style.zIndex = String(layer++);
-                });
-            };
-
-            const scheduleMeasure = () => {
-                if (frame !== null) cancelAnimationFrame(frame);
-                frame = requestAnimationFrame(measurePages);
-            };
-
-            const observer = 'ResizeObserver' in window ? new ResizeObserver(scheduleMeasure) : null;
-            pages.forEach((page) => observer?.observe(page));
-            window.addEventListener('resize', scheduleMeasure, { passive: true });
-            window.addEventListener('load', scheduleMeasure, { once: true });
-            scheduleMeasure();
-        })();
-    </script>
 @endpush
