@@ -131,6 +131,27 @@
             background: rgba(247, 166, 0, 0.08);
             box-shadow: inset 0 0 0 1px rgba(247, 166, 0, 0.1), 0 0 18px rgba(247, 166, 0, 0.06);
         }
+        .desktop-nav-dropdown { position: relative; }
+        .desktop-nav-dropdown-trigger { display: inline-flex; align-items: center; gap: 0.3rem; border: 0; background: transparent; cursor: pointer; }
+        .desktop-nav-dropdown-trigger svg { width: 0.7rem; height: 0.7rem; transition: transform 0.2s ease; }
+        .desktop-nav-dropdown-menu {
+            position: absolute; top: calc(100% + 0.55rem); left: 0; z-index: 80;
+            width: 14rem; padding: 0.4rem; border: 1px solid rgba(255,255,255,.1);
+            border-radius: 0.85rem; background: rgba(21,26,33,.98);
+            box-shadow: 0 16px 34px rgba(0,0,0,.28); backdrop-filter: blur(18px);
+            opacity: 0; visibility: hidden; transform: translateY(-0.35rem);
+            transition: opacity .18s ease, visibility .18s ease, transform .18s ease;
+        }
+        .desktop-nav-dropdown:hover .desktop-nav-dropdown-menu,
+        .desktop-nav-dropdown:focus-within .desktop-nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .desktop-nav-dropdown:hover .desktop-nav-dropdown-trigger svg,
+        .desktop-nav-dropdown:focus-within .desktop-nav-dropdown-trigger svg { transform: rotate(180deg); }
+        .desktop-nav-dropdown-item {
+            display: block; padding: .65rem .75rem; border-radius: .6rem; color: rgba(203,213,225,.82);
+            font-family: 'Outfit', sans-serif; font-size: .74rem; font-weight: 600; text-decoration: none;
+        }
+        .desktop-nav-dropdown-item:hover,
+        .desktop-nav-dropdown-item.active { color: #f7a600; background: rgba(247,166,0,.08); }
         .desktop-primary-link:focus-visible,
         .cmd-trigger-btn:focus-visible,
         #front-ham-btn:focus-visible,
@@ -605,17 +626,26 @@
                class="desktop-primary-link {{ request()->routeIs('trading-bots') ? 'active' : '' }}">
                 {{ __('AI Trading Bots') }}
             </a>
+            <div class="desktop-nav-dropdown">
+                <button type="button"
+                    class="desktop-primary-link desktop-nav-dropdown-trigger {{ request()->routeIs('about', 'license') ? 'active' : '' }}"
+                    aria-haspopup="true">
+                    <span>{{ __('Company & Legal') }}</span>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div class="desktop-nav-dropdown-menu">
+                    <a href="{{ route('about') }}" class="desktop-nav-dropdown-item {{ request()->routeIs('about') ? 'active' : '' }}">{{ __('About Us') }}</a>
+                    <a href="{{ route('license') }}" class="desktop-nav-dropdown-item {{ request()->routeIs('license') ? 'active' : '' }}">{{ __('Licenses & Regulation') }}</a>
+                </div>
+            </div>
+            <a href="{{ route('contact') }}"
+               @if (request()->routeIs('contact')) aria-current="page" @endif
+               class="desktop-primary-link {{ request()->routeIs('contact') ? 'active' : '' }}">
+                {{ __('Support') }}
+            </a>
         </nav>
 
         {{-- Desktop Center ⌘K Trigger Button --}}
-        <button class="cmd-trigger-btn" id="open-cmd-btn" type="button" aria-label="{{ __('Open Command Palette') }}">
-            <svg style="width:14px; height:14px; stroke:rgba(247,166,0,0.85); fill:none; flex-shrink:0;" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            <span>{{ __('Search or jump to...') }}</span>
-            <!-- <span class="cmd-key-badge">⌘ K</span> -->
-        </button>
-
         {{-- Mobile Hamburger Trigger Button --}}
         <button id="front-ham-btn" type="button" aria-label="{{ __('Open Menu') }}" aria-expanded="false" aria-controls="mobile-sheet-backdrop">
             <svg style="width:16px;height:16px;overflow:visible;" viewBox="0 0 16 16">
@@ -738,70 +768,6 @@
     {{-- ════════════════════════════════════════════════════════════════════
          COMMAND-K SEARCH & NAVIGATION MODAL (DESKTOP)
     ════════════════════════════════════════════════════════════════════ --}}
-    <div id="cmd-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cmd-dialog-title">
-        <div class="cmd-card-dialog">
-            <h2 id="cmd-dialog-title" class="sr-only">{{ __('Search and navigate') }}</h2>
-            <div class="cmd-search-header">
-                <svg style="width:18px; height:18px; stroke:rgba(247,166,0,0.9); fill:none; flex-shrink:0;" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-                <input type="text" id="cmd-input" class="cmd-search-input" aria-label="{{ __('Search pages or features') }}" placeholder="{{ __('Search pages or explore features...') }}" autofocus autocomplete="off">
-                <button type="button" class="cmd-key-badge" style="cursor:pointer;" id="close-cmd-btn" aria-label="{{ __('Close search') }}">ESC</button>
-            </div>
-
-            <div class="cmd-results-list" id="cmd-list">
-                <div class="cmd-group-label">{{ __('Products & Features') }}</div>
-                <a href="{{ route('home') }}" class="cmd-item-link">
-                    <span>{{ __('Home') }}</span>
-                    <span class="cmd-item-desc">{{ __('Platform Overview') }}</span>
-                </a>
-                <a href="{{ route('trading-bots') }}" class="cmd-item-link">
-                    <span>{{ __('AI Trading Bots') }}</span>
-                    <span class="cmd-item-desc">{{ __('Automated Trading Strategies') }}</span>
-                </a>
-
-                <div class="cmd-group-label">{{ __('Company & Legal') }}</div>
-                <a href="{{ route('about') }}" class="cmd-item-link">
-                    <span>{{ __('About Us') }}</span>
-                    <span class="cmd-item-desc">{{ __('Our Mission & Story') }}</span>
-                </a>
-                <a href="{{ route('license') }}" class="cmd-item-link">
-                    <span>{{ __('Licenses & Regulation') }}</span>
-                    <span class="cmd-item-desc">{{ __('Compliance & Safety') }}</span>
-                </a>
-                <a href="{{ route('contact') }}" class="cmd-item-link">
-                    <span>{{ __('Contact Us') }}</span>
-                    <span class="cmd-item-desc">{{ __('Contact and support information') }}</span>
-                </a>
-
-                <div class="cmd-group-label">{{ __('Account') }}</div>
-                @auth
-                    <a href="{{ route('user.dashboard') }}" class="cmd-item-link">
-                        <span>{{ __('Go to Dashboard') }}</span>
-                        <span class="cmd-item-desc">{{ __('User Dashboard') }}</span>
-                    </a>
-                @else
-                    <a href="{{ route('user.login') }}" class="cmd-item-link">
-                        <span>{{ __('Sign In') }}</span>
-                        <span class="cmd-item-desc">{{ __('Access Your Account') }}</span>
-                    </a>
-                    <a href="{{ route('user.register') }}" class="cmd-item-link">
-                        <span>{{ __('Open Account') }}</span>
-                        <span class="cmd-item-desc">{{ __('Create Free Account') }}</span>
-                    </a>
-                @endauth
-                <p id="cmd-empty-state" class="hidden px-4 py-8 text-center text-sm text-slate-400" role="status">
-                    {{ __('No matching pages found.') }}
-                </p>
-            </div>
-
-            <div class="cmd-footer-hints">
-                <span>{{ __('Select to navigate') }}</span>
-                <span>{{ __('Press') }} <strong style="color:#fff;">ESC</strong> {{ __('to exit') }}</span>
-            </div>
-        </div>
-    </div>
-
     {{-- ════════════════════════════════════════════════════════════════════
          MAIN CONTENT
     ════════════════════════════════════════════════════════════════════ --}}
@@ -987,6 +953,7 @@
             });
         }
 
+        if (backdrop) {
         // Desktop Command Modal functions
         function openCmd() {
             lastCmdFocus = document.activeElement;
@@ -1058,6 +1025,7 @@
             input.addEventListener('input', function(e) {
                 filterResults(e.target.value);
             });
+        }
         }
 
     }());

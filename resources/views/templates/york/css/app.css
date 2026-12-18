@@ -120,6 +120,17 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 [data-theme='light'] .front-shell .desktop-primary-link,
 [data-theme='light'] .front-shell .top-action-pill,
 [data-theme='light'] .front-shell .cmd-trigger-btn { color: var(--text-secondary); }
+[data-theme='light'] .front-shell .desktop-nav-dropdown-menu {
+    background: var(--surface-overlay);
+    border-color: var(--border-subtle);
+    box-shadow: var(--shadow-panel);
+}
+[data-theme='light'] .front-shell .desktop-nav-dropdown-item { color: var(--text-secondary); }
+[data-theme='light'] .front-shell .desktop-nav-dropdown-item:hover,
+[data-theme='light'] .front-shell .desktop-nav-dropdown-item.active {
+    color: var(--brand-primary);
+    background: var(--glow-brand);
+}
 
 [data-theme='light'] .front-shell .cmd-trigger-btn,
 [data-theme='light'] .front-shell #front-ham-btn,
