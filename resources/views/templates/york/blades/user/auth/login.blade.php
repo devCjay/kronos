@@ -2,12 +2,9 @@
 
 @section('auth_showcase')
     <div class="auth-showcase-media relative min-h-[650px] overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#111318] shadow-[0_30px_90px_rgba(0,0,0,.6)]">
-        <img src="{{ asset('assets/images/ai-trading-login-visual.png') }}"
-            alt="{{ __('AI-powered market analysis visualization') }}"
-            class="absolute inset-0 h-full w-full object-cover object-center" fetchpriority="high">
-
-        <div class="absolute inset-0 bg-gradient-to-b from-black/15 via-black/25 to-[#0b0e11]/95"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0b0e11]/35 via-transparent to-transparent"></div>
+        <div class="auth-showcase-backdrop absolute inset-0" aria-hidden="true"></div>
+        <div class="auth-showcase-orb auth-showcase-orb-primary" aria-hidden="true"></div>
+        <div class="auth-showcase-orb auth-showcase-orb-secondary" aria-hidden="true"></div>
         <div class="absolute left-7 top-7 flex items-center gap-2 rounded-full border border-white/10 bg-black/35 px-3 py-1.5 backdrop-blur-xl">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.9)]"></span>
             <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-white/80">{{ __('AI Trading Infrastructure') }}</span>
