@@ -472,6 +472,21 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
     border-color: var(--border-strong) !important;
     box-shadow: 0 -18px 44px rgba(15, 23, 42, .16) !important;
 }
+.user-shell #pending-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: rgba(0, 0, 0, .8) !important;
+}
+.user-shell #pending-drawer {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+html.pending-drawer-open,
+html.pending-drawer-open body {
+    overflow: hidden !important;
+}
 [data-theme='light'] .user-shell #pending-drawer > .border-b {
     border-color: var(--border-subtle) !important;
 }

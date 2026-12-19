@@ -95,10 +95,10 @@
     {{-- BOTTOM DRAWER MODAL --}}
     {{-- ==================================================================================== --}}
     <div id="pending-drawer-backdrop"
-        class="fixed inset-0 bg-black/80 backdrop-blur-md z-[85] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+        class="fixed inset-0 bg-black/80 backdrop-blur-md z-[110] opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
     <div id="pending-drawer"
-        class="fixed bottom-0 inset-x-0 z-[90] max-w-2xl mx-auto w-full rounded-t-[2.5rem] bg-[#090d16] border-t border-x border-white/10 shadow-[0_-25px_60px_rgba(0,0,0,0.95)] p-6 sm:p-8 translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col max-h-[85vh] overflow-y-auto scrollbar-thin scrollbar-thumb-white/10">
+        class="fixed bottom-0 inset-x-0 z-[120] max-w-2xl mx-auto w-full rounded-t-[2.5rem] bg-[#090d16] border-t border-x border-white/10 shadow-[0_-25px_60px_rgba(0,0,0,0.95)] p-6 sm:p-8 translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col max-h-[85vh] overflow-y-auto scrollbar-thin scrollbar-thumb-white/10">
         
         {{-- Grab Handle --}}
         <div class="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-6 shrink-0"></div>
@@ -283,14 +283,27 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
+            const pendingDrawerBackdrop = document.getElementById('pending-drawer-backdrop');
+            const pendingDrawer = document.getElementById('pending-drawer');
+
+            // Keep this viewport-level modal outside the scrollable dashboard main area.
+            if (pendingDrawerBackdrop && pendingDrawerBackdrop.parentElement !== document.body) {
+                document.body.appendChild(pendingDrawerBackdrop);
+            }
+            if (pendingDrawer && pendingDrawer.parentElement !== document.body) {
+                document.body.appendChild(pendingDrawer);
+            }
+
             function openPendingDrawer() {
                 $('#pending-drawer-backdrop').removeClass('pointer-events-none opacity-0');
                 $('#pending-drawer').removeClass('translate-y-full');
+                document.documentElement.classList.add('pending-drawer-open');
             }
 
             function closePendingDrawer() {
                 $('#pending-drawer-backdrop').addClass('pointer-events-none opacity-0');
                 $('#pending-drawer').addClass('translate-y-full');
+                document.documentElement.classList.remove('pending-drawer-open');
             }
 
             // Click triggers
